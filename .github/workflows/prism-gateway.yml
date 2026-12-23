@@ -1,0 +1,295 @@
+# The pipeline of Prism Gateway (implementation/00-solution-structure-and-bootstrap.md, section 9; WP-0.2, WP-7.5, WP-7.8).
+# Every step calls build.ps1, so a developer runs the same commands locally.
+#
+# This repository is published from the Prism-Gateway folder of the Prism-AI monorepo. This copy differs from the
+# monorepo's .github/workflows/prism-gateway.yml only in paths, and in leaving out the downstream Prism-Agents job,
+# which needs the monorepo.
+#
+#   Pull request / push to master   the pull-request job
+#   Nightly (02:00 UTC)             the pull-request job, the PostgreSQL, Microsoft.Extensions.AI and platform matrices,
+#                                   pack-local, the vulnerability scan
+#   Weekly (Sunday 04:00 UTC)       the bench placeholder
+#   Tag gateway-v*                  everything nightly runs, then pack, the bill of materials and release-check
+#
+# Not yet available, so no job runs them (see implementation/STATUS.md):
+#   test-parity  waits for the frozen kits of Prism-RAG (WP-0.7)
+#   mutation     waits for the Stryker tool manifest (WP-0.2)
+#   bench        waits for the Perf tier and the reference deployment (WP-7.4); the weekly job is a placeholder
+#   signing      waits for a code-signing certificate in the repository secrets (WP-7.8)
+
+name: Prism Gateway
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+    tags: ['gateway-v*']
+  schedule:
+    - cron: '0 2 * * *'   # nightly
+    - cron: '0 4 * * 0'   # weekly
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: Which tier to run
+        type: choice
+        options: [pull-request, nightly, weekly]
+        default: nightly
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prism-gateway-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+  # Expressions that pick the tier; repeated in each job's `if`, since GitHub Actions has no workflow-level expressions.
+  #   nightly: schedule '0 2 * * *', a dispatch with tier nightly, or a release tag
+  #   weekly:  schedule '0 4 * * 0' or a dispatch with tier weekly
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  # ---------------------------------------------------------------- pull request (also nightly and release)
+  pull-request:
+    name: Pull request gates
+    if: >-
+      (github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.tier == 'weekly')) ||
+      github.event.schedule == '0 2 * * *'
+    runs-on: ubuntu-latest   # Docker is available for the integration tier
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the changed-lines gate needs the merge base
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: restore
+        run: ./build.ps1 restore
+      - name: build (warnings as errors)
+        run: ./build.ps1 build
+      - name: public-API baseline
+        run: ./build.ps1 api-baseline
+      - name: architecture
+        run: ./build.ps1 architecture
+      - name: probe
+        run: ./build.ps1 probe
+      - name: unit
+        run: ./build.ps1 test-unit
+      - name: component
+        run: ./build.ps1 test-component
+      - name: conformance (in memory)
+        run: ./build.ps1 test-conformance
+      - name: samples
+        run: ./build.ps1 test-samples
+      - name: integration (PostgreSQL in Docker)
+        run: ./build.ps1 test-integration
+      - name: security
+        run: ./build.ps1 test-security
+      - name: coverage gate
+        run: |
+          if ('${{ github.event_name }}' -eq 'pull_request') {
+            ./build.ps1 coverage-gate -Integration -ChangedSince 'origin/${{ github.base_ref }}'
+          } else {
+            ./build.ps1 coverage-gate -Integration
+          }
+      - name: licences
+        run: ./build.ps1 licences
+      - name: status
+        run: ./build.ps1 status
+      - name: upload test results and coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pull-request-results
+          path: |
+            TestResults/
+            THIRD-PARTY-NOTICES.txt
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------- nightly matrices
+  postgres:
+    name: PostgreSQL ${{ matrix.version }}
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier == 'nightly') ||
+      startsWith(github.ref, 'refs/tags/gateway-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['15', '16', '17', '18']
+    env:
+      PRISM_GATEWAY_POSTGRES_IMAGE: postgres:${{ matrix.version }}-alpine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: build
+        run: ./build.ps1 build
+      - name: integration and store conformance on ${{ env.PRISM_GATEWAY_POSTGRES_IMAGE }}
+        run: ./build.ps1 test-integration
+
+  extensions-ai:
+    name: Microsoft.Extensions.AI ${{ matrix.end }}
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier == 'nightly') ||
+      startsWith(github.ref, 'refs/tags/gateway-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest supported version is the first of the 11.0 line (STATUS.md, deviation of WP-0.1); the highest is the
+        # newest stable release on nuget.org, looked up at run time so that a new release is tried the night it ships.
+        end: [lowest, highest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: choose the version
+        id: version
+        run: |
+          if ('${{ matrix.end }}' -eq 'lowest') { $v = '11.0.0' }
+          else {
+            $index = Invoke-RestMethod https://api.nuget.org/v3-flatcontainer/microsoft.extensions.ai/index.json
+            $v = $index.versions | Where-Object { $_ -notmatch '-' } | Select-Object -Last 1
+          }
+          Write-Host "Microsoft.Extensions.AI $v"
+          "value=$v" >> $env:GITHUB_OUTPUT
+      - name: build against ${{ steps.version.outputs.value }}
+        run: dotnet build Prism.Gateway.slnx -c Debug --nologo -p:ExtensionsAiVersion=${{ steps.version.outputs.value }}
+      - name: probe
+        run: ./build.ps1 probe
+      - name: unit
+        run: ./build.ps1 test-unit
+      - name: component
+        run: ./build.ps1 test-component
+      - name: conformance (in memory)
+        run: ./build.ps1 test-conformance
+
+  platforms:
+    name: Unit and component on ${{ matrix.os }}
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier == 'nightly') ||
+      startsWith(github.ref, 'refs/tags/gateway-v')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: build
+        run: ./build.ps1 build
+      - name: unit
+        run: ./build.ps1 test-unit
+      - name: component
+        run: ./build.ps1 test-component
+
+  pack-and-scan:
+    name: Pack locally and scan for vulnerabilities
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier == 'nightly') ||
+      startsWith(github.ref, 'refs/tags/gateway-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: restore
+        run: ./build.ps1 restore
+      - name: vulnerability scan (High and Critical fail)
+        run: ./build.ps1 vulnerability
+      - name: pack-local
+        run: ./build.ps1 pack-local
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-feed
+          path: build/local-feed/*.nupkg
+
+  # ---------------------------------------------------------------- weekly
+  bench:
+    name: Bench (placeholder)
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 4 * * 0') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier == 'weekly')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: bench is not yet available
+        run: Write-Host '::notice title=Bench placeholder::bench runs on the reference deployment, which arrives with WP-7.4. build.ps1 bench reports the same.'
+
+  # ---------------------------------------------------------------- release
+  release:
+    name: Release ${{ github.ref_name }}
+    if: startsWith(github.ref, 'refs/tags/gateway-v')
+    needs: [pull-request, postgres, extensions-ai, platforms, pack-and-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: version from the tag
+        id: version
+        run: |
+          $v = '${{ github.ref_name }}' -replace '^gateway-v', ''
+          if ($v -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "The tag ${{ github.ref_name }} is not gateway-v<semver>" }
+          "value=$v" >> $env:GITHUB_OUTPUT
+      - name: build
+        run: ./build.ps1 build
+      - name: pack
+        run: dotnet pack Prism.Gateway.slnx -c Release --nologo -p:Version=${{ steps.version.outputs.value }} -o build/release/packages
+      - name: bill of materials (CycloneDX)
+        run: |
+          dotnet tool install --global CycloneDX --version 6.3.2
+          dotnet CycloneDX Prism.Gateway.slnx --exclude-test-projects -o build/release -fn prism-gateway.bom.json -F Json `
+            -sn Prism.Gateway -sv ${{ steps.version.outputs.value }} -st Library
+      - name: licences
+        run: ./build.ps1 licences
+      - name: vulnerability scan
+        run: ./build.ps1 vulnerability
+      - name: release check
+        run: ./build.ps1 release-check
+      - name: signing (placeholder)
+        run: Write-Host '::notice title=Signing placeholder::Packages are not signed yet; signing needs a code-signing certificate in the repository secrets (WP-7.8).'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-${{ steps.version.outputs.value }}
+          path: |
+            build/release/
+            THIRD-PARTY-NOTICES.txt
