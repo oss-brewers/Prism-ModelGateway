@@ -1,0 +1,91 @@
+# a call
+prism.gateway.call [Internal]
+    gen_ai.operation.name = chat
+    gen_ai.request.model = scripted/chat-1
+    gen_ai.response.model = chat-1
+    gen_ai.usage.input_tokens
+    gen_ai.usage.output_tokens
+    prism.gateway.attempts = 1
+    prism.gateway.connection = scripted
+    prism.gateway.feature = snap.feature
+    prism.gateway.lane = interactive
+    prism.gateway.outcome = succeeded
+    prism.run.id = run-1
+    prism.tenant.id = snap-plain
+  chat chat-1 [Client]
+      gen_ai.operation.name = chat
+      gen_ai.request.model = chat-1
+      gen_ai.response.model = chat-1
+      gen_ai.usage.input_tokens
+      gen_ai.usage.output_tokens
+      prism.run.id = run-1
+      prism.tenant.id = snap-plain
+
+# a call with a retry and a fallback
+prism.gateway.call [Internal]
+    gen_ai.operation.name = chat
+    gen_ai.request.model = route:main
+    gen_ai.response.model = b
+    gen_ai.usage.input_tokens
+    gen_ai.usage.output_tokens
+    prism.gateway.attempts = 1
+    prism.gateway.connection = scripted
+    prism.gateway.feature = snap.feature
+    prism.gateway.lane = interactive
+    prism.gateway.outcome = succeeded
+    prism.gateway.route = main
+    prism.tenant.id = snap-fallback
+    event prism.gateway.retry
+    event prism.gateway.fallback
+  chat a [Client] status=Error
+      error.type = Prism.Gateway.ModelUnavailableException
+      gen_ai.operation.name = chat
+      gen_ai.request.model = a
+      prism.tenant.id = snap-fallback
+  chat a [Client] status=Error
+      error.type = Prism.Gateway.ModelUnavailableException
+      gen_ai.operation.name = chat
+      gen_ai.request.model = a
+      prism.tenant.id = snap-fallback
+  chat b [Client]
+      gen_ai.operation.name = chat
+      gen_ai.request.model = b
+      gen_ai.response.model = b
+      gen_ai.usage.input_tokens
+      gen_ai.usage.output_tokens
+      prism.tenant.id = snap-fallback
+
+# a streamed call
+prism.gateway.call [Internal]
+    gen_ai.operation.name = chat
+    gen_ai.request.model = scripted/chat-1
+    gen_ai.response.model = chat-1
+    gen_ai.usage.input_tokens
+    gen_ai.usage.output_tokens
+    prism.gateway.attempts = 1
+    prism.gateway.connection = scripted
+    prism.gateway.feature = snap.feature
+    prism.gateway.lane = interactive
+    prism.gateway.outcome = succeeded
+    prism.tenant.id = snap-stream
+  chat chat-1 [Client]
+      gen_ai.operation.name = chat
+      gen_ai.request.model = chat-1
+      gen_ai.request.stream
+      gen_ai.response.model = chat-1
+      gen_ai.response.time_to_first_chunk
+      gen_ai.usage.input_tokens
+      gen_ai.usage.output_tokens
+      prism.tenant.id = snap-stream
+
+# a refused call
+prism.gateway.call [Internal] status=Error
+    error.type = quota.exceeded
+    gen_ai.operation.name = chat
+    gen_ai.request.model = scripted/chat-1
+    prism.gateway.connection = scripted
+    prism.gateway.feature = snap.feature
+    prism.gateway.lane = interactive
+    prism.gateway.outcome = failed
+    prism.tenant.id = snap-refused
+

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Prism.Gateway.Tokenizers\Prism.Gateway.Tokenizers.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+{
+  "comment": "Budgets of the Perf tier (design 10, section 8; design 02, section 13; design 04, section 13). Keys are Type.Method of the benchmarks in tests/Prism.Gateway.Benchmarks. p95Nanoseconds is per operation; allocatedBytes is per operation where a budget is set. Checked by: dotnet run -c Release --project tests/Prism.Gateway.Benchmarks -- --check-budgets <results folder>.",
+  "benchmarks": {
+    "Prism.Gateway.Benchmarks.CallOverheadBenchmark.ChatCallThroughGateway": { "p95Nanoseconds": 2000000, "requirement": "GW-NFR-PERF-1: overhead of a chat call at most 2 ms at the 95th percentile" },
+    "Prism.Gateway.Benchmarks.StreamingLatencyBenchmark.StreamAsync": { "p95Nanoseconds": 1000000, "requirement": "GW-NFR-PERF-2: a streamed update leaves within 1 ms of its arrival" },
+    "Prism.Gateway.Benchmarks.RequestCostBenchmark.GetChatClientAsync": { "p95Nanoseconds": 200000, "allocatedBytes": 16384, "requirement": "GW-API-4; design 02 section 13: resolve the request and make decorators 1 to 3 in 0.20 ms" },
+    "Prism.Gateway.Benchmarks.UsageRecordingBenchmark.RecordAsync": { "p95Nanoseconds": 30000, "requirement": "Design 04 section 13: hand the record to the recorder in 0.03 ms. GW-NFR-PERF-4 (1 ms with PostgreSQL) is measured on the reference deployment" }
+  }
+}

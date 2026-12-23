@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Prism.Gateway\Prism.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Conformance\Prism.Gateway.Conformance.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Testing\Prism.Gateway.Testing.csproj" />
+  </ItemGroup>
+</Project>

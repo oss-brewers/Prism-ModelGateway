@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Prism.Gateway.Cli</RootNamespace>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>prism-gateway</ToolCommandName>
+    <Description>The prism-gateway tool: migrate the PostgreSQL schema, check connections, list models, report and purge usage, explain the configuration, export and delete tenants.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Prism.Gateway.Abstractions\Prism.Gateway.Abstractions.csproj" />
+    <ProjectReference Include="..\Prism.Gateway\Prism.Gateway.csproj" />
+    <ProjectReference Include="..\Prism.Gateway.Stores.PostgreSql\Prism.Gateway.Stores.PostgreSql.csproj" />
+    <ProjectReference Include="..\Prism.Gateway.Providers.Anthropic\Prism.Gateway.Providers.Anthropic.csproj" />
+    <ProjectReference Include="..\Prism.Gateway.Providers.OpenAI\Prism.Gateway.Providers.OpenAI.csproj" />
+    <ProjectReference Include="..\Prism.Gateway.Providers.Ollama\Prism.Gateway.Providers.Ollama.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+#nullable enable
+const Prism.Gateway.Cli.CliHost.Failure = 1 -> int
+const Prism.Gateway.Cli.CliHost.InvalidUsage = 2 -> int
+const Prism.Gateway.Cli.CliHost.Principal = "system:prism-gateway-cli" -> string!
+const Prism.Gateway.Cli.CliHost.Success = 0 -> int
+Prism.Gateway.Cli.CliHost
+static Prism.Gateway.Cli.CliHost.RunAsync(string![]! args, System.IO.TextWriter! output, System.IO.TextWriter! error, System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection!>? configureServices = null) -> System.Threading.Tasks.Task<int>!

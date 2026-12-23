@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 846" width="1340" height="846" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Anatomy of a call through Prism Gateway in three parts. Resolve: the target becomes a route, each model a connection and a descriptor, the tenant's policy and the required capabilities are checked, the credential is fetched and the cached pipeline is found or built. Call: the request passes the nine decorators of the chat pipeline to the provider, and each streamed update flows straight back. Account: a usage record goes through the recorder into the ledger with the quota counters, and the usage of the call returns to the caller with the response. A refusal can happen at resolution, at the quota or at a rate limit, before any provider is called.">
+<title>Prism Gateway: anatomy of a call</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151"/></marker><marker id="arrf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D4ED8"/></marker><marker id="arrw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B45309"/></marker><marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6D28D9"/></marker><marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B91C1C"/></marker><marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#047857"/></marker><marker id="arrt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0F766E"/></marker></defs>
+<rect x="0" y="0" width="1340" height="846" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text x="36.0" y="46.0" font-size="22" fill="#111827" font-weight="700" text-anchor="start">Anatomy of a call: resolve, call, account</text>
+<text x="36.0" y="70.0" font-size="13.5" fill="#4B5563" font-weight="normal" text-anchor="start">A consumer asks for a client, calls it, and receives the usage with the response. Every refusal of the gateway happens before a provider is called.</text>
+<rect x="36.0" y="104.0" width="1268.0" height="52.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="54.0" y="135.0" font-size="14" fill="#111827" font-weight="700" text-anchor="start">A consumer</text>
+<text x="148.0" y="135.0" font-size="11.8" fill="#4B5563" font-weight="normal" text-anchor="start">Prism-Agents, Prism-RAG, Prism AI Workflow or the host's own code. Its own decorators sit above the client that the gateway returns.</text>
+<rect x="36.0" y="212.0" width="292.0" height="432.0" rx="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="60.0" cy="239.0" r="11" fill="#0F766E"/>
+<text x="60.0" y="243.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="80.0" y="244.0" font-size="14.5" fill="#0F766E" font-weight="700" text-anchor="start">Resolve</text>
+<text x="54.0" y="268.0" font-size="11.3" fill="#4B5563" font-weight="normal" text-anchor="start">the request becomes a client for this call</text>
+<circle cx="60" cy="292" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="296.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">the tenant is named</text>
+<text x="72.0" y="311.0" font-size="11" fill="#B91C1C" font-weight="normal" text-anchor="start">an empty tenant is refused</text>
+<circle cx="60" cy="328" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="332.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">the target becomes a route</text>
+<text x="72.0" y="347.0" font-size="10.3" fill="#B91C1C" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">route.unknown</text>
+<circle cx="60" cy="364" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="368.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">each model: a connection, a descriptor</text>
+<text x="72.0" y="383.0" font-size="10.3" fill="#B91C1C" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">connection.unknown · model.unknown</text>
+<circle cx="60" cy="400" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="404.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">the tenant's policy: what it may use</text>
+<text x="72.0" y="419.0" font-size="10.3" fill="#B91C1C" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">model.not_permitted</text>
+<circle cx="60" cy="436" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="440.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">the capabilities the request requires</text>
+<text x="72.0" y="455.0" font-size="10.3" fill="#B91C1C" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">model.capability_missing</text>
+<circle cx="60" cy="472" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="476.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">a tenant's endpoint passes the guard</text>
+<text x="72.0" y="491.0" font-size="10.3" fill="#B91C1C" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">endpoint.blocked</text>
+<circle cx="60" cy="508" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="512.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">the credential, by its reference</text>
+<circle cx="60" cy="532" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="536.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">the cached pipeline, found or built</text>
+<circle cx="60" cy="556" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="560.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">a check that cannot be evaluated</text>
+<text x="72.0" y="575.0" font-size="10.3" fill="#B91C1C" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">gateway.unavailable</text>
+<circle cx="60" cy="592" r="2.6" fill="#0F766E"/>
+<text x="72.0" y="596.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">the result: a thin client for this call</text>
+<text x="72.0" y="611.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">decorators 1 to 3 around the cached part</text>
+<rect x="352.0" y="212.0" width="616.0" height="432.0" rx="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+<path d="M352 252 V224 a12 12 0 0 1 12 -12 H956 a12 12 0 0 1 12 12 V252 Z" fill="#0F766E"/>
+<text x="370.0" y="237.8" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start"></text>
+<text x="950.0" y="236.0" font-size="10.5" fill="#FFFFFF" font-weight="700" letter-spacing="1.3" text-anchor="end">THE CHAT PIPELINE, OUTERMOST FIRST</text>
+<circle cx="378" cy="232" r="11" fill="#FFFFFF"/>
+<text x="378.0" y="236.0" font-size="11" fill="#0F766E" font-weight="700" text-anchor="middle">2</text>
+<text x="398.0" y="238.0" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="start">Call</text>
+<text x="428.0" y="276.0" font-size="10.5" fill="#0F766E" font-weight="700" letter-spacing="1.3" text-anchor="start">MADE FOR EACH REQUEST</text>
+<text x="610.0" y="276.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">they carry the tenant, the use, the tags and the deadline</text>
+<rect x="428.0" y="286.0" width="520.0" height="30.0" rx="8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.4"/>
+<circle cx="446.0" cy="301.0" r="9" fill="#0F766E"/>
+<text x="446.0" y="305.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="464.0" y="305.5" font-size="11.5" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">QuotaChatClient</text>
+<text x="636.0" y="305.5" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">refuses when a quota is used up</text>
+<rect x="428.0" y="321.0" width="520.0" height="30.0" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4" stroke-dasharray="6 4"/>
+<circle cx="446.0" cy="336.0" r="9" fill="#0F766E"/>
+<text x="446.0" y="340.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="464.0" y="340.5" font-size="11.5" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">FallbackChatClient</text>
+<text x="636.0" y="340.5" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">only for a route of several models</text>
+<rect x="428.0" y="356.0" width="520.0" height="30.0" rx="8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.4"/>
+<circle cx="446.0" cy="371.0" r="9" fill="#0F766E"/>
+<text x="446.0" y="375.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="464.0" y="375.5" font-size="11.5" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">UsageMeteringChatClient</text>
+<text x="636.0" y="375.5" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">a usage record for each model tried</text>
+<text x="428.0" y="409.0" font-size="10.5" fill="#0F766E" font-weight="700" letter-spacing="1.3" text-anchor="start">CACHED</text>
+<text x="494.0" y="409.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">built once for a tenant, a connection, a model and a credential version; no state of a call</text>
+<rect x="428.0" y="419.0" width="520.0" height="30.0" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<circle cx="446.0" cy="434.0" r="9" fill="#0F766E"/>
+<text x="446.0" y="438.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="464.0" y="438.5" font-size="11.5" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">RetryChatClient</text>
+<text x="636.0" y="438.5" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">backoff, within the deadline</text>
+<rect x="428.0" y="454.0" width="520.0" height="30.0" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4" stroke-dasharray="6 4"/>
+<circle cx="446.0" cy="469.0" r="9" fill="#0F766E"/>
+<text x="446.0" y="473.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="464.0" y="473.5" font-size="11.5" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">RedactionChatClient</text>
+<text x="636.0" y="473.5" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">optional: rewrites outbound text</text>
+<rect x="428.0" y="489.0" width="520.0" height="30.0" rx="8" fill="#F3F4F6" stroke="#4B5563" stroke-width="1.4"/>
+<circle cx="446.0" cy="504.0" r="9" fill="#4B5563"/>
+<text x="446.0" y="508.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">6</text>
+<text x="464.0" y="508.5" font-size="11.5" fill="#111827" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">OpenTelemetryChatClient</text>
+<text x="636.0" y="508.5" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">a span for each attempt</text>
+<rect x="428.0" y="524.0" width="520.0" height="30.0" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<circle cx="446.0" cy="539.0" r="9" fill="#0F766E"/>
+<text x="446.0" y="543.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">7</text>
+<text x="464.0" y="543.5" font-size="11.5" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">ModelMetadataChatClient</text>
+<text x="636.0" y="543.5" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">names the provider and the model</text>
+<rect x="428.0" y="559.0" width="520.0" height="30.0" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4" stroke-dasharray="6 4"/>
+<circle cx="446.0" cy="574.0" r="9" fill="#0F766E"/>
+<text x="446.0" y="578.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">8</text>
+<text x="464.0" y="578.5" font-size="11.5" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">RateLimitingChatClient</text>
+<text x="636.0" y="578.5" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">optional: waits or refuses, by lane</text>
+<rect x="428.0" y="594.0" width="520.0" height="30.0" rx="8" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+<circle cx="446.0" cy="609.0" r="9" fill="#374151"/>
+<text x="446.0" y="613.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">9</text>
+<text x="464.0" y="613.5" font-size="11.5" fill="#111827" font-weight="700" text-anchor="start">the provider's client</text>
+<text x="636.0" y="613.5" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">the SDK's client, with errors mapped</text>
+<text x="938.0" y="305.0" font-size="10.3" fill="#B91C1C" font-weight="normal" text-anchor="end" font-family="Cascadia Mono, Consolas, Menlo, monospace">quota.exceeded</text>
+<text x="938.0" y="578.0" font-size="10.3" fill="#B91C1C" font-weight="normal" text-anchor="end" font-family="Cascadia Mono, Consolas, Menlo, monospace">model.rate_limited</text>
+<line x1="372.0" y1="289.0" x2="372.0" y2="621.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<text x="386.0" y="455.0" font-size="11" fill="#4B5563" font-weight="normal" transform="rotate(-90 386.0 455.0)" text-anchor="middle">the request</text>
+<line x1="400.0" y1="621.0" x2="400.0" y2="289.0" stroke="#6B7280" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrf)"/>
+<text x="414.0" y="455.0" font-size="11" fill="#4B5563" font-weight="normal" transform="rotate(-90 414.0 455.0)" text-anchor="middle">each streamed update, forwarded at once</text>
+<rect x="992.0" y="212.0" width="312.0" height="432.0" rx="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="1016.0" cy="239.0" r="11" fill="#0F766E"/>
+<text x="1016.0" y="243.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="1036.0" y="244.0" font-size="14.5" fill="#0F766E" font-weight="700" text-anchor="start">Account</text>
+<text x="1010.0" y="268.0" font-size="11.3" fill="#4B5563" font-weight="normal" text-anchor="start">what the call used, and where that goes</text>
+<circle cx="1016" cy="292" r="2.6" fill="#0F766E"/>
+<text x="1028.0" y="296.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">one UsageRecord for each model tried</text>
+<text x="1028.0" y="311.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">tokens as the provider reported them, the outcome,</text>
+<text x="1028.0" y="325.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">the attempts; no content</text>
+<circle cx="1016" cy="344" r="2.6" fill="#0F766E"/>
+<text x="1028.0" y="348.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">cost, from the price table in effect</text>
+<text x="1028.0" y="363.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">no price: the cost is unknown, never zero</text>
+<circle cx="1016" cy="382" r="2.6" fill="#0F766E"/>
+<text x="1028.0" y="386.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">ModelCallUsage, on the response</text>
+<text x="1028.0" y="401.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">in a stream, on the last update</text>
+<circle cx="1016" cy="420" r="2.6" fill="#0F766E"/>
+<text x="1028.0" y="424.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">the recorder: a bounded channel</text>
+<text x="1028.0" y="439.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">when it is full a call waits at most 50 ms, then the</text>
+<text x="1028.0" y="453.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">record is dropped and counted</text>
+<circle cx="1016" cy="472" r="2.6" fill="#0F766E"/>
+<text x="1028.0" y="476.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">a flush every 2 s, or at 100 records</text>
+<text x="1028.0" y="491.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">in the background, off the path of the call</text>
+<circle cx="1016" cy="510" r="2.6" fill="#0F766E"/>
+<text x="1028.0" y="514.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">the ledger and the quota counters</text>
+<text x="1028.0" y="529.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">written in one transaction for each tenant</text>
+<circle cx="1016" cy="548" r="2.6" fill="#0F766E"/>
+<text x="1028.0" y="552.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">then each usage sink</text>
+<text x="1028.0" y="567.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">best effort: a sink that fails affects no call</text>
+<circle cx="1016" cy="586" r="2.6" fill="#0F766E"/>
+<text x="1028.0" y="590.0" font-size="11.6" fill="#111827" font-weight="normal" text-anchor="start">an hourly roll-up</text>
+<text x="1028.0" y="605.0" font-size="10.8" fill="#4B5563" font-weight="normal" text-anchor="start">fills the daily sums that reports read</text>
+<line x1="330.0" y1="312.0" x2="349.0" y2="312.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="970.0" y1="371.0" x2="989.0" y2="371.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="96.0" y1="158.0" x2="96.0" y2="209.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<text x="106.0" y="189.0" font-size="11.3" fill="#4B5563" font-weight="normal" text-anchor="start">asks for a client: GetChatClientAsync(request)</text>
+<line x1="492.0" y1="158.0" x2="492.0" y2="209.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<text x="502.0" y="189.0" font-size="11.3" fill="#4B5563" font-weight="normal" text-anchor="start">calls it, once or as a stream</text>
+<line x1="772.0" y1="210.0" x2="772.0" y2="159.0" stroke="#6B7280" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrf)"/>
+<text x="782.0" y="189.0" font-size="11.3" fill="#4B5563" font-weight="normal" text-anchor="start">updates, as they arrive</text>
+<line x1="1148.0" y1="210.0" x2="1148.0" y2="159.0" stroke="#0F766E" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrt)"/>
+<text x="1138.0" y="189.0" font-size="11.3" fill="#0F766E" font-weight="600" text-anchor="end">ModelCallUsage, with the response</text>
+<rect x="36.0" y="678.0" width="292.0" height="92.0" rx="10" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.2"/>
+<text x="52.0" y="703.0" font-size="12.5" fill="#B91C1C" font-weight="700" text-anchor="start">Refused before any provider is called</text>
+<text x="52.0" y="723.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">Each code in red is raised at that point. No</text>
+<text x="52.0" y="738.5" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">provider is called, and no usage record is made.</text>
+<rect x="428.0" y="678.0" width="520.0" height="58.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="688.0" y="703.0" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Model provider</text>
+<text x="688.0" y="722.0" font-size="11.3" fill="#4B5563" font-weight="normal" text-anchor="middle">Anthropic · OpenAI and compatible endpoints · Ollama</text>
+<path d="M688.0 647.0 L688.0 675.0" fill="none" stroke="#374151" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<text x="700.0" y="666.0" font-size="11.3" fill="#4B5563" font-weight="normal" text-anchor="start">over TLS, with the credential of the tenant's connection</text>
+<path d="M1023.0 686 V750 a125.0 14 0 0 0 250 0 V686" fill="#F3F4F6" stroke="#374151" stroke-width="1.5"/>
+<ellipse cx="1148.0" cy="686" rx="125.0" ry="14" fill="#E5E7EB" stroke="#374151" stroke-width="1.5"/>
+<text x="1148.0" y="722.0" font-size="14" fill="#111827" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<text x="1148.0" y="740.0" font-size="11.5" fill="#4B5563" font-weight="normal" text-anchor="middle">schema prism_gateway</text>
+<line x1="1148.0" y1="646.0" x2="1148.0" y2="669.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<text x="36.0" y="818.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">A failure after these points is a provider's. It is retried at one level only, the gateway's; then the next model of the route is tried, never after the first update of a stream.</text>
+</svg>

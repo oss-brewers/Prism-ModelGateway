@@ -1,0 +1,408 @@
+#nullable enable
+const Prism.Gateway.Configuration.PrismGatewayOptions.SectionName = "Prism:Gateway" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.Attempts = "prism.gateway.attempts" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.CallSpan = "prism.gateway.call" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.ConfigurationRoot = "Prism:Gateway:" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.Connection = "prism.gateway.connection" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.FallbackEvent = "prism.gateway.fallback" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.Feature = "prism.gateway.feature" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.Lane = "prism.gateway.lane" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.MetricPrefix = "prism.gateway." -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.Outcome = "prism.gateway.outcome" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.RateLimitWaitEvent = "prism.gateway.ratelimit.wait" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.RetryEvent = "prism.gateway.retry" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.Route = "prism.gateway.route" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.RunId = "prism.run.id" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.ServiceName = "prism-gateway" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.SessionId = "prism.session.id" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.SourceName = "Prism.Gateway" -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.TagPrefix = "prism.gateway.tag." -> string!
+const Prism.Gateway.Diagnostics.GatewayTelemetryNames.TenantId = "prism.tenant.id" -> string!
+const Prism.Gateway.Tokens.ApproximateTokenCounter.TokensPerMessage = 4 -> int
+Microsoft.Extensions.DependencyInjection.GatewayServiceCollectionExtensions
+override Prism.Gateway.Diagnostics.TimeoutEntry.Equals(object? obj) -> bool
+override Prism.Gateway.Diagnostics.TimeoutEntry.GetHashCode() -> int
+override Prism.Gateway.Diagnostics.TimeoutEntry.ToString() -> string!
+override Prism.Gateway.Lifecycle.RetentionRun.Equals(object? obj) -> bool
+override Prism.Gateway.Lifecycle.RetentionRun.GetHashCode() -> int
+override Prism.Gateway.Lifecycle.RetentionRun.ToString() -> string!
+override Prism.Gateway.Usage.ModelPrice.Equals(object? obj) -> bool
+override Prism.Gateway.Usage.ModelPrice.GetHashCode() -> int
+override Prism.Gateway.Usage.ModelPrice.ToString() -> string!
+Prism.Gateway.Audit.LoggingAuditSink
+Prism.Gateway.Audit.LoggingAuditSink.LoggingAuditSink(Microsoft.Extensions.Logging.ILoggerFactory! loggers) -> void
+Prism.Gateway.Audit.LoggingAuditSink.WriteAsync(Prism.Gateway.Hosting.GatewayAuditRecord! record, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Configuration.CatalogueEntryOptions
+Prism.Gateway.Configuration.CatalogueEntryOptions.Capabilities.get -> System.Collections.Generic.List<string!>?
+Prism.Gateway.Configuration.CatalogueEntryOptions.Capabilities.set -> void
+Prism.Gateway.Configuration.CatalogueEntryOptions.CatalogueEntryOptions() -> void
+Prism.Gateway.Configuration.CatalogueEntryOptions.ContextWindow.get -> int?
+Prism.Gateway.Configuration.CatalogueEntryOptions.ContextWindow.set -> void
+Prism.Gateway.Configuration.CatalogueEntryOptions.EmbeddingDimensions.get -> int?
+Prism.Gateway.Configuration.CatalogueEntryOptions.EmbeddingDimensions.set -> void
+Prism.Gateway.Configuration.CatalogueEntryOptions.Kind.get -> Prism.Gateway.ModelKind?
+Prism.Gateway.Configuration.CatalogueEntryOptions.Kind.set -> void
+Prism.Gateway.Configuration.CatalogueEntryOptions.MaxOutputTokens.get -> int?
+Prism.Gateway.Configuration.CatalogueEntryOptions.MaxOutputTokens.set -> void
+Prism.Gateway.Configuration.CatalogueEntryOptions.Parameters.get -> Prism.Gateway.Configuration.ParameterOptions?
+Prism.Gateway.Configuration.CatalogueEntryOptions.Parameters.set -> void
+Prism.Gateway.Configuration.CatalogueEntryOptions.ShortenedDimensions.get -> System.Collections.Generic.List<int>?
+Prism.Gateway.Configuration.CatalogueEntryOptions.ShortenedDimensions.set -> void
+Prism.Gateway.Configuration.CatalogueEntryOptions.TokenizerId.get -> string?
+Prism.Gateway.Configuration.CatalogueEntryOptions.TokenizerId.set -> void
+Prism.Gateway.Configuration.ConnectionOptions
+Prism.Gateway.Configuration.ConnectionOptions.AllowInsecureTransport.get -> bool
+Prism.Gateway.Configuration.ConnectionOptions.AllowInsecureTransport.set -> void
+Prism.Gateway.Configuration.ConnectionOptions.ConnectionOptions() -> void
+Prism.Gateway.Configuration.ConnectionOptions.Credential.get -> string?
+Prism.Gateway.Configuration.ConnectionOptions.Credential.set -> void
+Prism.Gateway.Configuration.ConnectionOptions.EmbeddingBatch.get -> Prism.Gateway.Configuration.EmbeddingBatchOptions!
+Prism.Gateway.Configuration.ConnectionOptions.EmbeddingBatch.set -> void
+Prism.Gateway.Configuration.ConnectionOptions.Endpoint.get -> string?
+Prism.Gateway.Configuration.ConnectionOptions.Endpoint.set -> void
+Prism.Gateway.Configuration.ConnectionOptions.Parameters.get -> Prism.Gateway.Configuration.ParameterOptions?
+Prism.Gateway.Configuration.ConnectionOptions.Parameters.set -> void
+Prism.Gateway.Configuration.ConnectionOptions.Provider.get -> string?
+Prism.Gateway.Configuration.ConnectionOptions.Provider.set -> void
+Prism.Gateway.Configuration.ConnectionOptions.Retry.get -> Prism.Gateway.Configuration.RetryOptions?
+Prism.Gateway.Configuration.ConnectionOptions.Retry.set -> void
+Prism.Gateway.Configuration.ConnectionOptions.Settings.get -> System.Collections.Generic.Dictionary<string!, string!>!
+Prism.Gateway.Configuration.ConnectionOptions.Settings.set -> void
+Prism.Gateway.Configuration.ConnectionRateLimitOptions
+Prism.Gateway.Configuration.ConnectionRateLimitOptions.ConnectionRateLimitOptions() -> void
+Prism.Gateway.Configuration.ConnectionRateLimitOptions.RequestsPerMinute.get -> int?
+Prism.Gateway.Configuration.ConnectionRateLimitOptions.RequestsPerMinute.set -> void
+Prism.Gateway.Configuration.ConnectionRateLimitOptions.TokensPerMinute.get -> long?
+Prism.Gateway.Configuration.ConnectionRateLimitOptions.TokensPerMinute.set -> void
+Prism.Gateway.Configuration.EmbeddingBatchOptions
+Prism.Gateway.Configuration.EmbeddingBatchOptions.Concurrency.get -> int
+Prism.Gateway.Configuration.EmbeddingBatchOptions.Concurrency.set -> void
+Prism.Gateway.Configuration.EmbeddingBatchOptions.EmbeddingBatchOptions() -> void
+Prism.Gateway.Configuration.EmbeddingBatchOptions.MaxInputs.get -> int
+Prism.Gateway.Configuration.EmbeddingBatchOptions.MaxInputs.set -> void
+Prism.Gateway.Configuration.EmbeddingBatchOptions.MaxTokens.get -> int
+Prism.Gateway.Configuration.EmbeddingBatchOptions.MaxTokens.set -> void
+Prism.Gateway.Configuration.InMemoryStoreOptions
+Prism.Gateway.Configuration.InMemoryStoreOptions.InMemoryStoreOptions() -> void
+Prism.Gateway.Configuration.InMemoryStoreOptions.MaxRecordsPerTenant.get -> int
+Prism.Gateway.Configuration.InMemoryStoreOptions.MaxRecordsPerTenant.set -> void
+Prism.Gateway.Configuration.ModelPriceOptions
+Prism.Gateway.Configuration.ModelPriceOptions.CachedInputPerMillion.get -> decimal?
+Prism.Gateway.Configuration.ModelPriceOptions.CachedInputPerMillion.set -> void
+Prism.Gateway.Configuration.ModelPriceOptions.CacheWritePerMillion.get -> decimal?
+Prism.Gateway.Configuration.ModelPriceOptions.CacheWritePerMillion.set -> void
+Prism.Gateway.Configuration.ModelPriceOptions.InputPerMillion.get -> decimal?
+Prism.Gateway.Configuration.ModelPriceOptions.InputPerMillion.set -> void
+Prism.Gateway.Configuration.ModelPriceOptions.ModelPriceOptions() -> void
+Prism.Gateway.Configuration.ModelPriceOptions.OutputPerMillion.get -> decimal?
+Prism.Gateway.Configuration.ModelPriceOptions.OutputPerMillion.set -> void
+Prism.Gateway.Configuration.ModelPriceOptions.PerThousandUnits.get -> decimal?
+Prism.Gateway.Configuration.ModelPriceOptions.PerThousandUnits.set -> void
+Prism.Gateway.Configuration.ParameterOptions
+Prism.Gateway.Configuration.ParameterOptions.Additional.get -> System.Collections.Generic.Dictionary<string!, string!>!
+Prism.Gateway.Configuration.ParameterOptions.Additional.set -> void
+Prism.Gateway.Configuration.ParameterOptions.MaxOutputTokens.get -> int?
+Prism.Gateway.Configuration.ParameterOptions.MaxOutputTokens.set -> void
+Prism.Gateway.Configuration.ParameterOptions.ParameterOptions() -> void
+Prism.Gateway.Configuration.ParameterOptions.ReasoningEffort.get -> string?
+Prism.Gateway.Configuration.ParameterOptions.ReasoningEffort.set -> void
+Prism.Gateway.Configuration.ParameterOptions.Seed.get -> long?
+Prism.Gateway.Configuration.ParameterOptions.Seed.set -> void
+Prism.Gateway.Configuration.ParameterOptions.StopSequences.get -> System.Collections.Generic.List<string!>?
+Prism.Gateway.Configuration.ParameterOptions.StopSequences.set -> void
+Prism.Gateway.Configuration.ParameterOptions.Temperature.get -> float?
+Prism.Gateway.Configuration.ParameterOptions.Temperature.set -> void
+Prism.Gateway.Configuration.ParameterOptions.TopP.get -> float?
+Prism.Gateway.Configuration.ParameterOptions.TopP.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions
+Prism.Gateway.Configuration.PrismGatewayOptions.Catalogue.get -> System.Collections.Generic.Dictionary<string!, Prism.Gateway.Configuration.CatalogueEntryOptions!>!
+Prism.Gateway.Configuration.PrismGatewayOptions.Catalogue.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Connections.get -> System.Collections.Generic.Dictionary<string!, Prism.Gateway.Configuration.ConnectionOptions!>!
+Prism.Gateway.Configuration.PrismGatewayOptions.Connections.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Currency.get -> string!
+Prism.Gateway.Configuration.PrismGatewayOptions.Currency.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Defaults.get -> System.Collections.Generic.Dictionary<string!, string!>!
+Prism.Gateway.Configuration.PrismGatewayOptions.Defaults.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Prices.get -> System.Collections.Generic.Dictionary<string!, Prism.Gateway.Configuration.ModelPriceOptions!>!
+Prism.Gateway.Configuration.PrismGatewayOptions.Prices.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.PrismGatewayOptions() -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Quotas.get -> Prism.Gateway.Configuration.QuotaOptions!
+Prism.Gateway.Configuration.PrismGatewayOptions.Quotas.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.RateLimits.get -> Prism.Gateway.Configuration.RateLimitOptions!
+Prism.Gateway.Configuration.PrismGatewayOptions.RateLimits.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Redaction.get -> Prism.Gateway.Configuration.RedactionOptions!
+Prism.Gateway.Configuration.PrismGatewayOptions.Redaction.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Retry.get -> Prism.Gateway.Configuration.RetryOptions!
+Prism.Gateway.Configuration.PrismGatewayOptions.Retry.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Routes.get -> System.Collections.Generic.Dictionary<string!, System.Collections.Generic.List<string!>!>!
+Prism.Gateway.Configuration.PrismGatewayOptions.Routes.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Secrets.get -> Prism.Gateway.Configuration.SecretsOptions!
+Prism.Gateway.Configuration.PrismGatewayOptions.Secrets.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Stores.get -> Prism.Gateway.Configuration.StoreOptions!
+Prism.Gateway.Configuration.PrismGatewayOptions.Stores.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Telemetry.get -> Prism.Gateway.Configuration.TelemetryOptions!
+Prism.Gateway.Configuration.PrismGatewayOptions.Telemetry.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Tenancy.get -> Prism.Gateway.Configuration.TenancyOptions!
+Prism.Gateway.Configuration.PrismGatewayOptions.Tenancy.set -> void
+Prism.Gateway.Configuration.PrismGatewayOptions.Usage.get -> Prism.Gateway.Configuration.UsageOptions!
+Prism.Gateway.Configuration.PrismGatewayOptions.Usage.set -> void
+Prism.Gateway.Configuration.QuotaLimitOptions
+Prism.Gateway.Configuration.QuotaLimitOptions.CostPerDay.get -> decimal?
+Prism.Gateway.Configuration.QuotaLimitOptions.CostPerDay.set -> void
+Prism.Gateway.Configuration.QuotaLimitOptions.CostPerMonth.get -> decimal?
+Prism.Gateway.Configuration.QuotaLimitOptions.CostPerMonth.set -> void
+Prism.Gateway.Configuration.QuotaLimitOptions.QuotaLimitOptions() -> void
+Prism.Gateway.Configuration.QuotaLimitOptions.TokensPerDay.get -> long?
+Prism.Gateway.Configuration.QuotaLimitOptions.TokensPerDay.set -> void
+Prism.Gateway.Configuration.QuotaLimitOptions.TokensPerMonth.get -> long?
+Prism.Gateway.Configuration.QuotaLimitOptions.TokensPerMonth.set -> void
+Prism.Gateway.Configuration.QuotaLimitOptions.ToQuotas() -> Prism.Gateway.TenantQuotas!
+Prism.Gateway.Configuration.QuotaOptions
+Prism.Gateway.Configuration.QuotaOptions.Defaults.get -> Prism.Gateway.Configuration.QuotaLimitOptions!
+Prism.Gateway.Configuration.QuotaOptions.Defaults.set -> void
+Prism.Gateway.Configuration.QuotaOptions.Enabled.get -> bool?
+Prism.Gateway.Configuration.QuotaOptions.Enabled.set -> void
+Prism.Gateway.Configuration.QuotaOptions.MaxStaleness.get -> System.TimeSpan
+Prism.Gateway.Configuration.QuotaOptions.MaxStaleness.set -> void
+Prism.Gateway.Configuration.QuotaOptions.QuotaOptions() -> void
+Prism.Gateway.Configuration.QuotaOptions.ReadTimeout.get -> System.TimeSpan
+Prism.Gateway.Configuration.QuotaOptions.ReadTimeout.set -> void
+Prism.Gateway.Configuration.QuotaOptions.WarningShare.get -> double
+Prism.Gateway.Configuration.QuotaOptions.WarningShare.set -> void
+Prism.Gateway.Configuration.RateLimitOptions
+Prism.Gateway.Configuration.RateLimitOptions.Connections.get -> System.Collections.Generic.Dictionary<string!, Prism.Gateway.Configuration.ConnectionRateLimitOptions!>!
+Prism.Gateway.Configuration.RateLimitOptions.Connections.set -> void
+Prism.Gateway.Configuration.RateLimitOptions.InteractiveMaxWait.get -> System.TimeSpan
+Prism.Gateway.Configuration.RateLimitOptions.InteractiveMaxWait.set -> void
+Prism.Gateway.Configuration.RateLimitOptions.OutputEstimate.get -> int
+Prism.Gateway.Configuration.RateLimitOptions.OutputEstimate.set -> void
+Prism.Gateway.Configuration.RateLimitOptions.RateLimitOptions() -> void
+Prism.Gateway.Configuration.RedactionOptions
+Prism.Gateway.Configuration.RedactionOptions.Outbound.get -> bool
+Prism.Gateway.Configuration.RedactionOptions.Outbound.set -> void
+Prism.Gateway.Configuration.RedactionOptions.RedactionOptions() -> void
+Prism.Gateway.Configuration.RedactionOptions.Timeout.get -> System.TimeSpan
+Prism.Gateway.Configuration.RedactionOptions.Timeout.set -> void
+Prism.Gateway.Configuration.RetryOptions
+Prism.Gateway.Configuration.RetryOptions.AttemptTimeout.get -> System.TimeSpan?
+Prism.Gateway.Configuration.RetryOptions.AttemptTimeout.set -> void
+Prism.Gateway.Configuration.RetryOptions.BaseDelay.get -> System.TimeSpan?
+Prism.Gateway.Configuration.RetryOptions.BaseDelay.set -> void
+Prism.Gateway.Configuration.RetryOptions.MaxAttempts.get -> int?
+Prism.Gateway.Configuration.RetryOptions.MaxAttempts.set -> void
+Prism.Gateway.Configuration.RetryOptions.MaxDelay.get -> System.TimeSpan?
+Prism.Gateway.Configuration.RetryOptions.MaxDelay.set -> void
+Prism.Gateway.Configuration.RetryOptions.RetryOptions() -> void
+Prism.Gateway.Configuration.RetryOptions.ToPolicy(Prism.Gateway.ModelRetryPolicy! basePolicy) -> Prism.Gateway.ModelRetryPolicy!
+Prism.Gateway.Configuration.RetryOptions.TotalTimeout.get -> System.TimeSpan?
+Prism.Gateway.Configuration.RetryOptions.TotalTimeout.set -> void
+Prism.Gateway.Configuration.SecretsOptions
+Prism.Gateway.Configuration.SecretsOptions.MaxAge.get -> System.TimeSpan
+Prism.Gateway.Configuration.SecretsOptions.MaxAge.set -> void
+Prism.Gateway.Configuration.SecretsOptions.ReadTimeout.get -> System.TimeSpan
+Prism.Gateway.Configuration.SecretsOptions.ReadTimeout.set -> void
+Prism.Gateway.Configuration.SecretsOptions.SecretsOptions() -> void
+Prism.Gateway.Configuration.StoreOptions
+Prism.Gateway.Configuration.StoreOptions.InMemory.get -> Prism.Gateway.Configuration.InMemoryStoreOptions!
+Prism.Gateway.Configuration.StoreOptions.InMemory.set -> void
+Prism.Gateway.Configuration.StoreOptions.StoreOptions() -> void
+Prism.Gateway.Configuration.TelemetryOptions
+Prism.Gateway.Configuration.TelemetryOptions.CaptureContent.get -> bool
+Prism.Gateway.Configuration.TelemetryOptions.CaptureContent.set -> void
+Prism.Gateway.Configuration.TelemetryOptions.MetricsByTenant.get -> bool
+Prism.Gateway.Configuration.TelemetryOptions.MetricsByTenant.set -> void
+Prism.Gateway.Configuration.TelemetryOptions.TelemetryOptions() -> void
+Prism.Gateway.Configuration.TenancyMode
+Prism.Gateway.Configuration.TenancyMode.MultiTenant = 0 -> Prism.Gateway.Configuration.TenancyMode
+Prism.Gateway.Configuration.TenancyMode.SingleTenant = 1 -> Prism.Gateway.Configuration.TenancyMode
+Prism.Gateway.Configuration.TenancyOptions
+Prism.Gateway.Configuration.TenancyOptions.AllowTenantConnections.get -> bool
+Prism.Gateway.Configuration.TenancyOptions.AllowTenantConnections.set -> void
+Prism.Gateway.Configuration.TenancyOptions.AllowTenantInsecureTransport.get -> bool
+Prism.Gateway.Configuration.TenancyOptions.AllowTenantInsecureTransport.set -> void
+Prism.Gateway.Configuration.TenancyOptions.ClientIdleExpiry.get -> System.TimeSpan
+Prism.Gateway.Configuration.TenancyOptions.ClientIdleExpiry.set -> void
+Prism.Gateway.Configuration.TenancyOptions.MaxCachedClients.get -> int
+Prism.Gateway.Configuration.TenancyOptions.MaxCachedClients.set -> void
+Prism.Gateway.Configuration.TenancyOptions.Mode.get -> Prism.Gateway.Configuration.TenancyMode
+Prism.Gateway.Configuration.TenancyOptions.Mode.set -> void
+Prism.Gateway.Configuration.TenancyOptions.SettingsCacheExpiry.get -> System.TimeSpan
+Prism.Gateway.Configuration.TenancyOptions.SettingsCacheExpiry.set -> void
+Prism.Gateway.Configuration.TenancyOptions.SingleTenant() -> Prism.Gateway.Configuration.TenancyOptions!
+Prism.Gateway.Configuration.TenancyOptions.TenancyOptions() -> void
+Prism.Gateway.Configuration.UsageOptions
+Prism.Gateway.Configuration.UsageOptions.AppendRetries.get -> int
+Prism.Gateway.Configuration.UsageOptions.AppendRetries.set -> void
+Prism.Gateway.Configuration.UsageOptions.BatchSize.get -> int
+Prism.Gateway.Configuration.UsageOptions.BatchSize.set -> void
+Prism.Gateway.Configuration.UsageOptions.Capacity.get -> int
+Prism.Gateway.Configuration.UsageOptions.Capacity.set -> void
+Prism.Gateway.Configuration.UsageOptions.DailyRetentionMonths.get -> int
+Prism.Gateway.Configuration.UsageOptions.DailyRetentionMonths.set -> void
+Prism.Gateway.Configuration.UsageOptions.FlushConcurrency.get -> int
+Prism.Gateway.Configuration.UsageOptions.FlushConcurrency.set -> void
+Prism.Gateway.Configuration.UsageOptions.FlushInterval.get -> System.TimeSpan
+Prism.Gateway.Configuration.UsageOptions.FlushInterval.set -> void
+Prism.Gateway.Configuration.UsageOptions.MaxWait.get -> System.TimeSpan
+Prism.Gateway.Configuration.UsageOptions.MaxWait.set -> void
+Prism.Gateway.Configuration.UsageOptions.MinRetentionDays.get -> int
+Prism.Gateway.Configuration.UsageOptions.MinRetentionDays.set -> void
+Prism.Gateway.Configuration.UsageOptions.RetentionMonths.get -> int
+Prism.Gateway.Configuration.UsageOptions.RetentionMonths.set -> void
+Prism.Gateway.Configuration.UsageOptions.RollupInterval.get -> System.TimeSpan
+Prism.Gateway.Configuration.UsageOptions.RollupInterval.set -> void
+Prism.Gateway.Configuration.UsageOptions.RollupLookback.get -> System.TimeSpan
+Prism.Gateway.Configuration.UsageOptions.RollupLookback.set -> void
+Prism.Gateway.Configuration.UsageOptions.ShutdownTimeout.get -> System.TimeSpan
+Prism.Gateway.Configuration.UsageOptions.ShutdownTimeout.set -> void
+Prism.Gateway.Configuration.UsageOptions.SinkQueueCapacity.get -> int
+Prism.Gateway.Configuration.UsageOptions.SinkQueueCapacity.set -> void
+Prism.Gateway.Configuration.UsageOptions.SinkRetries.get -> int
+Prism.Gateway.Configuration.UsageOptions.SinkRetries.set -> void
+Prism.Gateway.Configuration.UsageOptions.SinkTimeout.get -> System.TimeSpan
+Prism.Gateway.Configuration.UsageOptions.SinkTimeout.set -> void
+Prism.Gateway.Configuration.UsageOptions.UsageOptions() -> void
+Prism.Gateway.Diagnostics.GatewayHealthCheckExtensions
+Prism.Gateway.Diagnostics.GatewayTelemetry
+Prism.Gateway.Diagnostics.GatewayTelemetry.Dispose() -> void
+Prism.Gateway.Diagnostics.GatewayTelemetry.GatewayTelemetry(Microsoft.Extensions.Options.IOptions<Prism.Gateway.Configuration.PrismGatewayOptions!>! options) -> void
+Prism.Gateway.Diagnostics.GatewayTelemetry.Meter.get -> System.Diagnostics.Metrics.Meter!
+Prism.Gateway.Diagnostics.GatewayTelemetryNames
+Prism.Gateway.Diagnostics.TimeoutEntry
+Prism.Gateway.Diagnostics.TimeoutEntry.<Clone>$() -> Prism.Gateway.Diagnostics.TimeoutEntry!
+Prism.Gateway.Diagnostics.TimeoutEntry.Bounds.get -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+Prism.Gateway.Diagnostics.TimeoutEntry.Bounds.init -> void
+Prism.Gateway.Diagnostics.TimeoutEntry.Deconstruct(out string! Name, out System.TimeSpan Default, out string? Setting, out System.Collections.Generic.IReadOnlyList<System.Type!>! Bounds, out string! OnTimeout) -> void
+Prism.Gateway.Diagnostics.TimeoutEntry.Default.get -> System.TimeSpan
+Prism.Gateway.Diagnostics.TimeoutEntry.Default.init -> void
+Prism.Gateway.Diagnostics.TimeoutEntry.Equals(Prism.Gateway.Diagnostics.TimeoutEntry? other) -> bool
+Prism.Gateway.Diagnostics.TimeoutEntry.Name.get -> string!
+Prism.Gateway.Diagnostics.TimeoutEntry.Name.init -> void
+Prism.Gateway.Diagnostics.TimeoutEntry.OnTimeout.get -> string!
+Prism.Gateway.Diagnostics.TimeoutEntry.OnTimeout.init -> void
+Prism.Gateway.Diagnostics.TimeoutEntry.Setting.get -> string?
+Prism.Gateway.Diagnostics.TimeoutEntry.Setting.init -> void
+Prism.Gateway.Diagnostics.TimeoutEntry.TimeoutEntry(string! Name, System.TimeSpan Default, string? Setting, System.Collections.Generic.IReadOnlyList<System.Type!>! Bounds, string! OnTimeout) -> void
+Prism.Gateway.Diagnostics.TimeoutInventory
+Prism.Gateway.Lifecycle.RetentionRun
+Prism.Gateway.Lifecycle.RetentionRun.<Clone>$() -> Prism.Gateway.Lifecycle.RetentionRun!
+Prism.Gateway.Lifecycle.RetentionRun.Deconstruct(out int Tenants, out Prism.Gateway.Storage.UsageRemoval Removed) -> void
+Prism.Gateway.Lifecycle.RetentionRun.Equals(Prism.Gateway.Lifecycle.RetentionRun? other) -> bool
+Prism.Gateway.Lifecycle.RetentionRun.Removed.get -> Prism.Gateway.Storage.UsageRemoval
+Prism.Gateway.Lifecycle.RetentionRun.Removed.init -> void
+Prism.Gateway.Lifecycle.RetentionRun.RetentionRun(int Tenants, Prism.Gateway.Storage.UsageRemoval Removed) -> void
+Prism.Gateway.Lifecycle.RetentionRun.Tenants.get -> int
+Prism.Gateway.Lifecycle.RetentionRun.Tenants.init -> void
+Prism.Gateway.Lifecycle.UsageRetention
+Prism.Gateway.Lifecycle.UsageRetention.CutOffs(int? tenantRetentionDays) -> (System.DateTimeOffset RecordsBefore, System.DateOnly DailyBefore)
+Prism.Gateway.Lifecycle.UsageRetention.PurgeTenantAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.UsageRemoval>
+Prism.Gateway.Lifecycle.UsageRetention.RunOnceAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Lifecycle.RetentionRun!>
+Prism.Gateway.Net.GatewayTransport
+Prism.Gateway.Net.GatewayTransport.Dispose() -> void
+Prism.Gateway.Net.GatewayTransport.GatewayTransport(Prism.Gateway.Net.IGatewayTransportFactory! factory, Prism.Gateway.Hosting.IEndpointGuard! guard) -> void
+Prism.Gateway.Net.GatewayTransport.GetHandler(string! connection, System.Uri! endpoint, bool allowInsecure, string? guardedTenant) -> System.Net.Http.HttpMessageHandler!
+Prism.Gateway.Net.GatewayTransport.HandlerCount.get -> int
+Prism.Gateway.Net.IGatewayTransportFactory
+Prism.Gateway.Net.IGatewayTransportFactory.Create(System.Uri! endpoint, System.Func<System.Net.Http.SocketsHttpConnectionContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.IO.Stream!>>? connectCallback) -> System.Net.Http.HttpMessageHandler!
+Prism.Gateway.Net.SocketsTransportFactory
+Prism.Gateway.Net.SocketsTransportFactory.Create(System.Uri! endpoint, System.Func<System.Net.Http.SocketsHttpConnectionContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.IO.Stream!>>? connectCallback) -> System.Net.Http.HttpMessageHandler!
+Prism.Gateway.Net.SocketsTransportFactory.SocketsTransportFactory() -> void
+Prism.Gateway.Pipeline.IRetryRandom
+Prism.Gateway.Pipeline.IRetryRandom.NextDouble() -> double
+Prism.Gateway.Pipeline.SharedRetryRandom
+Prism.Gateway.Pipeline.SharedRetryRandom.NextDouble() -> double
+Prism.Gateway.Pipeline.SharedRetryRandom.SharedRetryRandom() -> void
+Prism.Gateway.Security.ConfigurationSecretProvider
+Prism.Gateway.Security.ConfigurationSecretProvider.ConfigurationSecretProvider(Microsoft.Extensions.Configuration.IConfiguration? configuration = null) -> void
+Prism.Gateway.Security.ConfigurationSecretProvider.GetAsync(Prism.Gateway.Hosting.SecretReference! reference, string? tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Hosting.SecretValue!>
+Prism.Gateway.Security.DenyAllAuthorizer
+Prism.Gateway.Security.DenyAllAuthorizer.DenyAllAuthorizer() -> void
+Prism.Gateway.Security.DenyAllAuthorizer.IsGrantedAsync(System.Security.Claims.ClaimsPrincipal! caller, string? tenant, string! permission, Prism.Gateway.Hosting.GatewayResource? resource, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Prism.Gateway.Security.DenyTenantEndpointsGuard
+Prism.Gateway.Security.DenyTenantEndpointsGuard.CheckAddress(string! tenant, System.Uri! endpoint, System.Net.IPAddress! address) -> Prism.Gateway.Hosting.EndpointVerdict
+Prism.Gateway.Security.DenyTenantEndpointsGuard.CheckEndpointAsync(string! tenant, System.Uri! endpoint, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Hosting.EndpointVerdict>
+Prism.Gateway.Security.DenyTenantEndpointsGuard.DenyTenantEndpointsGuard() -> void
+Prism.Gateway.Security.DevelopmentAuthorizer
+Prism.Gateway.Security.DevelopmentAuthorizer.DevelopmentAuthorizer() -> void
+Prism.Gateway.Security.DevelopmentAuthorizer.IsGrantedAsync(System.Security.Claims.ClaimsPrincipal! caller, string? tenant, string! permission, Prism.Gateway.Hosting.GatewayResource? resource, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Prism.Gateway.Security.SecretNotFoundException
+Prism.Gateway.Security.SecretNotFoundException.Key.get -> string!
+Prism.Gateway.Security.SecretNotFoundException.SecretNotFoundException(string! key) -> void
+Prism.Gateway.Storage.InMemory.InMemoryGatewayData
+Prism.Gateway.Storage.InMemory.InMemoryGatewayData.InMemoryGatewayData() -> void
+Prism.Gateway.Storage.InMemory.InMemoryGatewayManagementReader
+Prism.Gateway.Storage.InMemory.InMemoryGatewayManagementReader.InMemoryGatewayManagementReader(Prism.Gateway.Storage.InMemory.InMemoryGatewayData! data) -> void
+Prism.Gateway.Storage.InMemory.InMemoryGatewayManagementReader.SumAsync(Prism.Gateway.Storage.GatewayManagementScope! scope, Prism.Gateway.Usage.UsageSumQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageSum!>!>
+Prism.Gateway.Storage.InMemory.InMemoryQuotaStore
+Prism.Gateway.Storage.InMemory.InMemoryQuotaStore.GetLimitsAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.TenantQuotas?>
+Prism.Gateway.Storage.InMemory.InMemoryQuotaStore.GetUsageAsync(string! tenant, System.DateTimeOffset at, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.QuotaSnapshot!>
+Prism.Gateway.Storage.InMemory.InMemoryQuotaStore.InMemoryQuotaStore(Prism.Gateway.Storage.InMemory.InMemoryGatewayData! data) -> void
+Prism.Gateway.Storage.InMemory.InMemoryQuotaStore.MarkWarnedAsync(string! tenant, Prism.Gateway.QuotaKind kind, System.DateOnly periodStart, System.DateTimeOffset at, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Prism.Gateway.Storage.InMemory.InMemoryQuotaStore.SetLimitsAsync(string! tenant, Prism.Gateway.TenantQuotas! limits, string! changedBy, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Storage.InMemory.InMemoryTenantSettingsStore
+Prism.Gateway.Storage.InMemory.InMemoryTenantSettingsStore.DeleteAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<int>
+Prism.Gateway.Storage.InMemory.InMemoryTenantSettingsStore.GetAsync(string! tenant, int? version, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.TenantSettingsVersion?>
+Prism.Gateway.Storage.InMemory.InMemoryTenantSettingsStore.InMemoryTenantSettingsStore(Prism.Gateway.Storage.InMemory.InMemoryGatewayData! data, System.TimeProvider! time) -> void
+Prism.Gateway.Storage.InMemory.InMemoryTenantSettingsStore.ListVersionsAsync(string! tenant, int limit, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Storage.TenantSettingsVersionInfo!>!>
+Prism.Gateway.Storage.InMemory.InMemoryTenantSettingsStore.Subscribe(System.Action<string!>! onTenantChanged) -> System.IDisposable!
+Prism.Gateway.Storage.InMemory.InMemoryTenantSettingsStore.UpdateAsync(string! tenant, Prism.Gateway.TenantModelSettings! settings, int expectedVersion, string! changedBy, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.TenantSettingsVersion!>
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger.AppendAsync(string! tenant, System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>! records, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.AppendResult>
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger.DeleteTenantAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.UsageRemoval>
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger.ExportTenantAsync(string! tenant, Prism.Gateway.Storage.TenantExportWriter! writer, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger.InMemoryUsageLedger(Prism.Gateway.Storage.InMemory.InMemoryGatewayData! data, Microsoft.Extensions.Options.IOptions<Prism.Gateway.Configuration.PrismGatewayOptions!>! options) -> void
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger.ListTenantsAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger.PurgeAsync(string! tenant, System.DateTimeOffset recordsBefore, System.DateOnly dailyBefore, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.UsageRemoval>
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger.QueryAsync(string! tenant, Prism.Gateway.Usage.UsageQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Usage.UsagePage!>
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger.RemoveTagsAsync(string! tenant, Prism.Gateway.Usage.UsageTagFilter! filter, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<long>
+Prism.Gateway.Storage.InMemory.InMemoryUsageLedger.SumAsync(string! tenant, Prism.Gateway.Usage.UsageSumQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageSum!>!>
+Prism.Gateway.Tokens.ApproximateTokenCounter
+Prism.Gateway.Tokens.ApproximateTokenCounter.ApproximateTokenCounter() -> void
+Prism.Gateway.Tokens.ApproximateTokenCounter.Count(string! text) -> int
+Prism.Gateway.Tokens.ApproximateTokenCounter.Count(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null) -> int
+Prism.Gateway.Tokens.ApproximateTokenCounter.IsApproximate.get -> bool
+Prism.Gateway.Usage.CostCalculator
+Prism.Gateway.Usage.ModelPrice
+Prism.Gateway.Usage.ModelPrice.<Clone>$() -> Prism.Gateway.Usage.ModelPrice!
+Prism.Gateway.Usage.ModelPrice.CachedInputPerMillion.get -> decimal
+Prism.Gateway.Usage.ModelPrice.CachedInputPerMillion.init -> void
+Prism.Gateway.Usage.ModelPrice.CacheWritePerMillion.get -> decimal
+Prism.Gateway.Usage.ModelPrice.CacheWritePerMillion.init -> void
+Prism.Gateway.Usage.ModelPrice.Deconstruct(out decimal InputPerMillion, out decimal OutputPerMillion, out decimal CachedInputPerMillion, out decimal CacheWritePerMillion, out decimal PerThousandUnits) -> void
+Prism.Gateway.Usage.ModelPrice.Equals(Prism.Gateway.Usage.ModelPrice? other) -> bool
+Prism.Gateway.Usage.ModelPrice.InputPerMillion.get -> decimal
+Prism.Gateway.Usage.ModelPrice.InputPerMillion.init -> void
+Prism.Gateway.Usage.ModelPrice.ModelPrice(decimal InputPerMillion, decimal OutputPerMillion, decimal CachedInputPerMillion, decimal CacheWritePerMillion, decimal PerThousandUnits) -> void
+Prism.Gateway.Usage.ModelPrice.OutputPerMillion.get -> decimal
+Prism.Gateway.Usage.ModelPrice.OutputPerMillion.init -> void
+Prism.Gateway.Usage.ModelPrice.PerThousandUnits.get -> decimal
+Prism.Gateway.Usage.ModelPrice.PerThousandUnits.init -> void
+Prism.Gateway.Usage.PriceTable
+Prism.Gateway.Usage.PriceTable.Current.get -> Prism.Gateway.Usage.PriceTableSnapshot!
+Prism.Gateway.Usage.PriceTable.Dispose() -> void
+Prism.Gateway.Usage.PriceTable.PriceTable(Microsoft.Extensions.Options.IOptionsMonitor<Prism.Gateway.Configuration.PrismGatewayOptions!>! options, Prism.Gateway.Hosting.IGatewayAuditSink! audit, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<Prism.Gateway.Usage.PriceTable!>! logger) -> void
+Prism.Gateway.Usage.PriceTableSnapshot
+Prism.Gateway.Usage.PriceTableSnapshot.Currency.get -> string!
+Prism.Gateway.Usage.PriceTableSnapshot.Find(Prism.Gateway.ModelRef model) -> Prism.Gateway.Usage.ModelPrice?
+Prism.Gateway.Usage.PriceTableSnapshot.Prices.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Prism.Gateway.Usage.ModelPrice!>!
+Prism.Gateway.Usage.PriceTableSnapshot.Version.get -> string!
+static Microsoft.Extensions.DependencyInjection.GatewayServiceCollectionExtensions.AddPrismGateway(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration? configuration = null, System.Action<Prism.Gateway.Configuration.PrismGatewayOptions!>? configure = null) -> Prism.Gateway.PrismGatewayBuilder!
+static Prism.Gateway.Diagnostics.GatewayHealthCheckExtensions.AddPrismGatewayConnection(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! connection, string! tenant = "default") -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
+static Prism.Gateway.Diagnostics.GatewayHealthCheckExtensions.AddPrismGatewayStore(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
+static Prism.Gateway.Diagnostics.GatewayTelemetryNames.Instruments.get -> System.Collections.Generic.IReadOnlyList<(string! Name, string! Kind, string! Unit)>!
+static Prism.Gateway.Diagnostics.TimeoutEntry.operator !=(Prism.Gateway.Diagnostics.TimeoutEntry? left, Prism.Gateway.Diagnostics.TimeoutEntry? right) -> bool
+static Prism.Gateway.Diagnostics.TimeoutEntry.operator ==(Prism.Gateway.Diagnostics.TimeoutEntry? left, Prism.Gateway.Diagnostics.TimeoutEntry? right) -> bool
+static Prism.Gateway.Diagnostics.TimeoutInventory.All.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Diagnostics.TimeoutEntry!>!
+static Prism.Gateway.Lifecycle.RetentionRun.operator !=(Prism.Gateway.Lifecycle.RetentionRun? left, Prism.Gateway.Lifecycle.RetentionRun? right) -> bool
+static Prism.Gateway.Lifecycle.RetentionRun.operator ==(Prism.Gateway.Lifecycle.RetentionRun? left, Prism.Gateway.Lifecycle.RetentionRun? right) -> bool
+static Prism.Gateway.Tokens.ApproximateTokenCounter.Instance.get -> Prism.Gateway.Tokens.ApproximateTokenCounter!
+static Prism.Gateway.Usage.CostCalculator.Compute(Prism.Gateway.Usage.ModelPrice? price, long inputTokens, long cachedInputTokens, long cacheWriteTokens, long outputTokens, long units = 0) -> decimal?
+static Prism.Gateway.Usage.ModelPrice.operator !=(Prism.Gateway.Usage.ModelPrice? left, Prism.Gateway.Usage.ModelPrice? right) -> bool
+static Prism.Gateway.Usage.ModelPrice.operator ==(Prism.Gateway.Usage.ModelPrice? left, Prism.Gateway.Usage.ModelPrice? right) -> bool
+static readonly Prism.Gateway.Diagnostics.GatewayTelemetry.ActivitySource -> System.Diagnostics.ActivitySource!
+static readonly Prism.Gateway.Diagnostics.TimeoutInventory.Check -> System.TimeSpan
+static readonly Prism.Gateway.Diagnostics.TimeoutInventory.Connect -> System.TimeSpan
+static readonly Prism.Gateway.Diagnostics.TimeoutInventory.ConnectionCheck -> System.TimeSpan
+static readonly Prism.Gateway.Diagnostics.TimeoutInventory.Probe -> System.TimeSpan
+static readonly Prism.Gateway.Diagnostics.TimeoutInventory.StoreCommand -> System.TimeSpan
+static readonly Prism.Gateway.Diagnostics.TimeoutInventory.SinkDrain -> System.TimeSpan

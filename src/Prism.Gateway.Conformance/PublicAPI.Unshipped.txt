@@ -1,0 +1,218 @@
+#nullable enable
+abstract Prism.Gateway.Conformance.ChatModelConformance.CreateBackend(Prism.Gateway.Providers.IChatModelProvider! provider) -> Prism.Gateway.Conformance.IConformanceBackend!
+abstract Prism.Gateway.Conformance.ChatModelConformance.CreateProvider() -> Prism.Gateway.Providers.IChatModelProvider!
+abstract Prism.Gateway.Conformance.ConformanceWire.Chat(Prism.Gateway.Conformance.ConformanceRequest! request, Prism.Gateway.Testing.ScriptedResponse! response) -> System.Net.Http.HttpResponseMessage!
+abstract Prism.Gateway.Conformance.ConformanceWire.Failure(Prism.Gateway.Conformance.ConformanceFailure! failure) -> System.Net.Http.HttpResponseMessage!
+abstract Prism.Gateway.Conformance.ConnectionSourceConformance.CreateSourceAsync(string! tenantA, string! tenantB) -> System.Threading.Tasks.ValueTask<(Prism.Gateway.Hosting.IConnectionSource! Source, System.Func<System.Threading.Tasks.ValueTask>! ChangeConnectionA)>
+abstract Prism.Gateway.Conformance.EmbeddingModelConformance.CreateProvider() -> Prism.Gateway.Providers.IEmbeddingModelProvider!
+abstract Prism.Gateway.Conformance.EmbeddingModelConformance.CreateTransport() -> (System.Net.Http.HttpMessageHandler! Transport, System.Func<int>! Requests)
+abstract Prism.Gateway.Conformance.RerankModelConformance.CreateReranker() -> Prism.Gateway.IReranker!
+abstract Prism.Gateway.Conformance.StoreConformance.CreateStoresAsync() -> System.Threading.Tasks.ValueTask<Prism.Gateway.Conformance.StoreSet!>
+abstract Prism.Gateway.Conformance.TenancyConformance.CreateStoresAsync() -> System.Threading.Tasks.ValueTask<Prism.Gateway.Conformance.StoreSet!>
+override Prism.Gateway.Conformance.AnthropicWire.Chat(Prism.Gateway.Conformance.ConformanceRequest! request, Prism.Gateway.Testing.ScriptedResponse! response) -> System.Net.Http.HttpResponseMessage!
+override Prism.Gateway.Conformance.AnthropicWire.Failure(Prism.Gateway.Conformance.ConformanceFailure! failure) -> System.Net.Http.HttpResponseMessage!
+override Prism.Gateway.Conformance.AnthropicWire.Other(Prism.Gateway.Conformance.ConformanceRequest! request) -> System.Net.Http.HttpResponseMessage?
+override Prism.Gateway.Conformance.ConformanceFailure.Equals(object? obj) -> bool
+override Prism.Gateway.Conformance.ConformanceFailure.GetHashCode() -> int
+override Prism.Gateway.Conformance.ConformanceFailure.ToString() -> string!
+override Prism.Gateway.Conformance.ConformanceRequest.Equals(object? obj) -> bool
+override Prism.Gateway.Conformance.ConformanceRequest.GetHashCode() -> int
+override Prism.Gateway.Conformance.ConformanceRequest.ToString() -> string!
+override Prism.Gateway.Conformance.ErrorRow.Equals(object? obj) -> bool
+override Prism.Gateway.Conformance.ErrorRow.GetHashCode() -> int
+override Prism.Gateway.Conformance.ErrorRow.ToString() -> string!
+override Prism.Gateway.Conformance.MemoryExportWriter.OpenFileAsync(string! name, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+override Prism.Gateway.Conformance.OllamaWire.Chat(Prism.Gateway.Conformance.ConformanceRequest! request, Prism.Gateway.Testing.ScriptedResponse! response) -> System.Net.Http.HttpResponseMessage!
+override Prism.Gateway.Conformance.OllamaWire.EmbeddingInputs(Prism.Gateway.Conformance.ConformanceRequest! request) -> System.Collections.Generic.IReadOnlyList<string!>!
+override Prism.Gateway.Conformance.OllamaWire.Embeddings(Prism.Gateway.Conformance.ConformanceRequest! request, System.Collections.Generic.IReadOnlyList<float[]!>! vectors, int inputTokens) -> System.Net.Http.HttpResponseMessage!
+override Prism.Gateway.Conformance.OllamaWire.Failure(Prism.Gateway.Conformance.ConformanceFailure! failure) -> System.Net.Http.HttpResponseMessage!
+override Prism.Gateway.Conformance.OllamaWire.Other(Prism.Gateway.Conformance.ConformanceRequest! request) -> System.Net.Http.HttpResponseMessage?
+override Prism.Gateway.Conformance.OpenAiWire.Chat(Prism.Gateway.Conformance.ConformanceRequest! request, Prism.Gateway.Testing.ScriptedResponse! response) -> System.Net.Http.HttpResponseMessage!
+override Prism.Gateway.Conformance.OpenAiWire.EmbeddingInputs(Prism.Gateway.Conformance.ConformanceRequest! request) -> System.Collections.Generic.IReadOnlyList<string!>!
+override Prism.Gateway.Conformance.OpenAiWire.Embeddings(Prism.Gateway.Conformance.ConformanceRequest! request, System.Collections.Generic.IReadOnlyList<float[]!>! vectors, int inputTokens) -> System.Net.Http.HttpResponseMessage!
+override Prism.Gateway.Conformance.OpenAiWire.Failure(Prism.Gateway.Conformance.ConformanceFailure! failure) -> System.Net.Http.HttpResponseMessage!
+override Prism.Gateway.Conformance.OpenAiWire.Other(Prism.Gateway.Conformance.ConformanceRequest! request) -> System.Net.Http.HttpResponseMessage?
+override Prism.Gateway.Conformance.StoreSet.Equals(object? obj) -> bool
+override Prism.Gateway.Conformance.StoreSet.GetHashCode() -> int
+override Prism.Gateway.Conformance.StoreSet.ToString() -> string!
+Prism.Gateway.Conformance.AnthropicWire
+Prism.Gateway.Conformance.AnthropicWire.AnthropicWire() -> void
+Prism.Gateway.Conformance.ChatModelConformance
+Prism.Gateway.Conformance.ChatModelConformance.A_broken_stream_is_unavailable_before_its_first_update_and_bad_response_after_it() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.A_cancelled_token_ends_the_request_and_the_cancellation_passes_through() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.A_stream_arrives_in_order_with_usage_as_UsageContent_and_a_finish_reason() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.A_tool_call_is_returned_with_its_name_its_identifier_and_json_arguments() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.A_whole_response_has_text_a_finish_reason_usage_and_names_the_model() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.ChatModelConformance() -> void
+Prism.Gateway.Conformance.ChatModelConformance.Create() -> (Microsoft.Extensions.AI.IChatClient! Client, Prism.Gateway.Conformance.IConformanceBackend! Backend, Prism.Gateway.ModelDescriptor! Model)
+Prism.Gateway.Conformance.ChatModelConformance.Each_row_of_the_error_table_maps_to_its_exception_and_no_sdk_exception_escapes() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.Every_request_goes_through_the_transport_that_was_given() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.One_client_serves_64_concurrent_calls() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.Parameters_reach_the_provider() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.Retries_are_off_one_failed_request_is_one_request() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ChatModelConformance.Usage_is_in_one_form_cache_counts_within_the_input_and_reasoning_within_the_output() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ConformanceEndpoint
+Prism.Gateway.Conformance.ConformanceEndpoint.ConformanceEndpoint(Prism.Gateway.Conformance.ConformanceWire! wire) -> void
+Prism.Gateway.Conformance.ConformanceEndpoint.Delay.get -> System.TimeSpan
+Prism.Gateway.Conformance.ConformanceEndpoint.Delay.set -> void
+Prism.Gateway.Conformance.ConformanceEndpoint.Dimensions.get -> int
+Prism.Gateway.Conformance.ConformanceEndpoint.Dimensions.set -> void
+Prism.Gateway.Conformance.ConformanceEndpoint.Enqueue(System.Func<Prism.Gateway.Conformance.ConformanceRequest!, System.Net.Http.HttpResponseMessage!>! respond) -> void
+Prism.Gateway.Conformance.ConformanceEndpoint.EnqueueChat(Prism.Gateway.Testing.ScriptedResponse! response) -> void
+Prism.Gateway.Conformance.ConformanceEndpoint.EnqueueFailure(Prism.Gateway.Conformance.ConformanceFailure! failure) -> void
+Prism.Gateway.Conformance.ConformanceEndpoint.Requests.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Conformance.ConformanceRequest!>!
+Prism.Gateway.Conformance.ConformanceFailure
+Prism.Gateway.Conformance.ConformanceFailure.<Clone>$() -> Prism.Gateway.Conformance.ConformanceFailure!
+Prism.Gateway.Conformance.ConformanceFailure.ConformanceFailure(int Status, string? ErrorType = null, int? RetryAfterSeconds = null) -> void
+Prism.Gateway.Conformance.ConformanceFailure.Deconstruct(out int Status, out string? ErrorType, out int? RetryAfterSeconds) -> void
+Prism.Gateway.Conformance.ConformanceFailure.Equals(Prism.Gateway.Conformance.ConformanceFailure? other) -> bool
+Prism.Gateway.Conformance.ConformanceFailure.ErrorType.get -> string?
+Prism.Gateway.Conformance.ConformanceFailure.ErrorType.init -> void
+Prism.Gateway.Conformance.ConformanceFailure.RetryAfterSeconds.get -> int?
+Prism.Gateway.Conformance.ConformanceFailure.RetryAfterSeconds.init -> void
+Prism.Gateway.Conformance.ConformanceFailure.Status.get -> int
+Prism.Gateway.Conformance.ConformanceFailure.Status.init -> void
+Prism.Gateway.Conformance.ConformanceRequest
+Prism.Gateway.Conformance.ConformanceRequest.<Clone>$() -> Prism.Gateway.Conformance.ConformanceRequest!
+Prism.Gateway.Conformance.ConformanceRequest.Body.get -> string!
+Prism.Gateway.Conformance.ConformanceRequest.Body.init -> void
+Prism.Gateway.Conformance.ConformanceRequest.ConformanceRequest(string! Method, string! Path, string! Body, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers) -> void
+Prism.Gateway.Conformance.ConformanceRequest.Deconstruct(out string! Method, out string! Path, out string! Body, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers) -> void
+Prism.Gateway.Conformance.ConformanceRequest.Equals(Prism.Gateway.Conformance.ConformanceRequest? other) -> bool
+Prism.Gateway.Conformance.ConformanceRequest.Headers.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Prism.Gateway.Conformance.ConformanceRequest.Headers.init -> void
+Prism.Gateway.Conformance.ConformanceRequest.Json.get -> System.Text.Json.Nodes.JsonNode?
+Prism.Gateway.Conformance.ConformanceRequest.Method.get -> string!
+Prism.Gateway.Conformance.ConformanceRequest.Method.init -> void
+Prism.Gateway.Conformance.ConformanceRequest.Path.get -> string!
+Prism.Gateway.Conformance.ConformanceRequest.Path.init -> void
+Prism.Gateway.Conformance.ConformanceWire
+Prism.Gateway.Conformance.ConformanceWire.ConformanceWire() -> void
+Prism.Gateway.Conformance.ConnectionSourceConformance
+Prism.Gateway.Conformance.ConnectionSourceConformance.ConnectionSourceConformance() -> void
+Prism.Gateway.Conformance.ConnectionSourceConformance.The_source_answers_for_its_tenant_only_and_versions_a_change() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.EmbeddingModelConformance
+Prism.Gateway.Conformance.EmbeddingModelConformance.A_cancelled_token_ends_the_request() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.EmbeddingModelConformance.Batches_of_1_128_and_1000_inputs() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.EmbeddingModelConformance.Create() -> (Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>! Generator, System.Func<int>! Requests)
+Prism.Gateway.Conformance.EmbeddingModelConformance.EmbeddingModelConformance() -> void
+Prism.Gateway.Conformance.EmbeddingModelConformance.One_vector_for_each_input_in_order_with_the_declared_dimensions_and_usage() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ErrorRow
+Prism.Gateway.Conformance.ErrorRow.<Clone>$() -> Prism.Gateway.Conformance.ErrorRow!
+Prism.Gateway.Conformance.ErrorRow.Code.get -> string!
+Prism.Gateway.Conformance.ErrorRow.Code.init -> void
+Prism.Gateway.Conformance.ErrorRow.Deconstruct(out int Status, out string? ErrorType, out string! Code, out bool Retryable, out int? RetryAfterSeconds) -> void
+Prism.Gateway.Conformance.ErrorRow.Equals(Prism.Gateway.Conformance.ErrorRow? other) -> bool
+Prism.Gateway.Conformance.ErrorRow.ErrorRow(int Status, string? ErrorType, string! Code, bool Retryable, int? RetryAfterSeconds = null) -> void
+Prism.Gateway.Conformance.ErrorRow.ErrorType.get -> string?
+Prism.Gateway.Conformance.ErrorRow.ErrorType.init -> void
+Prism.Gateway.Conformance.ErrorRow.Retryable.get -> bool
+Prism.Gateway.Conformance.ErrorRow.Retryable.init -> void
+Prism.Gateway.Conformance.ErrorRow.RetryAfterSeconds.get -> int?
+Prism.Gateway.Conformance.ErrorRow.RetryAfterSeconds.init -> void
+Prism.Gateway.Conformance.ErrorRow.Status.get -> int
+Prism.Gateway.Conformance.ErrorRow.Status.init -> void
+Prism.Gateway.Conformance.HttpConformanceBackend
+Prism.Gateway.Conformance.HttpConformanceBackend.Endpoint.get -> Prism.Gateway.Conformance.ConformanceEndpoint!
+Prism.Gateway.Conformance.HttpConformanceBackend.EnqueueChat(Prism.Gateway.Testing.ScriptedResponse! response) -> void
+Prism.Gateway.Conformance.HttpConformanceBackend.EnqueueFailure(Prism.Gateway.Conformance.ConformanceFailure! failure) -> void
+Prism.Gateway.Conformance.HttpConformanceBackend.HttpConformanceBackend(Prism.Gateway.Conformance.ConformanceEndpoint! endpoint) -> void
+Prism.Gateway.Conformance.HttpConformanceBackend.ModelRequests.get -> int
+Prism.Gateway.Conformance.HttpConformanceBackend.SeesWire.get -> bool
+Prism.Gateway.Conformance.HttpConformanceBackend.SetDelay(System.TimeSpan delay) -> void
+Prism.Gateway.Conformance.HttpConformanceBackend.Transport.get -> System.Net.Http.HttpMessageHandler!
+Prism.Gateway.Conformance.IConformanceBackend
+Prism.Gateway.Conformance.IConformanceBackend.EnqueueChat(Prism.Gateway.Testing.ScriptedResponse! response) -> void
+Prism.Gateway.Conformance.IConformanceBackend.EnqueueFailure(Prism.Gateway.Conformance.ConformanceFailure! failure) -> void
+Prism.Gateway.Conformance.IConformanceBackend.ModelRequests.get -> int
+Prism.Gateway.Conformance.IConformanceBackend.SeesWire.get -> bool
+Prism.Gateway.Conformance.IConformanceBackend.SetDelay(System.TimeSpan delay) -> void
+Prism.Gateway.Conformance.IConformanceBackend.Transport.get -> System.Net.Http.HttpMessageHandler!
+Prism.Gateway.Conformance.MemoryExportWriter
+Prism.Gateway.Conformance.MemoryExportWriter.Files.get -> System.Collections.Concurrent.ConcurrentDictionary<string!, System.IO.MemoryStream!>!
+Prism.Gateway.Conformance.MemoryExportWriter.Lines(string! name) -> System.Collections.Generic.IReadOnlyList<string!>!
+Prism.Gateway.Conformance.MemoryExportWriter.MemoryExportWriter() -> void
+Prism.Gateway.Conformance.OllamaWire
+Prism.Gateway.Conformance.OllamaWire.OllamaWire() -> void
+Prism.Gateway.Conformance.OpenAiWire
+Prism.Gateway.Conformance.OpenAiWire.OpenAiWire() -> void
+Prism.Gateway.Conformance.RerankModelConformance
+Prism.Gateway.Conformance.RerankModelConformance.A_cancelled_token_ends_the_request() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.RerankModelConformance.RerankModelConformance() -> void
+Prism.Gateway.Conformance.RerankModelConformance.Results_come_best_first_with_valid_indexes_at_most_topN_and_scores_that_do_not_rise() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.ScriptedConformanceBackend
+Prism.Gateway.Conformance.ScriptedConformanceBackend.EnqueueChat(Prism.Gateway.Testing.ScriptedResponse! response) -> void
+Prism.Gateway.Conformance.ScriptedConformanceBackend.EnqueueFailure(Prism.Gateway.Conformance.ConformanceFailure! failure) -> void
+Prism.Gateway.Conformance.ScriptedConformanceBackend.ModelRequests.get -> int
+Prism.Gateway.Conformance.ScriptedConformanceBackend.ScriptedConformanceBackend(Prism.Gateway.Testing.ScriptedChatClient! client) -> void
+Prism.Gateway.Conformance.ScriptedConformanceBackend.SeesWire.get -> bool
+Prism.Gateway.Conformance.ScriptedConformanceBackend.SetDelay(System.TimeSpan delay) -> void
+Prism.Gateway.Conformance.ScriptedConformanceBackend.Transport.get -> System.Net.Http.HttpMessageHandler!
+Prism.Gateway.Conformance.StoreConformance
+Prism.Gateway.Conformance.StoreConformance.An_appended_batch_is_read_back_with_every_field() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.An_append_adds_to_the_four_quota_counters() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.A_failed_append_changes_neither_records_nor_counters() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.A_record_appended_twice_is_counted_once() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.Counters_are_per_kind_and_period_and_a_new_day_and_month_start_at_zero() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.DeleteTenant_and_ExportTenant() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.Every_operation_needs_a_tenant_and_cancellation_is_honoured() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.Limits_are_set_and_read_and_no_assignment_is_null() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.MarkWarned_succeeds_once_under_concurrency() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.Purge_removes_what_is_older_and_nothing_else() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.Queries_by_each_filter_and_keyset_pages_are_stable_while_records_arrive() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.RemoveTags_clears_the_tags_and_leaves_counts_and_sums_unchanged() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.Settings_versions_rise_by_one_and_a_stale_write_is_refused() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreConformance.StoreConformance() -> void
+Prism.Gateway.Conformance.StoreConformance.Sums_leave_unknown_costs_out_and_count_them() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.StoreFixtures
+Prism.Gateway.Conformance.StoreSet
+Prism.Gateway.Conformance.StoreSet.<Clone>$() -> Prism.Gateway.Conformance.StoreSet!
+Prism.Gateway.Conformance.StoreSet.Changes.get -> Prism.Gateway.Storage.ITenantSettingsChanges?
+Prism.Gateway.Conformance.StoreSet.Changes.init -> void
+Prism.Gateway.Conformance.StoreSet.Deconstruct(out Prism.Gateway.Storage.IUsageLedger! Ledger, out Prism.Gateway.Storage.IQuotaStore! Quotas, out Prism.Gateway.Storage.ITenantSettingsStore! Settings, out Prism.Gateway.Storage.ITenantSettingsChanges? Changes) -> void
+Prism.Gateway.Conformance.StoreSet.Equals(Prism.Gateway.Conformance.StoreSet? other) -> bool
+Prism.Gateway.Conformance.StoreSet.Ledger.get -> Prism.Gateway.Storage.IUsageLedger!
+Prism.Gateway.Conformance.StoreSet.Ledger.init -> void
+Prism.Gateway.Conformance.StoreSet.Quotas.get -> Prism.Gateway.Storage.IQuotaStore!
+Prism.Gateway.Conformance.StoreSet.Quotas.init -> void
+Prism.Gateway.Conformance.StoreSet.Settings.get -> Prism.Gateway.Storage.ITenantSettingsStore!
+Prism.Gateway.Conformance.StoreSet.Settings.init -> void
+Prism.Gateway.Conformance.StoreSet.StoreSet(Prism.Gateway.Storage.IUsageLedger! Ledger, Prism.Gateway.Storage.IQuotaStore! Quotas, Prism.Gateway.Storage.ITenantSettingsStore! Settings, Prism.Gateway.Storage.ITenantSettingsChanges? Changes = null) -> void
+Prism.Gateway.Conformance.TenancyConformance
+Prism.Gateway.Conformance.TenancyConformance.An_append_naming_tenant_B_in_a_call_for_tenant_A_is_refused() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.TenancyConformance.A_management_scope_has_no_public_constructor_and_no_public_factory() -> void
+Prism.Gateway.Conformance.TenancyConformance.Reads_with_tenant_As_argument_return_nothing_of_tenant_B() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.TenancyConformance.TenancyConformance() -> void
+Prism.Gateway.Conformance.TenancyConformance.The_answer_for_another_tenants_identifier_equals_that_for_one_that_does_not_exist() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.TenancyConformance.Writes_with_tenant_As_argument_change_nothing_of_tenant_B() -> System.Threading.Tasks.Task!
+static Prism.Gateway.Conformance.ChatModelConformance.ErrorTable.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Conformance.ErrorRow!>!
+static Prism.Gateway.Conformance.ConformanceFailure.operator !=(Prism.Gateway.Conformance.ConformanceFailure? left, Prism.Gateway.Conformance.ConformanceFailure? right) -> bool
+static Prism.Gateway.Conformance.ConformanceFailure.operator ==(Prism.Gateway.Conformance.ConformanceFailure? left, Prism.Gateway.Conformance.ConformanceFailure? right) -> bool
+static Prism.Gateway.Conformance.ConformanceRequest.operator !=(Prism.Gateway.Conformance.ConformanceRequest? left, Prism.Gateway.Conformance.ConformanceRequest? right) -> bool
+static Prism.Gateway.Conformance.ConformanceRequest.operator ==(Prism.Gateway.Conformance.ConformanceRequest? left, Prism.Gateway.Conformance.ConformanceRequest? right) -> bool
+static Prism.Gateway.Conformance.ConformanceWire.Arguments(Microsoft.Extensions.AI.FunctionCallContent! call) -> string!
+static Prism.Gateway.Conformance.ConformanceWire.Chunks(Prism.Gateway.Testing.ScriptedResponse! response) -> System.Collections.Generic.IEnumerable<string!>!
+static Prism.Gateway.Conformance.ConformanceWire.JsonResponse(object! body, System.Net.HttpStatusCode status = System.Net.HttpStatusCode.OK, string? requestId = "req_conformance") -> System.Net.Http.HttpResponseMessage!
+static Prism.Gateway.Conformance.ConformanceWire.Response(string! body, string! mediaType, System.Net.HttpStatusCode status = System.Net.HttpStatusCode.OK, string? requestId = "req_conformance") -> System.Net.Http.HttpResponseMessage!
+static Prism.Gateway.Conformance.ConformanceWire.WithRetryAfter(System.Net.Http.HttpResponseMessage! response, Prism.Gateway.Conformance.ConformanceFailure! failure) -> System.Net.Http.HttpResponseMessage!
+static Prism.Gateway.Conformance.ErrorRow.operator !=(Prism.Gateway.Conformance.ErrorRow? left, Prism.Gateway.Conformance.ErrorRow? right) -> bool
+static Prism.Gateway.Conformance.ErrorRow.operator ==(Prism.Gateway.Conformance.ErrorRow? left, Prism.Gateway.Conformance.ErrorRow? right) -> bool
+static Prism.Gateway.Conformance.StoreFixtures.All.get -> Prism.Gateway.Usage.UsageFilter!
+static Prism.Gateway.Conformance.StoreFixtures.Now.get -> System.DateTimeOffset
+static Prism.Gateway.Conformance.StoreFixtures.Record(string! tenant, System.DateTimeOffset at, long input = 100, long output = 50, decimal? cost = 0.01, string! feature = "tck.feature", Prism.Gateway.ModelCallTags? tags = null) -> Prism.Gateway.Usage.UsageRecord!
+static Prism.Gateway.Conformance.StoreFixtures.Tenant(string! prefix = "tck") -> string!
+static Prism.Gateway.Conformance.StoreSet.operator !=(Prism.Gateway.Conformance.StoreSet? left, Prism.Gateway.Conformance.StoreSet? right) -> bool
+static Prism.Gateway.Conformance.StoreSet.operator ==(Prism.Gateway.Conformance.StoreSet? left, Prism.Gateway.Conformance.StoreSet? right) -> bool
+static Prism.Gateway.Conformance.TenancyConformance.SeedAsync(Prism.Gateway.Conformance.StoreSet! stores) -> System.Threading.Tasks.Task<(string! A, string! B, Prism.Gateway.Usage.UsageRecord! BRecord)>!
+virtual Prism.Gateway.Conformance.ChatModelConformance.Credential.get -> Prism.Gateway.Hosting.SecretValue?
+virtual Prism.Gateway.Conformance.ChatModelConformance.Describe(Prism.Gateway.Providers.IChatModelProvider! provider) -> Prism.Gateway.ModelDescriptor!
+virtual Prism.Gateway.Conformance.ChatModelConformance.ModelName.get -> string!
+virtual Prism.Gateway.Conformance.ChatModelConformance.ParametersOnTheWire.get -> System.Collections.Generic.IReadOnlyList<string!>!
+virtual Prism.Gateway.Conformance.ChatModelConformance.Settings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+virtual Prism.Gateway.Conformance.ConformanceWire.EmbeddingInputs(Prism.Gateway.Conformance.ConformanceRequest! request) -> System.Collections.Generic.IReadOnlyList<string!>!
+virtual Prism.Gateway.Conformance.ConformanceWire.Embeddings(Prism.Gateway.Conformance.ConformanceRequest! request, System.Collections.Generic.IReadOnlyList<float[]!>! vectors, int inputTokens) -> System.Net.Http.HttpResponseMessage!
+virtual Prism.Gateway.Conformance.ConformanceWire.IsEmbeddings(Prism.Gateway.Conformance.ConformanceRequest! request) -> bool
+virtual Prism.Gateway.Conformance.ConformanceWire.Other(Prism.Gateway.Conformance.ConformanceRequest! request) -> System.Net.Http.HttpResponseMessage?
+virtual Prism.Gateway.Conformance.EmbeddingModelConformance.Credential.get -> Prism.Gateway.Hosting.SecretValue?
+virtual Prism.Gateway.Conformance.EmbeddingModelConformance.Dimensions.get -> int
+virtual Prism.Gateway.Conformance.EmbeddingModelConformance.ModelName.get -> string!

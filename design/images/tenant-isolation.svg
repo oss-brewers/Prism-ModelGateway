@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 702" width="1180" height="702" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Layers of tenant isolation in Prism Gateway: the tenant in every request, per-tenant clients and counters, store interfaces that require a tenant, the database session setting, row-level security, and database roles">
+<title>Prism Gateway: layers of isolation</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151"/></marker><marker id="arrf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D4ED8"/></marker><marker id="arrw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B45309"/></marker><marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6D28D9"/></marker><marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B91C1C"/></marker><marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#047857"/></marker><marker id="arrt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0F766E"/></marker></defs>
+<rect x="0" y="0" width="1180" height="702" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text x="36.0" y="46.0" font-size="22" fill="#111827" font-weight="700" text-anchor="start">Layers of isolation</text>
+<text x="36.0" y="70.0" font-size="13.5" fill="#4B5563" font-weight="normal" text-anchor="start">Each layer holds if the one above it fails. The first three are in code, and the last three are in the database.</text>
+<rect x="36.0" y="100.0" width="1108.0" height="224.0" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.2"/>
+<text x="54.0" y="122.0" font-size="11" fill="#0F766E" font-weight="700" letter-spacing="1.3" text-anchor="start">IN THE PROCESS</text>
+<text x="1126.0" y="122.0" font-size="9.5" fill="#6B7280" font-weight="700" letter-spacing="1.3" text-anchor="end">REQUIREMENTS</text>
+<rect x="50.0" y="134.0" width="1080.0" height="52.0" rx="9" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<circle cx="74.0" cy="160.0" r="10" fill="#0F766E"/>
+<text x="74.0" y="164.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="94.0" y="164.5" font-size="12.8" fill="#0F766E" font-weight="700" text-anchor="start">The tenant in every request</text>
+<text x="354.0" y="156.5" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">ModelRequest.Tenant is required and is never read from an ambient place. An empty tenant is</text>
+<text x="354.0" y="171.5" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">refused.</text>
+<text x="1116.0" y="164.0" font-size="10.8" fill="#111827" font-weight="normal" text-anchor="end">GW-TEN-1</text>
+<rect x="50.0" y="194.0" width="1080.0" height="52.0" rx="9" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<circle cx="74.0" cy="220.0" r="10" fill="#0F766E"/>
+<text x="74.0" y="224.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="94.0" y="224.5" font-size="12.8" fill="#0F766E" font-weight="700" text-anchor="start">Per-tenant clients and counters</text>
+<text x="354.0" y="224.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">A provider's client, a cache entry, a rate-limit bucket and a quota counter are keyed by the tenant.</text>
+<text x="1116.0" y="224.0" font-size="10.8" fill="#111827" font-weight="normal" text-anchor="end">GW-TEN-3</text>
+<rect x="50.0" y="254.0" width="1080.0" height="52.0" rx="9" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<circle cx="74.0" cy="280.0" r="10" fill="#0F766E"/>
+<text x="74.0" y="284.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="94.0" y="284.5" font-size="12.8" fill="#0F766E" font-weight="700" text-anchor="start">Store interfaces require a tenant</text>
+<text x="354.0" y="284.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">Every operation of a store takes the tenant as its first argument. An architecture test checks it.</text>
+<text x="1116.0" y="284.0" font-size="10.8" fill="#111827" font-weight="normal" text-anchor="end">GW-TEN-4</text>
+<line x1="94.0" y1="326.0" x2="94.0" y2="342.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="36.0" y="346.0" width="1108.0" height="224.0" rx="14" fill="#F3F4F6" stroke="#4B5563" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="54.0" y="368.0" font-size="11" fill="#4B5563" font-weight="700" letter-spacing="1.3" text-anchor="start">IN POSTGRESQL</text>
+<text x="1126.0" y="368.0" font-size="9.5" fill="#6B7280" font-weight="700" letter-spacing="1.3" text-anchor="end">REQUIREMENTS</text>
+<rect x="50.0" y="380.0" width="1080.0" height="52.0" rx="9" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+<circle cx="74.0" cy="406.0" r="10" fill="#374151"/>
+<text x="74.0" y="410.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="94.0" y="410.5" font-size="12.8" fill="#111827" font-weight="700" text-anchor="start">The session setting</text>
+<text x="354.0" y="410.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">prism.tenant_id and prism.scope are set for one transaction, and are gone when it ends.</text>
+<text x="1116.0" y="410.0" font-size="10.8" fill="#111827" font-weight="normal" text-anchor="end">GW-TEN-4</text>
+<rect x="50.0" y="440.0" width="1080.0" height="52.0" rx="9" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+<circle cx="74.0" cy="466.0" r="10" fill="#374151"/>
+<text x="74.0" y="470.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="94.0" y="470.5" font-size="12.8" fill="#111827" font-weight="700" text-anchor="start">Row-level security</text>
+<text x="354.0" y="470.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">Enabled and forced on every tenant-owned table, with one policy for each command.</text>
+<text x="1116.0" y="470.0" font-size="10.8" fill="#111827" font-weight="normal" text-anchor="end">GW-TEN-4, GW-TEN-5</text>
+<rect x="50.0" y="500.0" width="1080.0" height="52.0" rx="9" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+<circle cx="74.0" cy="526.0" r="10" fill="#374151"/>
+<text x="74.0" y="530.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">6</text>
+<text x="94.0" y="530.5" font-size="12.8" fill="#111827" font-weight="700" text-anchor="start">Database roles</text>
+<text x="354.0" y="522.5" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">prism_gateway_app cannot change the schema or bypass a policy. Only prism_gateway_owner</text>
+<text x="354.0" y="537.5" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">migrates.</text>
+<text x="1116.0" y="530.0" font-size="10.8" fill="#111827" font-weight="normal" text-anchor="end">GW-STO-3</text>
+<rect x="36.0" y="590.0" width="358.7" height="76.0" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+<text x="50.0" y="614.0" font-size="12.5" fill="#111827" font-weight="700" text-anchor="start">Proved by a suite</text>
+<text x="50.0" y="633.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">TCK-GATEWAY-TENANCY attempts reads and writes across</text>
+<text x="50.0" y="648.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">tenants on every store adapter.</text>
+<rect x="410.7" y="590.0" width="358.7" height="76.0" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+<text x="424.7" y="614.0" font-size="12.5" fill="#111827" font-weight="700" text-anchor="start">Across tenants</text>
+<text x="424.7" y="633.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">Only a management operation with its own permission reads</text>
+<text x="424.7" y="648.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">more than one tenant, and it is audited.</text>
+<rect x="785.3" y="590.0" width="358.7" height="76.0" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+<text x="799.3" y="614.0" font-size="12.5" fill="#111827" font-weight="700" text-anchor="start">Single-tenant hosts</text>
+<text x="799.3" y="633.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">One tenant named default. The same layers apply, with nothing</text>
+<text x="799.3" y="648.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">to configure.</text>
+</svg>

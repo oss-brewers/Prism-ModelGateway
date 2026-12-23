@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Prism.Gateway\Prism.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Providers.Anthropic\Prism.Gateway.Providers.Anthropic.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Providers.OpenAI\Prism.Gateway.Providers.OpenAI.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Providers.Ollama\Prism.Gateway.Providers.Ollama.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Stores.PostgreSql\Prism.Gateway.Stores.PostgreSql.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Tokenizers\Prism.Gateway.Tokenizers.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+</Project>

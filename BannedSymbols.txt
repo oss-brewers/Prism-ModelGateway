@@ -1,0 +1,14 @@
+M:System.Net.Http.HttpClient.#ctor;Create HTTP clients only in the gateway's transport (design 01, section 3, rule 7)
+M:System.Net.Http.SocketsHttpHandler.#ctor;Create handlers only in Prism.Gateway.Net.GatewayTransport (design 01, section 3, rule 7)
+P:System.DateTime.Now;Use the injected TimeProvider (design 01, section 8)
+P:System.DateTime.UtcNow;Use the injected TimeProvider (design 01, section 8)
+P:System.DateTimeOffset.Now;Use the injected TimeProvider (design 01, section 8)
+P:System.DateTimeOffset.UtcNow;Use the injected TimeProvider (design 01, section 8)
+M:System.Diagnostics.Stopwatch.GetTimestamp;Use the injected TimeProvider (design 01, section 8)
+M:System.Diagnostics.Stopwatch.StartNew;Use the injected TimeProvider (design 01, section 8)
+T:System.Console;The library writes no console output; use ILogger (design 01, section 3, rule 7)
+M:System.Threading.Tasks.Task.Wait;Do not block on tasks
+P:System.Threading.Tasks.Task`1.Result;Do not block on tasks
+M:System.Threading.Thread.Sleep(System.Int32);Do not block threads; use TimeProvider delays
+M:System.Threading.Thread.Sleep(System.TimeSpan);Do not block threads; use TimeProvider delays
+M:System.Environment.GetEnvironmentVariable(System.String);Read settings through .NET configuration

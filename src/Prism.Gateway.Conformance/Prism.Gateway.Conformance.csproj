@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Prism.Gateway.Conformance</RootNamespace>
+    <Description>The conformance suites of Prism Gateway: TCK-MODEL-CHAT, TCK-MODEL-EMBED, TCK-MODEL-RERANK, TCK-GATEWAY-STORE and TCK-GATEWAY-TENANCY. Derive one class and supply a factory.</Description>
+    <!-- Test classes: their method names are sentences. -->
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA2007;CA1062;xUnit1051;CA1822;CA2000;CA1031;CA1861;CA2215</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Prism.Gateway.Abstractions\Prism.Gateway.Abstractions.csproj" />
+    <ProjectReference Include="..\Prism.Gateway.Testing\Prism.Gateway.Testing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="AwesomeAssertions" />
+  </ItemGroup>
+</Project>

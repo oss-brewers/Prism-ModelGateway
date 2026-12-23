@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 812" width="1280" height="812" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="The path of a usage record: the metering decorator, the recorder's bounded channel, the flush into the ledger with the quota counters in one transaction, the sinks, and the daily roll-up">
+<title>Prism Gateway: the path of a usage record</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151"/></marker><marker id="arrf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D4ED8"/></marker><marker id="arrw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B45309"/></marker><marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6D28D9"/></marker><marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B91C1C"/></marker><marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#047857"/></marker><marker id="arrt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0F766E"/></marker></defs>
+<rect x="0" y="0" width="1280" height="812" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text x="36.0" y="46.0" font-size="22" fill="#111827" font-weight="700" text-anchor="start">The path of a usage record</text>
+<text x="36.0" y="70.0" font-size="13.5" fill="#4B5563" font-weight="normal" text-anchor="start">Steps 1 to 5 are in the caller's call and perform no I/O in the usual case. Steps 6 to 8 are behind the channel, so a slow ledger holds no call up.</text>
+<rect x="206.0" y="136.0" width="1038.0" height="190.0" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.2"/>
+<text x="224.0" y="159.0" font-size="11" fill="#0F766E" font-weight="700" letter-spacing="1.3" text-anchor="start">IN THE CALLER'S CALL</text>
+<rect x="206.0" y="356.0" width="1038.0" height="342.0" rx="14" fill="#FAFAFB" stroke="#9CA3AF" stroke-width="1.2" stroke-dasharray="7 5"/>
+<text x="466.0" y="379.0" font-size="11" fill="#6B7280" font-weight="700" letter-spacing="1.3" text-anchor="start">BEHIND THE CHANNEL · BACKGROUND SERVICES</text>
+<rect x="224.0" y="172.0" width="216.0" height="138.0" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="246.0" cy="196.0" r="10" fill="#0F766E"/>
+<text x="246.0" y="200.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="264.0" y="200.5" font-size="11.8" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">QuotaChatClient</text>
+<text x="238.0" y="224.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">admits the call or refuses it, from</text>
+<text x="238.0" y="239.2" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">counters at most 5 s old and what</text>
+<text x="238.0" y="254.4" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">this process has not yet flushed</text>
+<rect x="466.0" y="172.0" width="216.0" height="138.0" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="488.0" cy="196.0" r="10" fill="#0F766E"/>
+<text x="488.0" y="200.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="506.0" y="200.5" font-size="13" fill="#0F766E" font-weight="700" text-anchor="start">The pipeline</text>
+<text x="480.0" y="224.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">decorators 4 to 9, to the provider and</text>
+<text x="480.0" y="239.2" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">back. A failure is metered too, if a</text>
+<text x="480.0" y="254.4" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">provider was reached</text>
+<rect x="708.0" y="172.0" width="246.0" height="138.0" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="730.0" cy="196.0" r="10" fill="#0F766E"/>
+<text x="730.0" y="200.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="748.0" y="200.5" font-size="11.8" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">UsageMeteringChatClient</text>
+<text x="722.0" y="224.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">builds one UsageRecord for each model</text>
+<text x="722.0" y="239.2" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">that was tried, and derives its cost from</text>
+<text x="722.0" y="254.4" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">the price table in effect</text>
+<rect x="980.0" y="172.0" width="246.0" height="138.0" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="1002.0" cy="196.0" r="10" fill="#0F766E"/>
+<text x="1002.0" y="200.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<text x="1020.0" y="200.5" font-size="11.8" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">IUsageRecorder</text>
+<text x="994.0" y="224.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">puts the record on a bounded channel. It</text>
+<text x="994.0" y="239.2" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">never throws, and waits at most 50 ms for</text>
+<text x="994.0" y="254.4" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">room; then the record is dropped and</text>
+<text x="994.0" y="269.6" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">counted</text>
+<line x1="442.0" y1="241.0" x2="462.0" y2="241.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="684.0" y1="241.0" x2="704.0" y2="241.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="956.0" y1="241.0" x2="976.0" y2="241.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="36.0" y="198.0" width="150.0" height="86.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="111.0" y="228.0" font-size="13.5" fill="#111827" font-weight="700" text-anchor="middle">The caller</text>
+<text x="111.0" y="248.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="middle">a consumer's call</text>
+<text x="111.0" y="263.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="middle">of the client</text>
+<line x1="188.0" y1="241.0" x2="220.0" y2="241.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M831.0 170.0 L831.0 112.0 L111.0 112.0 L111.0 194.0" fill="none" stroke="#0F766E" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrt)"/>
+<rect x="321.0" y="104.5" width="596.2" height="17.5" rx="3" fill="#FFFFFF"/>
+<text x="326.0" y="116.0" font-size="11.5" fill="#0F766E" font-weight="600" text-anchor="start">ModelCallUsage, attached to the response: the caller has its usage whether or not the record reaches the ledger</text>
+<circle cx="308.0" cy="112.0" r="10" fill="#0F766E"/>
+<text x="308.0" y="116.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<line x1="1103.0" y1="312.0" x2="1103.0" y2="328.0" stroke="#374151" stroke-width="2"/>
+<rect x="1047.0" y="330.0" width="112.0" height="22.0" rx="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<line x1="1063.0" y1="330.0" x2="1063.0" y2="352.0" stroke="#99F6E4" stroke-width="1.5"/>
+<line x1="1079.0" y1="330.0" x2="1079.0" y2="352.0" stroke="#99F6E4" stroke-width="1.5"/>
+<line x1="1095.0" y1="330.0" x2="1095.0" y2="352.0" stroke="#99F6E4" stroke-width="1.5"/>
+<line x1="1111.0" y1="330.0" x2="1111.0" y2="352.0" stroke="#99F6E4" stroke-width="1.5"/>
+<line x1="1127.0" y1="330.0" x2="1127.0" y2="352.0" stroke="#99F6E4" stroke-width="1.5"/>
+<line x1="1143.0" y1="330.0" x2="1143.0" y2="352.0" stroke="#99F6E4" stroke-width="1.5"/>
+<text x="1035.0" y="345.0" font-size="11.3" fill="#4B5563" font-weight="normal" text-anchor="end">the bounded channel: 10,000 records</text>
+<rect x="980.0" y="414.0" width="246.0" height="112.0" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="1002.0" cy="438.0" r="10" fill="#0F766E"/>
+<text x="1002.0" y="442.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">6</text>
+<text x="1020.0" y="442.5" font-size="11.8" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">UsageFlushService</text>
+<text x="994.0" y="466.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">takes up to 100 records, or flushes when</text>
+<text x="994.0" y="481.2" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">the oldest is 2 s old; groups them by</text>
+<text x="994.0" y="496.4" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">tenant</text>
+<line x1="1103.0" y1="354.0" x2="1103.0" y2="411.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="466.0" y="414.0" width="488.0" height="112.0" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="480.0" y="442.5" font-size="11.8" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">IUsageLedger.AppendAsync(tenant, records)</text>
+<text x="480.0" y="466.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">writes the records and adds their amounts to the tenant's four quota counters, in one</text>
+<text x="480.0" y="481.2" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">transaction for each tenant. A record it already holds is skipped, so a retried flush counts</text>
+<text x="480.0" y="496.4" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">nothing twice</text>
+<line x1="978.0" y1="470.0" x2="958.0" y2="470.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="224.0" y="372.0" width="216.0" height="310.0" rx="10" fill="#F3F4F6" stroke="#4B5563" stroke-width="1.2"/>
+<text x="238.0" y="392.0" font-size="9.5" fill="#4B5563" font-weight="700" letter-spacing="1.3" text-anchor="start">POSTGRESQL</text>
+<rect x="236.0" y="418.0" width="192.0" height="44.0" rx="8" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+<text x="248.0" y="437.0" font-size="11.5" fill="#111827" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">quota_usage</text>
+<text x="248.0" y="453.0" font-size="10.6" fill="#4B5563" font-weight="normal" text-anchor="start">four counters for each tenant</text>
+<rect x="236.0" y="478.0" width="192.0" height="44.0" rx="8" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+<text x="248.0" y="497.0" font-size="11.5" fill="#111827" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">usage_records</text>
+<text x="248.0" y="513.0" font-size="10.6" fill="#4B5563" font-weight="normal" text-anchor="start">append-only, a partition a month</text>
+<rect x="236.0" y="624.0" width="192.0" height="44.0" rx="8" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+<text x="248.0" y="643.0" font-size="11.5" fill="#111827" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">usage_daily</text>
+<text x="248.0" y="659.0" font-size="10.6" fill="#4B5563" font-weight="normal" text-anchor="start">sums for a tenant and a day</text>
+<line x1="464.0" y1="440.0" x2="432.0" y2="440.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="464.0" y1="500.0" x2="432.0" y2="500.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="374.0" y1="416.0" x2="374.0" y2="314.0" stroke="#0F766E" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrt)"/>
+<text x="386.0" y="345.0" font-size="11.3" fill="#0F766E" font-weight="600" text-anchor="start">IQuotaStore.GetUsageAsync, cached for at most 5 s</text>
+<rect x="980.0" y="574.0" width="246.0" height="96.0" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="1002.0" cy="598.0" r="10" fill="#0F766E"/>
+<text x="1002.0" y="602.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">7</text>
+<text x="1020.0" y="602.5" font-size="11.8" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">Each IUsageSink</text>
+<text x="994.0" y="626.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">receives the batch once, through its own</text>
+<text x="994.0" y="641.2" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">queue and task. Best effort: a failure is</text>
+<text x="994.0" y="656.4" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">counted</text>
+<line x1="1103.0" y1="528.0" x2="1103.0" y2="571.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="466.0" y="574.0" width="488.0" height="96.0" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="488.0" cy="598.0" r="10" fill="#0F766E"/>
+<text x="488.0" y="602.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">8</text>
+<text x="506.0" y="602.5" font-size="11.8" fill="#0F766E" font-weight="700" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">UsageRollupService</text>
+<text x="480.0" y="626.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">every hour, on one instance at a time: for each tenant and day with new records it</text>
+<text x="480.0" y="641.2" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">recomputes the day's rows of usage_daily. Reports read the roll-up, and never compete</text>
+<text x="480.0" y="656.4" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">with appends</text>
+<line x1="372.0" y1="524.0" x2="372.0" y2="621.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="464.0" y1="596.0" x2="374.0" y2="596.0" stroke="#6B7280" stroke-width="1.5"/>
+<rect x="36.0" y="720.0" width="392.0" height="76.0" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+<text x="50.0" y="744.0" font-size="12.5" fill="#111827" font-weight="700" text-anchor="start">Never fails a call</text>
+<text x="50.0" y="763.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">Recording delays a call by at most 50 ms. A record that cannot be</text>
+<text x="50.0" y="778.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">written is counted in prism.gateway.usage.dropped.</text>
+<rect x="444.0" y="720.0" width="392.0" height="76.0" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+<text x="458.0" y="744.0" font-size="12.5" fill="#111827" font-weight="700" text-anchor="start">What a crash loses</text>
+<text x="458.0" y="763.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">At most one flush interval, two seconds by default. An ordered</text>
+<text x="458.0" y="778.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">shutdown flushes everything that waits.</text>
+<rect x="852.0" y="720.0" width="392.0" height="76.0" rx="10" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+<text x="866.0" y="744.0" font-size="12.5" fill="#111827" font-weight="700" text-anchor="start">With no store</text>
+<text x="866.0" y="763.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">The flush hands batches straight to the sinks. The caller still receives</text>
+<text x="866.0" y="778.0" font-size="11.2" fill="#4B5563" font-weight="normal" text-anchor="start">its usage, and quotas are off.</text>
+</svg>

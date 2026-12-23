@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Perf tier (design 10, section 8): BenchmarkDotNet benchmarks and the budget check. Not a test project.
+       See build/reference-deployment/README.md for how to run it and check its budgets. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>false</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>
+    <TestingPlatformDotnetTestSupport>false</TestingPlatformDotnetTestSupport>
+    <NoWarn>$(NoWarn);CA1515;CA1050</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Remove="xunit.v3" />
+    <PackageReference Remove="AwesomeAssertions" />
+    <PackageReference Remove="NSubstitute" />
+    <PackageReference Remove="CsCheck" />
+    <Using Remove="Xunit" />
+    <Using Remove="AwesomeAssertions" />
+    <Using Remove="NSubstitute" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Prism.Gateway\Prism.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Testing\Prism.Gateway.Testing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+</Project>

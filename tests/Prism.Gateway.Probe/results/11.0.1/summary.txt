@@ -1,0 +1,9 @@
+# Probe of Microsoft.Extensions.AI 11.0.1, recorded 2026-12-23 (design 10, section 6). Columns: id, observed, statement.
+P1	False|False	OpenTelemetryChatClient and OpenTelemetryEmbeddingGenerator take a source name and EnableSensitiveData
+P2	Probe.Source:probe-model	The span of the attempt is current beneath the decorator and names the model of the metadata
+P3	True|messages=1	An update with no message id puts its AdditionalProperties on the assembled response and adds no message
+P4	3|2	UsageContent in a stream becomes the Usage of the assembled response
+P5	High|1|True|0.5	ChatOptions.Clone copies Reasoning and AdditionalProperties as new instances
+P6	step-1,step-2	An AsyncLocal set before MoveNextAsync is visible beneath for that step
+P7	True|20	A function-invoking client passes the final AdditionalProperties up and sums the usage of every inner call
+P8	6|1,2,3	GeneratedEmbeddings carries Usage and keeps order

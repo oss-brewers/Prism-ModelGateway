@@ -1,0 +1,1280 @@
+#nullable enable
+abstract Prism.Gateway.ModelTarget.<Clone>$() -> Prism.Gateway.ModelTarget!
+abstract Prism.Gateway.Providers.ErrorMappingChatClientBase.Map(System.Exception! exception) -> Prism.Gateway.ModelException!
+abstract Prism.Gateway.Providers.ErrorMappingEmbeddingGeneratorBase.Map(System.Exception! exception) -> Prism.Gateway.ModelException!
+abstract Prism.Gateway.Storage.TenantExportWriter.OpenFileAsync(string! name, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+const Prism.Gateway.GatewayErrorCodes.AuthFailed = "model.auth_failed" -> string!
+const Prism.Gateway.GatewayErrorCodes.BadRequest = "model.bad_request" -> string!
+const Prism.Gateway.GatewayErrorCodes.BadResponse = "model.bad_response" -> string!
+const Prism.Gateway.GatewayErrorCodes.CapabilityMissing = "model.capability_missing" -> string!
+const Prism.Gateway.GatewayErrorCodes.Configuration = "gateway.configuration" -> string!
+const Prism.Gateway.GatewayErrorCodes.ConnectionUnknown = "connection.unknown" -> string!
+const Prism.Gateway.GatewayErrorCodes.EndpointBlocked = "endpoint.blocked" -> string!
+const Prism.Gateway.GatewayErrorCodes.Forbidden = "gateway.forbidden" -> string!
+const Prism.Gateway.GatewayErrorCodes.GatewayUnavailable = "gateway.unavailable" -> string!
+const Prism.Gateway.GatewayErrorCodes.ModelUnknown = "model.unknown" -> string!
+const Prism.Gateway.GatewayErrorCodes.NotPermitted = "model.not_permitted" -> string!
+const Prism.Gateway.GatewayErrorCodes.QuotaExceeded = "quota.exceeded" -> string!
+const Prism.Gateway.GatewayErrorCodes.RateLimited = "model.rate_limited" -> string!
+const Prism.Gateway.GatewayErrorCodes.RouteUnknown = "route.unknown" -> string!
+const Prism.Gateway.GatewayErrorCodes.SettingsExceedDeployment = "settings.exceeds_deployment" -> string!
+const Prism.Gateway.GatewayErrorCodes.SettingsVersionConflict = "settings.version_conflict" -> string!
+const Prism.Gateway.GatewayErrorCodes.Timeout = "model.timeout" -> string!
+const Prism.Gateway.GatewayErrorCodes.Unavailable = "model.unavailable" -> string!
+const Prism.Gateway.GatewayKeys.CacheWriteTokens = "prism.gateway.cache_write_tokens" -> string!
+const Prism.Gateway.GatewayKeys.PromptCacheHint = "prism.gateway.prompt_cache" -> string!
+const Prism.Gateway.GatewayKeys.Usage = "prism.gateway.usage" -> string!
+const Prism.Gateway.GatewayTenants.Default = "default" -> string!
+const Prism.Gateway.GatewayTenants.MaxLength = 128 -> int
+const Prism.Gateway.GatewayTenants.System = "$system" -> string!
+const Prism.Gateway.Management.GatewayAuditActions.AuthorizationRefused = "authorization.refused" -> string!
+const Prism.Gateway.Management.GatewayAuditActions.ConnectionCheck = "connection.check" -> string!
+const Prism.Gateway.Management.GatewayAuditActions.EndpointBlocked = "endpoint.blocked" -> string!
+const Prism.Gateway.Management.GatewayAuditActions.PricesChange = "prices.change" -> string!
+const Prism.Gateway.Management.GatewayAuditActions.QuotaChange = "quota.change" -> string!
+const Prism.Gateway.Management.GatewayAuditActions.SettingsChange = "settings.change" -> string!
+const Prism.Gateway.Management.GatewayAuditActions.TenantDelete = "tenant.delete" -> string!
+const Prism.Gateway.Management.GatewayAuditActions.TenantExport = "tenant.export" -> string!
+const Prism.Gateway.Management.GatewayAuditActions.UsageReadAllTenants = "usage.read_all_tenants" -> string!
+const Prism.Gateway.Management.GatewayPermissions.ConnectionsCheck = "gateway.connections.check" -> string!
+const Prism.Gateway.Management.GatewayPermissions.SettingsRead = "gateway.settings.read" -> string!
+const Prism.Gateway.Management.GatewayPermissions.SettingsWrite = "gateway.settings.write" -> string!
+const Prism.Gateway.Management.GatewayPermissions.TenantsDelete = "gateway.tenants.delete" -> string!
+const Prism.Gateway.Management.GatewayPermissions.TenantsExport = "gateway.tenants.export" -> string!
+const Prism.Gateway.Management.GatewayPermissions.UsageRead = "gateway.usage.read" -> string!
+const Prism.Gateway.Management.GatewayPermissions.UsageReadAllTenants = "gateway.usage.read_all_tenants" -> string!
+const Prism.Gateway.ModelCallTags.MaxExtraEntries = 16 -> int
+const Prism.Gateway.ModelCallTags.MaxExtraKeyLength = 64 -> int
+const Prism.Gateway.ModelCallTags.MaxValueLength = 128 -> int
+const Prism.Gateway.Storage.TenantExportFormat.FormatName = "prism-gateway-tenant-export" -> string!
+const Prism.Gateway.Storage.TenantExportFormat.FormatVersion = 1 -> int
+const Prism.Gateway.Storage.TenantSettingsJson.FormatVersion = 1 -> int
+const Prism.Gateway.Usage.UsageQuery.MaxPageSize = 1000 -> int
+const Prism.Gateway.Usage.UsageRecord.CurrentFormatVersion = 1 -> int
+override Prism.Gateway.ConnectionCheck.Equals(object? obj) -> bool
+override Prism.Gateway.ConnectionCheck.GetHashCode() -> int
+override Prism.Gateway.ConnectionCheck.ToString() -> string!
+override Prism.Gateway.ConnectionDefinition.Equals(object? obj) -> bool
+override Prism.Gateway.ConnectionDefinition.GetHashCode() -> int
+override Prism.Gateway.ConnectionDefinition.ToString() -> string!
+override Prism.Gateway.ConnectionRateLimit.Equals(object? obj) -> bool
+override Prism.Gateway.ConnectionRateLimit.GetHashCode() -> int
+override Prism.Gateway.ConnectionRateLimit.ToString() -> string!
+override Prism.Gateway.DefaultConnectionRegistration.Equals(object? obj) -> bool
+override Prism.Gateway.DefaultConnectionRegistration.GetHashCode() -> int
+override Prism.Gateway.DefaultConnectionRegistration.ToString() -> string!
+override Prism.Gateway.Hosting.EndpointVerdict.GetHashCode() -> int
+override Prism.Gateway.Hosting.GatewayAuditRecord.Equals(object? obj) -> bool
+override Prism.Gateway.Hosting.GatewayAuditRecord.GetHashCode() -> int
+override Prism.Gateway.Hosting.GatewayAuditRecord.ToString() -> string!
+override Prism.Gateway.Hosting.GatewayResource.Equals(object? obj) -> bool
+override Prism.Gateway.Hosting.GatewayResource.GetHashCode() -> int
+override Prism.Gateway.Hosting.GatewayResource.ToString() -> string!
+override Prism.Gateway.Hosting.RedactionContext.Equals(object? obj) -> bool
+override Prism.Gateway.Hosting.RedactionContext.GetHashCode() -> int
+override Prism.Gateway.Hosting.RedactionContext.ToString() -> string!
+override Prism.Gateway.Hosting.SecretReference.Equals(object? obj) -> bool
+override Prism.Gateway.Hosting.SecretReference.GetHashCode() -> int
+override Prism.Gateway.Hosting.SecretReference.ToString() -> string!
+override Prism.Gateway.Hosting.SecretValue.ToString() -> string!
+override Prism.Gateway.Management.TenantDeletion.Equals(object? obj) -> bool
+override Prism.Gateway.Management.TenantDeletion.GetHashCode() -> int
+override Prism.Gateway.Management.TenantDeletion.ToString() -> string!
+override Prism.Gateway.ModelCallTags.Equals(object? obj) -> bool
+override Prism.Gateway.ModelCallTags.GetHashCode() -> int
+override Prism.Gateway.ModelCallTags.ToString() -> string!
+override Prism.Gateway.ModelCallUsage.Equals(object? obj) -> bool
+override Prism.Gateway.ModelCallUsage.GetHashCode() -> int
+override Prism.Gateway.ModelCallUsage.ToString() -> string!
+override Prism.Gateway.ModelDescriptor.Equals(object? obj) -> bool
+override Prism.Gateway.ModelDescriptor.GetHashCode() -> int
+override Prism.Gateway.ModelDescriptor.ToString() -> string!
+override Prism.Gateway.ModelParameters.Equals(object? obj) -> bool
+override Prism.Gateway.ModelParameters.GetHashCode() -> int
+override Prism.Gateway.ModelParameters.ToString() -> string!
+override Prism.Gateway.ModelRef.GetHashCode() -> int
+override Prism.Gateway.ModelRef.ToString() -> string!
+override Prism.Gateway.ModelRequest.Equals(object? obj) -> bool
+override Prism.Gateway.ModelRequest.GetHashCode() -> int
+override Prism.Gateway.ModelRequest.ToString() -> string!
+override Prism.Gateway.ModelRetryPolicy.Equals(object? obj) -> bool
+override Prism.Gateway.ModelRetryPolicy.GetHashCode() -> int
+override Prism.Gateway.ModelRetryPolicy.ToString() -> string!
+override Prism.Gateway.ModelTarget.Default.<Clone>$() -> Prism.Gateway.ModelTarget.Default!
+override Prism.Gateway.ModelTarget.Default.Equals(object? obj) -> bool
+override Prism.Gateway.ModelTarget.Default.GetHashCode() -> int
+override Prism.Gateway.ModelTarget.Default.ToString() -> string!
+override Prism.Gateway.ModelTarget.Equals(object? obj) -> bool
+override Prism.Gateway.ModelTarget.GetHashCode() -> int
+override Prism.Gateway.ModelTarget.Model.<Clone>$() -> Prism.Gateway.ModelTarget.Model!
+override Prism.Gateway.ModelTarget.Model.Equals(object? obj) -> bool
+override Prism.Gateway.ModelTarget.Model.GetHashCode() -> int
+override Prism.Gateway.ModelTarget.Model.ToString() -> string!
+override Prism.Gateway.ModelTarget.Route.<Clone>$() -> Prism.Gateway.ModelTarget.Route!
+override Prism.Gateway.ModelTarget.Route.Equals(object? obj) -> bool
+override Prism.Gateway.ModelTarget.Route.GetHashCode() -> int
+override Prism.Gateway.ModelTarget.Route.ToString() -> string!
+override Prism.Gateway.ModelTarget.ToString() -> string!
+override Prism.Gateway.ModelUse.Equals(object? obj) -> bool
+override Prism.Gateway.ModelUse.GetHashCode() -> int
+override Prism.Gateway.ModelUse.ToString() -> string!
+override Prism.Gateway.Providers.ConnectionContext.Equals(object? obj) -> bool
+override Prism.Gateway.Providers.ConnectionContext.GetHashCode() -> int
+override Prism.Gateway.Providers.ConnectionContext.ToString() -> string!
+override Prism.Gateway.Providers.ConnectionSchema.Equals(object? obj) -> bool
+override Prism.Gateway.Providers.ConnectionSchema.GetHashCode() -> int
+override Prism.Gateway.Providers.ConnectionSchema.ToString() -> string!
+override Prism.Gateway.Providers.ConnectionSetting.Equals(object? obj) -> bool
+override Prism.Gateway.Providers.ConnectionSetting.GetHashCode() -> int
+override Prism.Gateway.Providers.ConnectionSetting.ToString() -> string!
+override Prism.Gateway.Providers.ErrorMappingChatClientBase.GetResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Extensions.AI.ChatResponse!>!
+override Prism.Gateway.Providers.ErrorMappingChatClientBase.GetStreamingResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Microsoft.Extensions.AI.ChatResponseUpdate!>!
+override Prism.Gateway.Providers.ErrorMappingEmbeddingGeneratorBase.GenerateAsync(System.Collections.Generic.IEnumerable<string!>! values, Microsoft.Extensions.AI.EmbeddingGenerationOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Extensions.AI.GeneratedEmbeddings<Microsoft.Extensions.AI.Embedding<float>!>!>!
+override Prism.Gateway.Providers.ProviderFailure.Equals(object? obj) -> bool
+override Prism.Gateway.Providers.ProviderFailure.GetHashCode() -> int
+override Prism.Gateway.Providers.ProviderFailure.ToString() -> string!
+override Prism.Gateway.RerankResponse.Equals(object? obj) -> bool
+override Prism.Gateway.RerankResponse.GetHashCode() -> int
+override Prism.Gateway.RerankResponse.ToString() -> string!
+override Prism.Gateway.RerankResult.GetHashCode() -> int
+override Prism.Gateway.ResolvedRoute.Equals(object? obj) -> bool
+override Prism.Gateway.ResolvedRoute.GetHashCode() -> int
+override Prism.Gateway.ResolvedRoute.ToString() -> string!
+override Prism.Gateway.Storage.AppendResult.GetHashCode() -> int
+override Prism.Gateway.Storage.ModelRefJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Prism.Gateway.ModelRef
+override Prism.Gateway.Storage.ModelRefJsonConverter.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Prism.Gateway.ModelRef
+override Prism.Gateway.Storage.ModelRefJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Prism.Gateway.ModelRef value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Prism.Gateway.Storage.ModelRefJsonConverter.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, Prism.Gateway.ModelRef value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Prism.Gateway.Storage.QuotaCounter.Equals(object? obj) -> bool
+override Prism.Gateway.Storage.QuotaCounter.GetHashCode() -> int
+override Prism.Gateway.Storage.QuotaCounter.ToString() -> string!
+override Prism.Gateway.Storage.QuotaSnapshot.Equals(object? obj) -> bool
+override Prism.Gateway.Storage.QuotaSnapshot.GetHashCode() -> int
+override Prism.Gateway.Storage.QuotaSnapshot.ToString() -> string!
+override Prism.Gateway.Storage.StoreHealth.Equals(object? obj) -> bool
+override Prism.Gateway.Storage.StoreHealth.GetHashCode() -> int
+override Prism.Gateway.Storage.StoreHealth.ToString() -> string!
+override Prism.Gateway.Storage.TenantSettingsVersion.Equals(object? obj) -> bool
+override Prism.Gateway.Storage.TenantSettingsVersion.GetHashCode() -> int
+override Prism.Gateway.Storage.TenantSettingsVersion.ToString() -> string!
+override Prism.Gateway.Storage.TenantSettingsVersionInfo.Equals(object? obj) -> bool
+override Prism.Gateway.Storage.TenantSettingsVersionInfo.GetHashCode() -> int
+override Prism.Gateway.Storage.TenantSettingsVersionInfo.ToString() -> string!
+override Prism.Gateway.Storage.UsageRemoval.GetHashCode() -> int
+override Prism.Gateway.TenantConnection.Equals(object? obj) -> bool
+override Prism.Gateway.TenantConnection.GetHashCode() -> int
+override Prism.Gateway.TenantConnection.ToString() -> string!
+override Prism.Gateway.TenantModelSettings.Equals(object? obj) -> bool
+override Prism.Gateway.TenantModelSettings.GetHashCode() -> int
+override Prism.Gateway.TenantModelSettings.ToString() -> string!
+override Prism.Gateway.TenantQuotas.Equals(object? obj) -> bool
+override Prism.Gateway.TenantQuotas.GetHashCode() -> int
+override Prism.Gateway.TenantQuotas.ToString() -> string!
+override Prism.Gateway.Usage.PendingUsage.GetHashCode() -> int
+override Prism.Gateway.Usage.UsageFilter.Equals(object? obj) -> bool
+override Prism.Gateway.Usage.UsageFilter.GetHashCode() -> int
+override Prism.Gateway.Usage.UsageFilter.ToString() -> string!
+override Prism.Gateway.Usage.UsagePage.Equals(object? obj) -> bool
+override Prism.Gateway.Usage.UsagePage.GetHashCode() -> int
+override Prism.Gateway.Usage.UsagePage.ToString() -> string!
+override Prism.Gateway.Usage.UsageQuery.Equals(object? obj) -> bool
+override Prism.Gateway.Usage.UsageQuery.GetHashCode() -> int
+override Prism.Gateway.Usage.UsageQuery.ToString() -> string!
+override Prism.Gateway.Usage.UsageRecord.Equals(object? obj) -> bool
+override Prism.Gateway.Usage.UsageRecord.GetHashCode() -> int
+override Prism.Gateway.Usage.UsageRecord.ToString() -> string!
+override Prism.Gateway.Usage.UsageSum.Equals(object? obj) -> bool
+override Prism.Gateway.Usage.UsageSum.GetHashCode() -> int
+override Prism.Gateway.Usage.UsageSum.ToString() -> string!
+override Prism.Gateway.Usage.UsageSumQuery.Equals(object? obj) -> bool
+override Prism.Gateway.Usage.UsageSumQuery.GetHashCode() -> int
+override Prism.Gateway.Usage.UsageSumQuery.ToString() -> string!
+override Prism.Gateway.Usage.UsageTagFilter.Equals(object? obj) -> bool
+override Prism.Gateway.Usage.UsageTagFilter.GetHashCode() -> int
+override Prism.Gateway.Usage.UsageTagFilter.ToString() -> string!
+override sealed Prism.Gateway.ModelTarget.Default.Equals(Prism.Gateway.ModelTarget? other) -> bool
+override sealed Prism.Gateway.ModelTarget.Model.Equals(Prism.Gateway.ModelTarget? other) -> bool
+override sealed Prism.Gateway.ModelTarget.Route.Equals(Prism.Gateway.ModelTarget? other) -> bool
+Prism.Gateway.ConnectionCheck
+Prism.Gateway.ConnectionCheck.<Clone>$() -> Prism.Gateway.ConnectionCheck!
+Prism.Gateway.ConnectionCheck.Authenticated.get -> bool
+Prism.Gateway.ConnectionCheck.Authenticated.init -> void
+Prism.Gateway.ConnectionCheck.Connection.get -> string!
+Prism.Gateway.ConnectionCheck.Connection.init -> void
+Prism.Gateway.ConnectionCheck.ConnectionCheck() -> void
+Prism.Gateway.ConnectionCheck.Detail.get -> string?
+Prism.Gateway.ConnectionCheck.Detail.init -> void
+Prism.Gateway.ConnectionCheck.Duration.get -> System.TimeSpan
+Prism.Gateway.ConnectionCheck.Duration.init -> void
+Prism.Gateway.ConnectionCheck.Equals(Prism.Gateway.ConnectionCheck? other) -> bool
+Prism.Gateway.ConnectionCheck.ErrorCode.get -> string?
+Prism.Gateway.ConnectionCheck.ErrorCode.init -> void
+Prism.Gateway.ConnectionCheck.ModelsFound.get -> int?
+Prism.Gateway.ConnectionCheck.ModelsFound.init -> void
+Prism.Gateway.ConnectionCheck.Reachable.get -> bool
+Prism.Gateway.ConnectionCheck.Reachable.init -> void
+Prism.Gateway.ConnectionDefinition
+Prism.Gateway.ConnectionDefinition.<Clone>$() -> Prism.Gateway.ConnectionDefinition!
+Prism.Gateway.ConnectionDefinition.AllowInsecureTransport.get -> bool
+Prism.Gateway.ConnectionDefinition.AllowInsecureTransport.init -> void
+Prism.Gateway.ConnectionDefinition.ConnectionDefinition() -> void
+Prism.Gateway.ConnectionDefinition.Credential.get -> Prism.Gateway.Hosting.SecretReference?
+Prism.Gateway.ConnectionDefinition.Credential.init -> void
+Prism.Gateway.ConnectionDefinition.Endpoint.get -> System.Uri?
+Prism.Gateway.ConnectionDefinition.Endpoint.init -> void
+Prism.Gateway.ConnectionDefinition.EndpointFromTenant.get -> bool
+Prism.Gateway.ConnectionDefinition.EndpointFromTenant.init -> void
+Prism.Gateway.ConnectionDefinition.Equals(Prism.Gateway.ConnectionDefinition? other) -> bool
+Prism.Gateway.ConnectionDefinition.Name.get -> string!
+Prism.Gateway.ConnectionDefinition.Name.init -> void
+Prism.Gateway.ConnectionDefinition.Origin.get -> Prism.Gateway.ConnectionOrigin
+Prism.Gateway.ConnectionDefinition.Origin.init -> void
+Prism.Gateway.ConnectionDefinition.Parameters.get -> Prism.Gateway.ModelParameters?
+Prism.Gateway.ConnectionDefinition.Parameters.init -> void
+Prism.Gateway.ConnectionDefinition.Provider.get -> string!
+Prism.Gateway.ConnectionDefinition.Provider.init -> void
+Prism.Gateway.ConnectionDefinition.Retry.get -> Prism.Gateway.ModelRetryPolicy?
+Prism.Gateway.ConnectionDefinition.Retry.init -> void
+Prism.Gateway.ConnectionDefinition.Settings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Prism.Gateway.ConnectionDefinition.Settings.init -> void
+Prism.Gateway.ConnectionDefinition.Version.get -> string!
+Prism.Gateway.ConnectionDefinition.Version.init -> void
+Prism.Gateway.ConnectionOrigin
+Prism.Gateway.ConnectionOrigin.Deployment = 0 -> Prism.Gateway.ConnectionOrigin
+Prism.Gateway.ConnectionOrigin.Host = 2 -> Prism.Gateway.ConnectionOrigin
+Prism.Gateway.ConnectionOrigin.Tenant = 1 -> Prism.Gateway.ConnectionOrigin
+Prism.Gateway.ConnectionRateLimit
+Prism.Gateway.ConnectionRateLimit.<Clone>$() -> Prism.Gateway.ConnectionRateLimit!
+Prism.Gateway.ConnectionRateLimit.ConnectionRateLimit(int? RequestsPerMinute, long? TokensPerMinute) -> void
+Prism.Gateway.ConnectionRateLimit.Deconstruct(out int? RequestsPerMinute, out long? TokensPerMinute) -> void
+Prism.Gateway.ConnectionRateLimit.Equals(Prism.Gateway.ConnectionRateLimit? other) -> bool
+Prism.Gateway.ConnectionRateLimit.RequestsPerMinute.get -> int?
+Prism.Gateway.ConnectionRateLimit.RequestsPerMinute.init -> void
+Prism.Gateway.ConnectionRateLimit.TokensPerMinute.get -> long?
+Prism.Gateway.ConnectionRateLimit.TokensPerMinute.init -> void
+Prism.Gateway.DefaultConnectionRegistration
+Prism.Gateway.DefaultConnectionRegistration.<Clone>$() -> Prism.Gateway.DefaultConnectionRegistration!
+Prism.Gateway.DefaultConnectionRegistration.Deconstruct(out string! Name, out string! Provider, out System.Uri? Endpoint) -> void
+Prism.Gateway.DefaultConnectionRegistration.DefaultConnectionRegistration(string! Name, string! Provider, System.Uri? Endpoint = null) -> void
+Prism.Gateway.DefaultConnectionRegistration.Endpoint.get -> System.Uri?
+Prism.Gateway.DefaultConnectionRegistration.Endpoint.init -> void
+Prism.Gateway.DefaultConnectionRegistration.Equals(Prism.Gateway.DefaultConnectionRegistration? other) -> bool
+Prism.Gateway.DefaultConnectionRegistration.Name.get -> string!
+Prism.Gateway.DefaultConnectionRegistration.Name.init -> void
+Prism.Gateway.DefaultConnectionRegistration.Provider.get -> string!
+Prism.Gateway.DefaultConnectionRegistration.Provider.init -> void
+Prism.Gateway.EndpointBlockedException
+Prism.Gateway.EndpointBlockedException.Connection.get -> string!
+Prism.Gateway.EndpointBlockedException.EndpointBlockedException(string! connection, string! reason) -> void
+Prism.Gateway.EndpointBlockedException.Reason.get -> string!
+Prism.Gateway.GatewayConfigurationException
+Prism.Gateway.GatewayConfigurationException.Errors.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Prism.Gateway.GatewayConfigurationException.GatewayConfigurationException(string! message, string! code = "gateway.configuration") -> void
+Prism.Gateway.GatewayConfigurationException.GatewayConfigurationException(System.Collections.Generic.IReadOnlyList<string!>! errors) -> void
+Prism.Gateway.GatewayErrorCodes
+Prism.Gateway.GatewayForbiddenException
+Prism.Gateway.GatewayForbiddenException.GatewayForbiddenException(string! permission) -> void
+Prism.Gateway.GatewayForbiddenException.Permission.get -> string!
+Prism.Gateway.GatewayKeys
+Prism.Gateway.GatewayStoreMode
+Prism.Gateway.GatewayStoreMode.External = 1 -> Prism.Gateway.GatewayStoreMode
+Prism.Gateway.GatewayStoreMode.InMemory = 0 -> Prism.Gateway.GatewayStoreMode
+Prism.Gateway.GatewayStoreMode.None = 2 -> Prism.Gateway.GatewayStoreMode
+Prism.Gateway.GatewayTenants
+Prism.Gateway.GatewayUnavailableException
+Prism.Gateway.GatewayUnavailableException.GatewayUnavailableException(string! message, System.Exception? innerException = null) -> void
+Prism.Gateway.GatewayUsageExtensions
+Prism.Gateway.Hosting.EndpointVerdict
+Prism.Gateway.Hosting.EndpointVerdict.Allowed.get -> bool
+Prism.Gateway.Hosting.EndpointVerdict.Allowed.init -> void
+Prism.Gateway.Hosting.EndpointVerdict.Deconstruct(out bool Allowed, out string? Reason) -> void
+Prism.Gateway.Hosting.EndpointVerdict.EndpointVerdict() -> void
+Prism.Gateway.Hosting.EndpointVerdict.EndpointVerdict(bool Allowed, string? Reason) -> void
+Prism.Gateway.Hosting.EndpointVerdict.Equals(Prism.Gateway.Hosting.EndpointVerdict other) -> bool
+Prism.Gateway.Hosting.EndpointVerdict.Reason.get -> string?
+Prism.Gateway.Hosting.EndpointVerdict.Reason.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord
+Prism.Gateway.Hosting.GatewayAuditRecord.<Clone>$() -> Prism.Gateway.Hosting.GatewayAuditRecord!
+Prism.Gateway.Hosting.GatewayAuditRecord.Action.get -> string!
+Prism.Gateway.Hosting.GatewayAuditRecord.Action.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.ActorId.get -> string!
+Prism.Gateway.Hosting.GatewayAuditRecord.ActorId.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.ActorKind.get -> string!
+Prism.Gateway.Hosting.GatewayAuditRecord.ActorKind.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.At.get -> System.DateTimeOffset
+Prism.Gateway.Hosting.GatewayAuditRecord.At.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.Details.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Prism.Gateway.Hosting.GatewayAuditRecord.Details.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.Equals(Prism.Gateway.Hosting.GatewayAuditRecord? other) -> bool
+Prism.Gateway.Hosting.GatewayAuditRecord.GatewayAuditRecord() -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.Outcome.get -> string!
+Prism.Gateway.Hosting.GatewayAuditRecord.Outcome.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.RunId.get -> string?
+Prism.Gateway.Hosting.GatewayAuditRecord.RunId.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.TargetId.get -> string!
+Prism.Gateway.Hosting.GatewayAuditRecord.TargetId.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.TargetKind.get -> string!
+Prism.Gateway.Hosting.GatewayAuditRecord.TargetKind.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.Tenant.get -> string!
+Prism.Gateway.Hosting.GatewayAuditRecord.Tenant.init -> void
+Prism.Gateway.Hosting.GatewayAuditRecord.TraceId.get -> string?
+Prism.Gateway.Hosting.GatewayAuditRecord.TraceId.init -> void
+Prism.Gateway.Hosting.GatewayResource
+Prism.Gateway.Hosting.GatewayResource.<Clone>$() -> Prism.Gateway.Hosting.GatewayResource!
+Prism.Gateway.Hosting.GatewayResource.Deconstruct(out string! Kind, out string! Id) -> void
+Prism.Gateway.Hosting.GatewayResource.Equals(Prism.Gateway.Hosting.GatewayResource? other) -> bool
+Prism.Gateway.Hosting.GatewayResource.GatewayResource(string! Kind, string! Id) -> void
+Prism.Gateway.Hosting.GatewayResource.Id.get -> string!
+Prism.Gateway.Hosting.GatewayResource.Id.init -> void
+Prism.Gateway.Hosting.GatewayResource.Kind.get -> string!
+Prism.Gateway.Hosting.GatewayResource.Kind.init -> void
+Prism.Gateway.Hosting.IConnectionSource
+Prism.Gateway.Hosting.IConnectionSource.FindConnectionAsync(string! tenant, string! name, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ConnectionDefinition?>
+Prism.Gateway.Hosting.IConnectionSource.FindDefaultAsync(string! tenant, Prism.Gateway.ModelKind kind, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ModelRef?>
+Prism.Gateway.Hosting.IConnectionSource.FindRouteAsync(string! tenant, string! name, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelRef>?>
+Prism.Gateway.Hosting.IConnectionSource.ListConnectionsAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.ConnectionDefinition!>!>
+Prism.Gateway.Hosting.IConnectionSource.ListModelsAsync(string! tenant, string! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>!>
+Prism.Gateway.Hosting.IEndpointGuard
+Prism.Gateway.Hosting.IEndpointGuard.CheckAddress(string! tenant, System.Uri! endpoint, System.Net.IPAddress! address) -> Prism.Gateway.Hosting.EndpointVerdict
+Prism.Gateway.Hosting.IEndpointGuard.CheckEndpointAsync(string! tenant, System.Uri! endpoint, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Hosting.EndpointVerdict>
+Prism.Gateway.Hosting.IGatewayAuditSink
+Prism.Gateway.Hosting.IGatewayAuditSink.WriteAsync(Prism.Gateway.Hosting.GatewayAuditRecord! record, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Hosting.IGatewayAuthorizer
+Prism.Gateway.Hosting.IGatewayAuthorizer.IsGrantedAsync(System.Security.Claims.ClaimsPrincipal! caller, string? tenant, string! permission, Prism.Gateway.Hosting.GatewayResource? resource, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Prism.Gateway.Hosting.IRedactor
+Prism.Gateway.Hosting.IRedactor.Redact(string! text, Prism.Gateway.Hosting.RedactionContext! context) -> string!
+Prism.Gateway.Hosting.ISecretProvider
+Prism.Gateway.Hosting.ISecretProvider.GetAsync(Prism.Gateway.Hosting.SecretReference! reference, string? tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Hosting.SecretValue!>
+Prism.Gateway.Hosting.IUsageSink
+Prism.Gateway.Hosting.IUsageSink.Name.get -> string!
+Prism.Gateway.Hosting.IUsageSink.WriteAsync(System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>! batch, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Hosting.RedactionContext
+Prism.Gateway.Hosting.RedactionContext.<Clone>$() -> Prism.Gateway.Hosting.RedactionContext!
+Prism.Gateway.Hosting.RedactionContext.Deconstruct(out Prism.Gateway.Hosting.RedactionPurpose Purpose, out string? Tenant) -> void
+Prism.Gateway.Hosting.RedactionContext.Equals(Prism.Gateway.Hosting.RedactionContext? other) -> bool
+Prism.Gateway.Hosting.RedactionContext.Purpose.get -> Prism.Gateway.Hosting.RedactionPurpose
+Prism.Gateway.Hosting.RedactionContext.Purpose.init -> void
+Prism.Gateway.Hosting.RedactionContext.RedactionContext(Prism.Gateway.Hosting.RedactionPurpose Purpose, string? Tenant) -> void
+Prism.Gateway.Hosting.RedactionContext.Tenant.get -> string?
+Prism.Gateway.Hosting.RedactionContext.Tenant.init -> void
+Prism.Gateway.Hosting.RedactionPurpose
+Prism.Gateway.Hosting.RedactionPurpose.ModelCall = 0 -> Prism.Gateway.Hosting.RedactionPurpose
+Prism.Gateway.Hosting.RedactionPurpose.Telemetry = 1 -> Prism.Gateway.Hosting.RedactionPurpose
+Prism.Gateway.Hosting.SecretMasker
+Prism.Gateway.Hosting.SecretReference
+Prism.Gateway.Hosting.SecretReference.<Clone>$() -> Prism.Gateway.Hosting.SecretReference!
+Prism.Gateway.Hosting.SecretReference.Deconstruct(out string! Name) -> void
+Prism.Gateway.Hosting.SecretReference.Equals(Prism.Gateway.Hosting.SecretReference? other) -> bool
+Prism.Gateway.Hosting.SecretReference.Name.get -> string!
+Prism.Gateway.Hosting.SecretReference.Name.init -> void
+Prism.Gateway.Hosting.SecretReference.SecretReference(string! Name) -> void
+Prism.Gateway.Hosting.SecretValue
+Prism.Gateway.Hosting.SecretValue.Reveal() -> string!
+Prism.Gateway.Hosting.SecretValue.SecretValue(string! value, string? version = null) -> void
+Prism.Gateway.Hosting.SecretValue.Version.get -> string?
+Prism.Gateway.IModelCatalogue
+Prism.Gateway.IModelCatalogue.DescribeAsync(string! tenant, Prism.Gateway.ModelRef model, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ModelDescriptor!>
+Prism.Gateway.IModelCatalogue.EstimateCost(Prism.Gateway.ModelDescriptor! model, long inputTokens, long outputTokens) -> decimal?
+Prism.Gateway.IModelCatalogue.GetTokenCounter(Prism.Gateway.ModelDescriptor! model) -> Prism.Gateway.ITokenCounter!
+Prism.Gateway.IModelCatalogue.ListModelsAsync(string! tenant, string! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>!>
+Prism.Gateway.IModelCatalogue.ResolveAsync(string! tenant, Prism.Gateway.ModelTarget! target, System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelRef>! fallbacks, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ResolvedRoute!>
+Prism.Gateway.IModelGateway
+Prism.Gateway.IModelGateway.GetChatClientAsync(Prism.Gateway.ModelRequest! request, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Microsoft.Extensions.AI.IChatClient!>
+Prism.Gateway.IModelGateway.GetEmbeddingGeneratorAsync(Prism.Gateway.ModelRequest! request, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>!>
+Prism.Gateway.IModelGateway.GetRerankerAsync(Prism.Gateway.ModelRequest! request, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.IReranker!>
+Prism.Gateway.IReranker
+Prism.Gateway.IReranker.RerankAsync(string! query, System.Collections.Generic.IReadOnlyList<string!>! documents, int? topN, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.RerankResponse!>
+Prism.Gateway.ITokenCounter
+Prism.Gateway.ITokenCounter.Count(string! text) -> int
+Prism.Gateway.ITokenCounter.Count(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null) -> int
+Prism.Gateway.ITokenCounter.IsApproximate.get -> bool
+Prism.Gateway.ITokenCounterProvider
+Prism.Gateway.ITokenCounterProvider.GetCounter(string! tokenizerId) -> Prism.Gateway.ITokenCounter?
+Prism.Gateway.Management.GatewayAuditActions
+Prism.Gateway.Management.GatewayPermissions
+Prism.Gateway.Management.IGatewayAdministration
+Prism.Gateway.Management.IGatewayAdministration.CheckConnectionAsync(System.Security.Claims.ClaimsPrincipal! caller, string! tenant, string! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ConnectionCheck!>
+Prism.Gateway.Management.IGatewayAdministration.DeleteTenantAsync(System.Security.Claims.ClaimsPrincipal! caller, string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Management.TenantDeletion!>
+Prism.Gateway.Management.IGatewayAdministration.ExportTenantAsync(System.Security.Claims.ClaimsPrincipal! caller, string! tenant, System.IO.Stream! destination, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Management.IGatewayAdministration.GetQuotasAsync(System.Security.Claims.ClaimsPrincipal! caller, string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.QuotaSnapshot!>
+Prism.Gateway.Management.IGatewayAdministration.GetSettingsAsync(System.Security.Claims.ClaimsPrincipal! caller, string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.TenantSettingsVersion?>
+Prism.Gateway.Management.IGatewayAdministration.UpdateQuotasAsync(System.Security.Claims.ClaimsPrincipal! caller, string! tenant, Prism.Gateway.TenantQuotas! quotas, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Management.IGatewayAdministration.UpdateSettingsAsync(System.Security.Claims.ClaimsPrincipal! caller, string! tenant, Prism.Gateway.TenantModelSettings! settings, int expectedVersion, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.TenantSettingsVersion!>
+Prism.Gateway.Management.IUsageReader
+Prism.Gateway.Management.IUsageReader.QueryAsync(System.Security.Claims.ClaimsPrincipal! caller, string! tenant, Prism.Gateway.Usage.UsageQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Usage.UsagePage!>
+Prism.Gateway.Management.IUsageReader.SumAllTenantsAsync(System.Security.Claims.ClaimsPrincipal! caller, Prism.Gateway.Usage.UsageSumQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageSum!>!>
+Prism.Gateway.Management.IUsageReader.SumAsync(System.Security.Claims.ClaimsPrincipal! caller, string! tenant, Prism.Gateway.Usage.UsageSumQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageSum!>!>
+Prism.Gateway.Management.TenantDeletion
+Prism.Gateway.Management.TenantDeletion.<Clone>$() -> Prism.Gateway.Management.TenantDeletion!
+Prism.Gateway.Management.TenantDeletion.Deconstruct(out int SettingsVersions, out Prism.Gateway.Storage.UsageRemoval Usage) -> void
+Prism.Gateway.Management.TenantDeletion.Equals(Prism.Gateway.Management.TenantDeletion? other) -> bool
+Prism.Gateway.Management.TenantDeletion.SettingsVersions.get -> int
+Prism.Gateway.Management.TenantDeletion.SettingsVersions.init -> void
+Prism.Gateway.Management.TenantDeletion.TenantDeletion(int SettingsVersions, Prism.Gateway.Storage.UsageRemoval Usage) -> void
+Prism.Gateway.Management.TenantDeletion.Usage.get -> Prism.Gateway.Storage.UsageRemoval
+Prism.Gateway.Management.TenantDeletion.Usage.init -> void
+Prism.Gateway.ModelAuthenticationException
+Prism.Gateway.ModelAuthenticationException.ModelAuthenticationException(string! message, Prism.Gateway.ModelRef? model = null, System.Exception? innerException = null) -> void
+Prism.Gateway.ModelCallTags
+Prism.Gateway.ModelCallTags.<Clone>$() -> Prism.Gateway.ModelCallTags!
+Prism.Gateway.ModelCallTags.Agent.get -> string?
+Prism.Gateway.ModelCallTags.Agent.init -> void
+Prism.Gateway.ModelCallTags.Equals(Prism.Gateway.ModelCallTags? other) -> bool
+Prism.Gateway.ModelCallTags.Extra.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Prism.Gateway.ModelCallTags.Extra.init -> void
+Prism.Gateway.ModelCallTags.ModelCallTags() -> void
+Prism.Gateway.ModelCallTags.ResourceId.get -> string?
+Prism.Gateway.ModelCallTags.ResourceId.init -> void
+Prism.Gateway.ModelCallTags.RunId.get -> string?
+Prism.Gateway.ModelCallTags.RunId.init -> void
+Prism.Gateway.ModelCallTags.SessionId.get -> string?
+Prism.Gateway.ModelCallTags.SessionId.init -> void
+Prism.Gateway.ModelCallTags.Step.get -> int?
+Prism.Gateway.ModelCallTags.Step.init -> void
+Prism.Gateway.ModelCallTags.UserId.get -> string?
+Prism.Gateway.ModelCallTags.UserId.init -> void
+Prism.Gateway.ModelCallTags.Validate() -> string?
+Prism.Gateway.ModelCallUsage
+Prism.Gateway.ModelCallUsage.<Clone>$() -> Prism.Gateway.ModelCallUsage!
+Prism.Gateway.ModelCallUsage.Attempts.get -> int
+Prism.Gateway.ModelCallUsage.Attempts.init -> void
+Prism.Gateway.ModelCallUsage.CachedInputTokens.get -> long
+Prism.Gateway.ModelCallUsage.CachedInputTokens.init -> void
+Prism.Gateway.ModelCallUsage.CacheWriteTokens.get -> long
+Prism.Gateway.ModelCallUsage.CacheWriteTokens.init -> void
+Prism.Gateway.ModelCallUsage.Cost.get -> decimal?
+Prism.Gateway.ModelCallUsage.Cost.init -> void
+Prism.Gateway.ModelCallUsage.Currency.get -> string?
+Prism.Gateway.ModelCallUsage.Currency.init -> void
+Prism.Gateway.ModelCallUsage.Duration.get -> System.TimeSpan
+Prism.Gateway.ModelCallUsage.Duration.init -> void
+Prism.Gateway.ModelCallUsage.Equals(Prism.Gateway.ModelCallUsage? other) -> bool
+Prism.Gateway.ModelCallUsage.FailedOver.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelRef>!
+Prism.Gateway.ModelCallUsage.FailedOver.init -> void
+Prism.Gateway.ModelCallUsage.InputTokens.get -> long
+Prism.Gateway.ModelCallUsage.InputTokens.init -> void
+Prism.Gateway.ModelCallUsage.Model.get -> Prism.Gateway.ModelRef
+Prism.Gateway.ModelCallUsage.Model.init -> void
+Prism.Gateway.ModelCallUsage.ModelCallUsage() -> void
+Prism.Gateway.ModelCallUsage.OutputTokens.get -> long
+Prism.Gateway.ModelCallUsage.OutputTokens.init -> void
+Prism.Gateway.ModelCallUsage.PriceVersion.get -> string?
+Prism.Gateway.ModelCallUsage.PriceVersion.init -> void
+Prism.Gateway.ModelCallUsage.ReasoningTokens.get -> long
+Prism.Gateway.ModelCallUsage.ReasoningTokens.init -> void
+Prism.Gateway.ModelCallUsage.TokensReported.get -> bool
+Prism.Gateway.ModelCallUsage.TokensReported.init -> void
+Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilities.FileInput = 32 -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilities.ImageInput = 16 -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilities.None = 0 -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilities.ParallelToolCalls = 4 -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilities.PromptCaching = 128 -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilities.Reasoning = 64 -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilities.Streaming = 1 -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilities.StructuredOutput = 8 -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilities.Tools = 2 -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilityException
+Prism.Gateway.ModelCapabilityException.Capability.get -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelCapabilityException.ModelCapabilityException(Prism.Gateway.ModelRef model, Prism.Gateway.ModelCapabilities capability, string? message = null) -> void
+Prism.Gateway.ModelDescriptor
+Prism.Gateway.ModelDescriptor.<Clone>$() -> Prism.Gateway.ModelDescriptor!
+Prism.Gateway.ModelDescriptor.Capabilities.get -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelDescriptor.Capabilities.init -> void
+Prism.Gateway.ModelDescriptor.ContextWindow.get -> int?
+Prism.Gateway.ModelDescriptor.ContextWindow.init -> void
+Prism.Gateway.ModelDescriptor.Deconstruct(out Prism.Gateway.ModelRef Reference, out Prism.Gateway.ModelKind Kind, out Prism.Gateway.ModelCapabilities Capabilities, out int? ContextWindow, out int? MaxOutputTokens, out int? EmbeddingDimensions, out string? TokenizerId) -> void
+Prism.Gateway.ModelDescriptor.EmbeddingDimensions.get -> int?
+Prism.Gateway.ModelDescriptor.EmbeddingDimensions.init -> void
+Prism.Gateway.ModelDescriptor.Equals(Prism.Gateway.ModelDescriptor? other) -> bool
+Prism.Gateway.ModelDescriptor.Has(Prism.Gateway.ModelCapabilities required) -> bool
+Prism.Gateway.ModelDescriptor.Kind.get -> Prism.Gateway.ModelKind
+Prism.Gateway.ModelDescriptor.Kind.init -> void
+Prism.Gateway.ModelDescriptor.MaxOutputTokens.get -> int?
+Prism.Gateway.ModelDescriptor.MaxOutputTokens.init -> void
+Prism.Gateway.ModelDescriptor.ModelDescriptor(Prism.Gateway.ModelRef Reference, Prism.Gateway.ModelKind Kind, Prism.Gateway.ModelCapabilities Capabilities, int? ContextWindow = null, int? MaxOutputTokens = null, int? EmbeddingDimensions = null, string? TokenizerId = null) -> void
+Prism.Gateway.ModelDescriptor.Reference.get -> Prism.Gateway.ModelRef
+Prism.Gateway.ModelDescriptor.Reference.init -> void
+Prism.Gateway.ModelDescriptor.ShortenedDimensions.get -> System.Collections.Generic.IReadOnlyList<int>!
+Prism.Gateway.ModelDescriptor.ShortenedDimensions.init -> void
+Prism.Gateway.ModelDescriptor.TokenizerId.get -> string?
+Prism.Gateway.ModelDescriptor.TokenizerId.init -> void
+Prism.Gateway.ModelException
+Prism.Gateway.ModelException.Code.get -> string!
+Prism.Gateway.ModelException.Detail.get -> string?
+Prism.Gateway.ModelException.Detail.set -> void
+Prism.Gateway.ModelException.Model.get -> Prism.Gateway.ModelRef?
+Prism.Gateway.ModelException.ModelException(string! code, bool retryable, string! message, Prism.Gateway.ModelRef? model = null, System.TimeSpan? retryAfter = null, System.Exception? innerException = null) -> void
+Prism.Gateway.ModelException.ProviderRequestId.get -> string?
+Prism.Gateway.ModelException.ProviderRequestId.set -> void
+Prism.Gateway.ModelException.Retryable.get -> bool
+Prism.Gateway.ModelException.RetryAfter.get -> System.TimeSpan?
+Prism.Gateway.ModelKind
+Prism.Gateway.ModelKind.Chat = 0 -> Prism.Gateway.ModelKind
+Prism.Gateway.ModelKind.Embedding = 1 -> Prism.Gateway.ModelKind
+Prism.Gateway.ModelKind.Rerank = 2 -> Prism.Gateway.ModelKind
+Prism.Gateway.ModelLane
+Prism.Gateway.ModelLane.Background = 1 -> Prism.Gateway.ModelLane
+Prism.Gateway.ModelLane.Interactive = 0 -> Prism.Gateway.ModelLane
+Prism.Gateway.ModelNotPermittedException
+Prism.Gateway.ModelNotPermittedException.ModelNotPermittedException(string! message, Prism.Gateway.ModelRef? model = null) -> void
+Prism.Gateway.ModelParameters
+Prism.Gateway.ModelParameters.<Clone>$() -> Prism.Gateway.ModelParameters!
+Prism.Gateway.ModelParameters.Additional.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
+Prism.Gateway.ModelParameters.Additional.init -> void
+Prism.Gateway.ModelParameters.Equals(Prism.Gateway.ModelParameters? other) -> bool
+Prism.Gateway.ModelParameters.MaxOutputTokens.get -> int?
+Prism.Gateway.ModelParameters.MaxOutputTokens.init -> void
+Prism.Gateway.ModelParameters.ModelParameters() -> void
+Prism.Gateway.ModelParameters.ReasoningEffort.get -> string?
+Prism.Gateway.ModelParameters.ReasoningEffort.init -> void
+Prism.Gateway.ModelParameters.Seed.get -> long?
+Prism.Gateway.ModelParameters.Seed.init -> void
+Prism.Gateway.ModelParameters.StopSequences.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Prism.Gateway.ModelParameters.StopSequences.init -> void
+Prism.Gateway.ModelParameters.Temperature.get -> float?
+Prism.Gateway.ModelParameters.Temperature.init -> void
+Prism.Gateway.ModelParameters.TopP.get -> float?
+Prism.Gateway.ModelParameters.TopP.init -> void
+Prism.Gateway.ModelRef
+Prism.Gateway.ModelRef.Connection.get -> string!
+Prism.Gateway.ModelRef.Connection.init -> void
+Prism.Gateway.ModelRef.Deconstruct(out string! Connection, out string! Model) -> void
+Prism.Gateway.ModelRef.Equals(Prism.Gateway.ModelRef other) -> bool
+Prism.Gateway.ModelRef.Model.get -> string!
+Prism.Gateway.ModelRef.Model.init -> void
+Prism.Gateway.ModelRef.ModelRef() -> void
+Prism.Gateway.ModelRef.ModelRef(string! Connection, string! Model) -> void
+Prism.Gateway.ModelRequest
+Prism.Gateway.ModelRequest.<Clone>$() -> Prism.Gateway.ModelRequest!
+Prism.Gateway.ModelRequest.Deadline.get -> System.DateTimeOffset?
+Prism.Gateway.ModelRequest.Deadline.init -> void
+Prism.Gateway.ModelRequest.Equals(Prism.Gateway.ModelRequest? other) -> bool
+Prism.Gateway.ModelRequest.Fallbacks.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelRef>!
+Prism.Gateway.ModelRequest.Fallbacks.init -> void
+Prism.Gateway.ModelRequest.ModelRequest() -> void
+Prism.Gateway.ModelRequest.Requires.get -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.ModelRequest.Requires.init -> void
+Prism.Gateway.ModelRequest.Target.get -> Prism.Gateway.ModelTarget!
+Prism.Gateway.ModelRequest.Target.init -> void
+Prism.Gateway.ModelRequest.Tenant.get -> string!
+Prism.Gateway.ModelRequest.Tenant.init -> void
+Prism.Gateway.ModelRequest.Use.get -> Prism.Gateway.ModelUse!
+Prism.Gateway.ModelRequest.Use.init -> void
+Prism.Gateway.ModelRequestException
+Prism.Gateway.ModelRequestException.ModelRequestException(string! message, Prism.Gateway.ModelRef? model = null, System.Exception? innerException = null) -> void
+Prism.Gateway.ModelResponseException
+Prism.Gateway.ModelResponseException.ModelResponseException(string! message, Prism.Gateway.ModelRef? model = null, System.Exception? innerException = null) -> void
+Prism.Gateway.ModelRetryPolicy
+Prism.Gateway.ModelRetryPolicy.<Clone>$() -> Prism.Gateway.ModelRetryPolicy!
+Prism.Gateway.ModelRetryPolicy.AttemptTimeout.get -> System.TimeSpan
+Prism.Gateway.ModelRetryPolicy.AttemptTimeout.init -> void
+Prism.Gateway.ModelRetryPolicy.BaseDelay.get -> System.TimeSpan
+Prism.Gateway.ModelRetryPolicy.BaseDelay.init -> void
+Prism.Gateway.ModelRetryPolicy.Equals(Prism.Gateway.ModelRetryPolicy? other) -> bool
+Prism.Gateway.ModelRetryPolicy.MaxAttempts.get -> int
+Prism.Gateway.ModelRetryPolicy.MaxAttempts.init -> void
+Prism.Gateway.ModelRetryPolicy.MaxDelay.get -> System.TimeSpan
+Prism.Gateway.ModelRetryPolicy.MaxDelay.init -> void
+Prism.Gateway.ModelRetryPolicy.ModelRetryPolicy() -> void
+Prism.Gateway.ModelRetryPolicy.TotalTimeout.get -> System.TimeSpan
+Prism.Gateway.ModelRetryPolicy.TotalTimeout.init -> void
+Prism.Gateway.ModelTarget
+Prism.Gateway.ModelTarget.Default
+Prism.Gateway.ModelTarget.Default.Deconstruct(out Prism.Gateway.ModelKind Kind) -> void
+Prism.Gateway.ModelTarget.Default.Default(Prism.Gateway.ModelKind Kind) -> void
+Prism.Gateway.ModelTarget.Default.Equals(Prism.Gateway.ModelTarget.Default? other) -> bool
+Prism.Gateway.ModelTarget.Default.Kind.get -> Prism.Gateway.ModelKind
+Prism.Gateway.ModelTarget.Default.Kind.init -> void
+Prism.Gateway.ModelTarget.Model
+Prism.Gateway.ModelTarget.Model.Deconstruct(out Prism.Gateway.ModelRef Reference) -> void
+Prism.Gateway.ModelTarget.Model.Equals(Prism.Gateway.ModelTarget.Model? other) -> bool
+Prism.Gateway.ModelTarget.Model.Model(Prism.Gateway.ModelRef Reference) -> void
+Prism.Gateway.ModelTarget.Model.Reference.get -> Prism.Gateway.ModelRef
+Prism.Gateway.ModelTarget.Model.Reference.init -> void
+Prism.Gateway.ModelTarget.ModelTarget(Prism.Gateway.ModelTarget! original) -> void
+Prism.Gateway.ModelTarget.Route
+Prism.Gateway.ModelTarget.Route.Deconstruct(out string! Name) -> void
+Prism.Gateway.ModelTarget.Route.Equals(Prism.Gateway.ModelTarget.Route? other) -> bool
+Prism.Gateway.ModelTarget.Route.Name.get -> string!
+Prism.Gateway.ModelTarget.Route.Name.init -> void
+Prism.Gateway.ModelTarget.Route.Route(string! Name) -> void
+Prism.Gateway.ModelThrottledException
+Prism.Gateway.ModelThrottledException.ModelThrottledException(string! message, Prism.Gateway.ModelRef? model = null, System.TimeSpan? retryAfter = null, System.Exception? innerException = null) -> void
+Prism.Gateway.ModelTimeoutException
+Prism.Gateway.ModelTimeoutException.ModelTimeoutException(string! message, Prism.Gateway.ModelRef? model = null, System.Exception? innerException = null) -> void
+Prism.Gateway.ModelUnavailableException
+Prism.Gateway.ModelUnavailableException.ModelUnavailableException(string! message, Prism.Gateway.ModelRef? model = null, System.TimeSpan? retryAfter = null, System.Exception? innerException = null) -> void
+Prism.Gateway.ModelUnknownException
+Prism.Gateway.ModelUnknownException.ModelUnknownException(string! code, string! message, Prism.Gateway.ModelRef? model = null) -> void
+Prism.Gateway.ModelUse
+Prism.Gateway.ModelUse.<Clone>$() -> Prism.Gateway.ModelUse!
+Prism.Gateway.ModelUse.Deconstruct(out string! Feature) -> void
+Prism.Gateway.ModelUse.Equals(Prism.Gateway.ModelUse? other) -> bool
+Prism.Gateway.ModelUse.Feature.get -> string!
+Prism.Gateway.ModelUse.Feature.init -> void
+Prism.Gateway.ModelUse.Lane.get -> Prism.Gateway.ModelLane
+Prism.Gateway.ModelUse.Lane.init -> void
+Prism.Gateway.ModelUse.ModelUse(string! Feature) -> void
+Prism.Gateway.ModelUse.Tags.get -> Prism.Gateway.ModelCallTags!
+Prism.Gateway.ModelUse.Tags.init -> void
+Prism.Gateway.PrismGatewayBuilder
+Prism.Gateway.PrismGatewayBuilder.AddDefaultConnection(Prism.Gateway.DefaultConnectionRegistration! registration) -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.AddModelProvider(Prism.Gateway.Providers.IModelProvider! provider) -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.AddModelProvider<T>() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.AddUsageSink(Prism.Gateway.Hosting.IUsageSink! sink) -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.AddUsageSink<T>() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.AuthorizeAllForDevelopment() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.AuthorizeAllInDevelopment.get -> bool
+Prism.Gateway.PrismGatewayBuilder.PrismGatewayBuilder(Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> void
+Prism.Gateway.PrismGatewayBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Prism.Gateway.PrismGatewayBuilder.StoreMode.get -> Prism.Gateway.GatewayStoreMode
+Prism.Gateway.PrismGatewayBuilder.UseAuditSink<T>() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.UseAuthorizer<T>() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.UseConnectionSource<T>() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.UseEndpointGuard<T>() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.UseExternalStores() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.UseRedactor<T>() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.UseSecretProvider<T>() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.PrismGatewayBuilder.WithoutStores() -> Prism.Gateway.PrismGatewayBuilder!
+Prism.Gateway.Providers.ConnectionContext
+Prism.Gateway.Providers.ConnectionContext.<Clone>$() -> Prism.Gateway.Providers.ConnectionContext!
+Prism.Gateway.Providers.ConnectionContext.ConnectionContext() -> void
+Prism.Gateway.Providers.ConnectionContext.Credential.get -> Prism.Gateway.Hosting.SecretValue?
+Prism.Gateway.Providers.ConnectionContext.Credential.init -> void
+Prism.Gateway.Providers.ConnectionContext.Endpoint.get -> System.Uri!
+Prism.Gateway.Providers.ConnectionContext.Endpoint.init -> void
+Prism.Gateway.Providers.ConnectionContext.Equals(Prism.Gateway.Providers.ConnectionContext? other) -> bool
+Prism.Gateway.Providers.ConnectionContext.GetSetting(string! name, string? defaultValue = null) -> string?
+Prism.Gateway.Providers.ConnectionContext.Name.get -> string!
+Prism.Gateway.Providers.ConnectionContext.Name.init -> void
+Prism.Gateway.Providers.ConnectionContext.Settings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Prism.Gateway.Providers.ConnectionContext.Settings.init -> void
+Prism.Gateway.Providers.ConnectionContext.Tenant.get -> string!
+Prism.Gateway.Providers.ConnectionContext.Tenant.init -> void
+Prism.Gateway.Providers.ConnectionContext.Time.get -> System.TimeProvider!
+Prism.Gateway.Providers.ConnectionContext.Time.init -> void
+Prism.Gateway.Providers.ConnectionContext.Transport.get -> System.Net.Http.HttpMessageHandler!
+Prism.Gateway.Providers.ConnectionContext.Transport.init -> void
+Prism.Gateway.Providers.ConnectionSchema
+Prism.Gateway.Providers.ConnectionSchema.<Clone>$() -> Prism.Gateway.Providers.ConnectionSchema!
+Prism.Gateway.Providers.ConnectionSchema.ConnectionSchema(System.Collections.Generic.IReadOnlyList<Prism.Gateway.Providers.ConnectionSetting!>! Settings, bool CredentialRequired, System.Uri? DefaultEndpoint) -> void
+Prism.Gateway.Providers.ConnectionSchema.CredentialRequired.get -> bool
+Prism.Gateway.Providers.ConnectionSchema.CredentialRequired.init -> void
+Prism.Gateway.Providers.ConnectionSchema.Deconstruct(out System.Collections.Generic.IReadOnlyList<Prism.Gateway.Providers.ConnectionSetting!>! Settings, out bool CredentialRequired, out System.Uri? DefaultEndpoint) -> void
+Prism.Gateway.Providers.ConnectionSchema.DefaultEndpoint.get -> System.Uri?
+Prism.Gateway.Providers.ConnectionSchema.DefaultEndpoint.init -> void
+Prism.Gateway.Providers.ConnectionSchema.Equals(Prism.Gateway.Providers.ConnectionSchema? other) -> bool
+Prism.Gateway.Providers.ConnectionSchema.Settings.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Providers.ConnectionSetting!>!
+Prism.Gateway.Providers.ConnectionSchema.Settings.init -> void
+Prism.Gateway.Providers.ConnectionSetting
+Prism.Gateway.Providers.ConnectionSetting.<Clone>$() -> Prism.Gateway.Providers.ConnectionSetting!
+Prism.Gateway.Providers.ConnectionSetting.ConnectionSetting(string! Name, string! Description, bool Required, string? Default) -> void
+Prism.Gateway.Providers.ConnectionSetting.Deconstruct(out string! Name, out string! Description, out bool Required, out string? Default) -> void
+Prism.Gateway.Providers.ConnectionSetting.Default.get -> string?
+Prism.Gateway.Providers.ConnectionSetting.Default.init -> void
+Prism.Gateway.Providers.ConnectionSetting.Description.get -> string!
+Prism.Gateway.Providers.ConnectionSetting.Description.init -> void
+Prism.Gateway.Providers.ConnectionSetting.Equals(Prism.Gateway.Providers.ConnectionSetting? other) -> bool
+Prism.Gateway.Providers.ConnectionSetting.Name.get -> string!
+Prism.Gateway.Providers.ConnectionSetting.Name.init -> void
+Prism.Gateway.Providers.ConnectionSetting.Required.get -> bool
+Prism.Gateway.Providers.ConnectionSetting.Required.init -> void
+Prism.Gateway.Providers.ErrorMappingChatClientBase
+Prism.Gateway.Providers.ErrorMappingChatClientBase.ErrorMappingChatClientBase(Microsoft.Extensions.AI.IChatClient! inner, Prism.Gateway.ModelRef model) -> void
+Prism.Gateway.Providers.ErrorMappingChatClientBase.Model.get -> Prism.Gateway.ModelRef
+Prism.Gateway.Providers.ErrorMappingEmbeddingGeneratorBase
+Prism.Gateway.Providers.ErrorMappingEmbeddingGeneratorBase.ErrorMappingEmbeddingGeneratorBase(Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>! inner, Prism.Gateway.ModelRef model) -> void
+Prism.Gateway.Providers.ErrorMappingEmbeddingGeneratorBase.Model.get -> Prism.Gateway.ModelRef
+Prism.Gateway.Providers.FailedResponseObserver
+Prism.Gateway.Providers.FailedResponseObserver.CreateClient(System.Uri? baseAddress = null) -> System.Net.Http.HttpClient!
+Prism.Gateway.Providers.FailedResponseObserver.FailedResponseObserver(System.Net.Http.HttpMessageHandler! transport) -> void
+Prism.Gateway.Providers.IChatModelProvider
+Prism.Gateway.Providers.IChatModelProvider.CreateChatClient(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IChatClient!
+Prism.Gateway.Providers.IConnectionCapabilityLimiter
+Prism.Gateway.Providers.IConnectionCapabilityLimiter.Limit(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! settings, Prism.Gateway.ModelCapabilities capabilities) -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.Providers.IEmbeddingModelProvider
+Prism.Gateway.Providers.IEmbeddingModelProvider.CreateEmbeddingGenerator(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>!
+Prism.Gateway.Providers.IModelProvider
+Prism.Gateway.Providers.IModelProvider.CheckAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ConnectionCheck!>
+Prism.Gateway.Providers.IModelProvider.DescribeAsync(Prism.Gateway.Providers.ConnectionContext! connection, string! model, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ModelDescriptor?>
+Prism.Gateway.Providers.IModelProvider.DescribeKnownModels(string! connection) -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>!
+Prism.Gateway.Providers.IModelProvider.Id.get -> string!
+Prism.Gateway.Providers.IModelProvider.Kinds.get -> System.Collections.Generic.IReadOnlySet<Prism.Gateway.ModelKind>!
+Prism.Gateway.Providers.IModelProvider.ListModelsAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Prism.Gateway.Providers.IModelProvider.Schema.get -> Prism.Gateway.Providers.ConnectionSchema!
+Prism.Gateway.Providers.IRerankModelProvider
+Prism.Gateway.Providers.IRerankModelProvider.CreateReranker(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Prism.Gateway.IReranker!
+Prism.Gateway.Providers.ProviderErrorMap
+Prism.Gateway.Providers.ProviderErrorMap.Map(Prism.Gateway.Providers.ProviderFailure! failure, Prism.Gateway.ModelRef? model, System.Exception? inner = null) -> Prism.Gateway.ModelException!
+Prism.Gateway.Providers.ProviderErrorMap.MapTransport(System.Exception! exception, Prism.Gateway.ModelRef? model) -> Prism.Gateway.ModelException!
+Prism.Gateway.Providers.ProviderErrorMap.MapType(string! errorType, System.Func<string!, Prism.Gateway.ModelRef?, Prism.Gateway.Providers.ProviderFailure!, Prism.Gateway.ModelException!>! factory) -> Prism.Gateway.Providers.ProviderErrorMap!
+Prism.Gateway.Providers.ProviderErrorMap.Provider.get -> string!
+Prism.Gateway.Providers.ProviderErrorMap.ProviderErrorMap(string! provider) -> void
+Prism.Gateway.Providers.ProviderErrorMap.Time.get -> System.TimeProvider!
+Prism.Gateway.Providers.ProviderErrorMap.Time.init -> void
+Prism.Gateway.Providers.ProviderFailure
+Prism.Gateway.Providers.ProviderFailure.<Clone>$() -> Prism.Gateway.Providers.ProviderFailure!
+Prism.Gateway.Providers.ProviderFailure.Deconstruct(out int? Status, out string? ErrorType, out System.Net.Http.Headers.HttpResponseHeaders? Headers, out string? RequestId, out string? Detail) -> void
+Prism.Gateway.Providers.ProviderFailure.Detail.get -> string?
+Prism.Gateway.Providers.ProviderFailure.Detail.init -> void
+Prism.Gateway.Providers.ProviderFailure.Equals(Prism.Gateway.Providers.ProviderFailure? other) -> bool
+Prism.Gateway.Providers.ProviderFailure.ErrorType.get -> string?
+Prism.Gateway.Providers.ProviderFailure.ErrorType.init -> void
+Prism.Gateway.Providers.ProviderFailure.Headers.get -> System.Net.Http.Headers.HttpResponseHeaders?
+Prism.Gateway.Providers.ProviderFailure.Headers.init -> void
+Prism.Gateway.Providers.ProviderFailure.ProviderFailure(int? Status, string? ErrorType = null, System.Net.Http.Headers.HttpResponseHeaders? Headers = null, string? RequestId = null, string? Detail = null) -> void
+Prism.Gateway.Providers.ProviderFailure.RequestId.get -> string?
+Prism.Gateway.Providers.ProviderFailure.RequestId.init -> void
+Prism.Gateway.Providers.ProviderFailure.RetryAfter.get -> System.TimeSpan?
+Prism.Gateway.Providers.ProviderFailure.RetryAfter.init -> void
+Prism.Gateway.Providers.ProviderFailure.Status.get -> int?
+Prism.Gateway.Providers.ProviderFailure.Status.init -> void
+Prism.Gateway.Providers.ProviderHttp
+Prism.Gateway.QuotaExceededException
+Prism.Gateway.QuotaExceededException.Limit.get -> decimal
+Prism.Gateway.QuotaExceededException.Quota.get -> Prism.Gateway.QuotaKind
+Prism.Gateway.QuotaExceededException.QuotaExceededException(Prism.Gateway.QuotaKind quota, decimal limit, decimal used, System.DateTimeOffset resetsAt, System.TimeSpan retryAfter) -> void
+Prism.Gateway.QuotaExceededException.ResetsAt.get -> System.DateTimeOffset
+Prism.Gateway.QuotaExceededException.Used.get -> decimal
+Prism.Gateway.QuotaKind
+Prism.Gateway.QuotaKind.CostPerDay = 2 -> Prism.Gateway.QuotaKind
+Prism.Gateway.QuotaKind.CostPerMonth = 3 -> Prism.Gateway.QuotaKind
+Prism.Gateway.QuotaKind.TokensPerDay = 0 -> Prism.Gateway.QuotaKind
+Prism.Gateway.QuotaKind.TokensPerMonth = 1 -> Prism.Gateway.QuotaKind
+Prism.Gateway.RerankResponse
+Prism.Gateway.RerankResponse.<Clone>$() -> Prism.Gateway.RerankResponse!
+Prism.Gateway.RerankResponse.Equals(Prism.Gateway.RerankResponse? other) -> bool
+Prism.Gateway.RerankResponse.GatewayUsage.get -> Prism.Gateway.ModelCallUsage?
+Prism.Gateway.RerankResponse.GatewayUsage.init -> void
+Prism.Gateway.RerankResponse.ModelId.get -> string?
+Prism.Gateway.RerankResponse.ModelId.init -> void
+Prism.Gateway.RerankResponse.RerankResponse() -> void
+Prism.Gateway.RerankResponse.Results.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.RerankResult>!
+Prism.Gateway.RerankResponse.Results.init -> void
+Prism.Gateway.RerankResponse.Usage.get -> Microsoft.Extensions.AI.UsageDetails?
+Prism.Gateway.RerankResponse.Usage.init -> void
+Prism.Gateway.RerankResult
+Prism.Gateway.RerankResult.Deconstruct(out int Index, out double Score) -> void
+Prism.Gateway.RerankResult.Equals(Prism.Gateway.RerankResult other) -> bool
+Prism.Gateway.RerankResult.Index.get -> int
+Prism.Gateway.RerankResult.Index.init -> void
+Prism.Gateway.RerankResult.RerankResult() -> void
+Prism.Gateway.RerankResult.RerankResult(int Index, double Score) -> void
+Prism.Gateway.RerankResult.Score.get -> double
+Prism.Gateway.RerankResult.Score.init -> void
+Prism.Gateway.ResolvedRoute
+Prism.Gateway.ResolvedRoute.<Clone>$() -> Prism.Gateway.ResolvedRoute!
+Prism.Gateway.ResolvedRoute.Deconstruct(out System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>! Models) -> void
+Prism.Gateway.ResolvedRoute.Equals(Prism.Gateway.ResolvedRoute? other) -> bool
+Prism.Gateway.ResolvedRoute.Models.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>!
+Prism.Gateway.ResolvedRoute.Models.init -> void
+Prism.Gateway.ResolvedRoute.ResolvedRoute(System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>! Models) -> void
+Prism.Gateway.Storage.AppendResult
+Prism.Gateway.Storage.AppendResult.AlreadyPresent.get -> int
+Prism.Gateway.Storage.AppendResult.AlreadyPresent.init -> void
+Prism.Gateway.Storage.AppendResult.Appended.get -> int
+Prism.Gateway.Storage.AppendResult.Appended.init -> void
+Prism.Gateway.Storage.AppendResult.AppendResult() -> void
+Prism.Gateway.Storage.AppendResult.AppendResult(int Appended, int AlreadyPresent) -> void
+Prism.Gateway.Storage.AppendResult.Deconstruct(out int Appended, out int AlreadyPresent) -> void
+Prism.Gateway.Storage.AppendResult.Equals(Prism.Gateway.Storage.AppendResult other) -> bool
+Prism.Gateway.Storage.GatewayManagementScope
+Prism.Gateway.Storage.GatewayManagementScope.Actor.get -> string!
+Prism.Gateway.Storage.IGatewayManagementReader
+Prism.Gateway.Storage.IGatewayManagementReader.SumAsync(Prism.Gateway.Storage.GatewayManagementScope! scope, Prism.Gateway.Usage.UsageSumQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageSum!>!>
+Prism.Gateway.Storage.IQuotaStore
+Prism.Gateway.Storage.IQuotaStore.GetLimitsAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.TenantQuotas?>
+Prism.Gateway.Storage.IQuotaStore.GetUsageAsync(string! tenant, System.DateTimeOffset at, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.QuotaSnapshot!>
+Prism.Gateway.Storage.IQuotaStore.MarkWarnedAsync(string! tenant, Prism.Gateway.QuotaKind kind, System.DateOnly periodStart, System.DateTimeOffset at, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Prism.Gateway.Storage.IQuotaStore.SetLimitsAsync(string! tenant, Prism.Gateway.TenantQuotas! limits, string! changedBy, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Storage.IStoreHealthProbe
+Prism.Gateway.Storage.IStoreHealthProbe.CheckAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.StoreHealth!>
+Prism.Gateway.Storage.ITenantDirectory
+Prism.Gateway.Storage.ITenantDirectory.ListTenantsAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Prism.Gateway.Storage.ITenantSettingsChanges
+Prism.Gateway.Storage.ITenantSettingsChanges.Subscribe(System.Action<string!>! onTenantChanged) -> System.IDisposable!
+Prism.Gateway.Storage.ITenantSettingsStore
+Prism.Gateway.Storage.ITenantSettingsStore.DeleteAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<int>
+Prism.Gateway.Storage.ITenantSettingsStore.GetAsync(string! tenant, int? version, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.TenantSettingsVersion?>
+Prism.Gateway.Storage.ITenantSettingsStore.ListVersionsAsync(string! tenant, int limit, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Storage.TenantSettingsVersionInfo!>!>
+Prism.Gateway.Storage.ITenantSettingsStore.UpdateAsync(string! tenant, Prism.Gateway.TenantModelSettings! settings, int expectedVersion, string! changedBy, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.TenantSettingsVersion!>
+Prism.Gateway.Storage.IUsageLedger
+Prism.Gateway.Storage.IUsageLedger.AppendAsync(string! tenant, System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>! records, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.AppendResult>
+Prism.Gateway.Storage.IUsageLedger.DeleteTenantAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.UsageRemoval>
+Prism.Gateway.Storage.IUsageLedger.ExportTenantAsync(string! tenant, Prism.Gateway.Storage.TenantExportWriter! writer, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Storage.IUsageLedger.PurgeAsync(string! tenant, System.DateTimeOffset recordsBefore, System.DateOnly dailyBefore, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.UsageRemoval>
+Prism.Gateway.Storage.IUsageLedger.QueryAsync(string! tenant, Prism.Gateway.Usage.UsageQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Usage.UsagePage!>
+Prism.Gateway.Storage.IUsageLedger.RemoveTagsAsync(string! tenant, Prism.Gateway.Usage.UsageTagFilter! filter, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<long>
+Prism.Gateway.Storage.IUsageLedger.SumAsync(string! tenant, Prism.Gateway.Usage.UsageSumQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageSum!>!>
+Prism.Gateway.Storage.ModelRefJsonConverter
+Prism.Gateway.Storage.ModelRefJsonConverter.ModelRefJsonConverter() -> void
+Prism.Gateway.Storage.QuotaCounter
+Prism.Gateway.Storage.QuotaCounter.<Clone>$() -> Prism.Gateway.Storage.QuotaCounter!
+Prism.Gateway.Storage.QuotaCounter.Deconstruct(out Prism.Gateway.QuotaKind Kind, out System.DateOnly PeriodStart, out decimal Used, out System.DateTimeOffset? WarnedAt) -> void
+Prism.Gateway.Storage.QuotaCounter.Equals(Prism.Gateway.Storage.QuotaCounter? other) -> bool
+Prism.Gateway.Storage.QuotaCounter.Kind.get -> Prism.Gateway.QuotaKind
+Prism.Gateway.Storage.QuotaCounter.Kind.init -> void
+Prism.Gateway.Storage.QuotaCounter.PeriodStart.get -> System.DateOnly
+Prism.Gateway.Storage.QuotaCounter.PeriodStart.init -> void
+Prism.Gateway.Storage.QuotaCounter.QuotaCounter(Prism.Gateway.QuotaKind Kind, System.DateOnly PeriodStart, decimal Used, System.DateTimeOffset? WarnedAt) -> void
+Prism.Gateway.Storage.QuotaCounter.Used.get -> decimal
+Prism.Gateway.Storage.QuotaCounter.Used.init -> void
+Prism.Gateway.Storage.QuotaCounter.WarnedAt.get -> System.DateTimeOffset?
+Prism.Gateway.Storage.QuotaCounter.WarnedAt.init -> void
+Prism.Gateway.Storage.QuotaSnapshot
+Prism.Gateway.Storage.QuotaSnapshot.<Clone>$() -> Prism.Gateway.Storage.QuotaSnapshot!
+Prism.Gateway.Storage.QuotaSnapshot.Counters.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Storage.QuotaCounter!>!
+Prism.Gateway.Storage.QuotaSnapshot.Counters.init -> void
+Prism.Gateway.Storage.QuotaSnapshot.Deconstruct(out Prism.Gateway.TenantQuotas! Limits, out System.Collections.Generic.IReadOnlyList<Prism.Gateway.Storage.QuotaCounter!>! Counters, out System.DateTimeOffset ReadAt) -> void
+Prism.Gateway.Storage.QuotaSnapshot.Equals(Prism.Gateway.Storage.QuotaSnapshot? other) -> bool
+Prism.Gateway.Storage.QuotaSnapshot.Limits.get -> Prism.Gateway.TenantQuotas!
+Prism.Gateway.Storage.QuotaSnapshot.Limits.init -> void
+Prism.Gateway.Storage.QuotaSnapshot.QuotaSnapshot(Prism.Gateway.TenantQuotas! Limits, System.Collections.Generic.IReadOnlyList<Prism.Gateway.Storage.QuotaCounter!>! Counters, System.DateTimeOffset ReadAt) -> void
+Prism.Gateway.Storage.QuotaSnapshot.ReadAt.get -> System.DateTimeOffset
+Prism.Gateway.Storage.QuotaSnapshot.ReadAt.init -> void
+Prism.Gateway.Storage.QuotaSnapshot.Used(Prism.Gateway.QuotaKind kind) -> decimal
+Prism.Gateway.Storage.StoreHealth
+Prism.Gateway.Storage.StoreHealth.<Clone>$() -> Prism.Gateway.Storage.StoreHealth!
+Prism.Gateway.Storage.StoreHealth.Deconstruct(out Prism.Gateway.Storage.StoreHealthStatus Status, out string! Description) -> void
+Prism.Gateway.Storage.StoreHealth.Description.get -> string!
+Prism.Gateway.Storage.StoreHealth.Description.init -> void
+Prism.Gateway.Storage.StoreHealth.Equals(Prism.Gateway.Storage.StoreHealth? other) -> bool
+Prism.Gateway.Storage.StoreHealth.Status.get -> Prism.Gateway.Storage.StoreHealthStatus
+Prism.Gateway.Storage.StoreHealth.Status.init -> void
+Prism.Gateway.Storage.StoreHealth.StoreHealth(Prism.Gateway.Storage.StoreHealthStatus Status, string! Description) -> void
+Prism.Gateway.Storage.StoreHealthStatus
+Prism.Gateway.Storage.StoreHealthStatus.Degraded = 1 -> Prism.Gateway.Storage.StoreHealthStatus
+Prism.Gateway.Storage.StoreHealthStatus.Healthy = 0 -> Prism.Gateway.Storage.StoreHealthStatus
+Prism.Gateway.Storage.StoreHealthStatus.Unhealthy = 2 -> Prism.Gateway.Storage.StoreHealthStatus
+Prism.Gateway.Storage.TenantExportFormat
+Prism.Gateway.Storage.TenantExportWriter
+Prism.Gateway.Storage.TenantExportWriter.TenantExportWriter() -> void
+Prism.Gateway.Storage.TenantSettingsJson
+Prism.Gateway.Storage.TenantSettingsVersion
+Prism.Gateway.Storage.TenantSettingsVersion.<Clone>$() -> Prism.Gateway.Storage.TenantSettingsVersion!
+Prism.Gateway.Storage.TenantSettingsVersion.ChangedAt.get -> System.DateTimeOffset
+Prism.Gateway.Storage.TenantSettingsVersion.ChangedAt.init -> void
+Prism.Gateway.Storage.TenantSettingsVersion.ChangedBy.get -> string!
+Prism.Gateway.Storage.TenantSettingsVersion.ChangedBy.init -> void
+Prism.Gateway.Storage.TenantSettingsVersion.Deconstruct(out string! Tenant, out int Version, out Prism.Gateway.TenantModelSettings! Settings, out string! ChangedBy, out System.DateTimeOffset ChangedAt) -> void
+Prism.Gateway.Storage.TenantSettingsVersion.Equals(Prism.Gateway.Storage.TenantSettingsVersion? other) -> bool
+Prism.Gateway.Storage.TenantSettingsVersion.Settings.get -> Prism.Gateway.TenantModelSettings!
+Prism.Gateway.Storage.TenantSettingsVersion.Settings.init -> void
+Prism.Gateway.Storage.TenantSettingsVersion.Tenant.get -> string!
+Prism.Gateway.Storage.TenantSettingsVersion.Tenant.init -> void
+Prism.Gateway.Storage.TenantSettingsVersion.TenantSettingsVersion(string! Tenant, int Version, Prism.Gateway.TenantModelSettings! Settings, string! ChangedBy, System.DateTimeOffset ChangedAt) -> void
+Prism.Gateway.Storage.TenantSettingsVersion.Version.get -> int
+Prism.Gateway.Storage.TenantSettingsVersion.Version.init -> void
+Prism.Gateway.Storage.TenantSettingsVersionInfo
+Prism.Gateway.Storage.TenantSettingsVersionInfo.<Clone>$() -> Prism.Gateway.Storage.TenantSettingsVersionInfo!
+Prism.Gateway.Storage.TenantSettingsVersionInfo.ChangedAt.get -> System.DateTimeOffset
+Prism.Gateway.Storage.TenantSettingsVersionInfo.ChangedAt.init -> void
+Prism.Gateway.Storage.TenantSettingsVersionInfo.ChangedBy.get -> string!
+Prism.Gateway.Storage.TenantSettingsVersionInfo.ChangedBy.init -> void
+Prism.Gateway.Storage.TenantSettingsVersionInfo.Deconstruct(out int Version, out string! ChangedBy, out System.DateTimeOffset ChangedAt) -> void
+Prism.Gateway.Storage.TenantSettingsVersionInfo.Equals(Prism.Gateway.Storage.TenantSettingsVersionInfo? other) -> bool
+Prism.Gateway.Storage.TenantSettingsVersionInfo.TenantSettingsVersionInfo(int Version, string! ChangedBy, System.DateTimeOffset ChangedAt) -> void
+Prism.Gateway.Storage.TenantSettingsVersionInfo.Version.get -> int
+Prism.Gateway.Storage.TenantSettingsVersionInfo.Version.init -> void
+Prism.Gateway.Storage.UsageAggregation
+Prism.Gateway.Storage.UsageRemoval
+Prism.Gateway.Storage.UsageRemoval.Counters.get -> long
+Prism.Gateway.Storage.UsageRemoval.Counters.init -> void
+Prism.Gateway.Storage.UsageRemoval.DailyRows.get -> long
+Prism.Gateway.Storage.UsageRemoval.DailyRows.init -> void
+Prism.Gateway.Storage.UsageRemoval.Deconstruct(out long Records, out long DailyRows, out long Counters) -> void
+Prism.Gateway.Storage.UsageRemoval.Equals(Prism.Gateway.Storage.UsageRemoval other) -> bool
+Prism.Gateway.Storage.UsageRemoval.Records.get -> long
+Prism.Gateway.Storage.UsageRemoval.Records.init -> void
+Prism.Gateway.Storage.UsageRemoval.UsageRemoval() -> void
+Prism.Gateway.Storage.UsageRemoval.UsageRemoval(long Records, long DailyRows, long Counters) -> void
+Prism.Gateway.Storage.WireNames
+Prism.Gateway.TenantConnection
+Prism.Gateway.TenantConnection.<Clone>$() -> Prism.Gateway.TenantConnection!
+Prism.Gateway.TenantConnection.AllowInsecureTransport.get -> bool
+Prism.Gateway.TenantConnection.AllowInsecureTransport.init -> void
+Prism.Gateway.TenantConnection.Credential.get -> Prism.Gateway.Hosting.SecretReference?
+Prism.Gateway.TenantConnection.Credential.init -> void
+Prism.Gateway.TenantConnection.Endpoint.get -> System.Uri?
+Prism.Gateway.TenantConnection.Endpoint.init -> void
+Prism.Gateway.TenantConnection.Equals(Prism.Gateway.TenantConnection? other) -> bool
+Prism.Gateway.TenantConnection.Provider.get -> string?
+Prism.Gateway.TenantConnection.Provider.init -> void
+Prism.Gateway.TenantConnection.Settings.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Prism.Gateway.TenantConnection.Settings.init -> void
+Prism.Gateway.TenantConnection.TenantConnection() -> void
+Prism.Gateway.TenantModelSettings
+Prism.Gateway.TenantModelSettings.<Clone>$() -> Prism.Gateway.TenantModelSettings!
+Prism.Gateway.TenantModelSettings.CaptureContent.get -> bool
+Prism.Gateway.TenantModelSettings.CaptureContent.init -> void
+Prism.Gateway.TenantModelSettings.Connections.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Prism.Gateway.TenantConnection!>!
+Prism.Gateway.TenantModelSettings.Connections.init -> void
+Prism.Gateway.TenantModelSettings.Defaults.get -> System.Collections.Generic.IReadOnlyDictionary<Prism.Gateway.ModelKind, Prism.Gateway.ModelRef>!
+Prism.Gateway.TenantModelSettings.Defaults.init -> void
+Prism.Gateway.TenantModelSettings.Equals(Prism.Gateway.TenantModelSettings? other) -> bool
+Prism.Gateway.TenantModelSettings.PermittedConnections.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Prism.Gateway.TenantModelSettings.PermittedConnections.init -> void
+Prism.Gateway.TenantModelSettings.PermittedModels.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Prism.Gateway.TenantModelSettings.PermittedModels.init -> void
+Prism.Gateway.TenantModelSettings.Quotas.get -> Prism.Gateway.TenantQuotas?
+Prism.Gateway.TenantModelSettings.Quotas.init -> void
+Prism.Gateway.TenantModelSettings.RateLimits.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Prism.Gateway.ConnectionRateLimit!>!
+Prism.Gateway.TenantModelSettings.RateLimits.init -> void
+Prism.Gateway.TenantModelSettings.RetentionDays.get -> int?
+Prism.Gateway.TenantModelSettings.RetentionDays.init -> void
+Prism.Gateway.TenantModelSettings.Routes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelRef>!>!
+Prism.Gateway.TenantModelSettings.Routes.init -> void
+Prism.Gateway.TenantModelSettings.TenantModelSettings() -> void
+Prism.Gateway.TenantQuotas
+Prism.Gateway.TenantQuotas.<Clone>$() -> Prism.Gateway.TenantQuotas!
+Prism.Gateway.TenantQuotas.Any.get -> bool
+Prism.Gateway.TenantQuotas.CostPerDay.get -> decimal?
+Prism.Gateway.TenantQuotas.CostPerDay.init -> void
+Prism.Gateway.TenantQuotas.CostPerMonth.get -> decimal?
+Prism.Gateway.TenantQuotas.CostPerMonth.init -> void
+Prism.Gateway.TenantQuotas.Equals(Prism.Gateway.TenantQuotas? other) -> bool
+Prism.Gateway.TenantQuotas.Get(Prism.Gateway.QuotaKind kind) -> decimal?
+Prism.Gateway.TenantQuotas.TenantQuotas() -> void
+Prism.Gateway.TenantQuotas.TokensPerDay.get -> long?
+Prism.Gateway.TenantQuotas.TokensPerDay.init -> void
+Prism.Gateway.TenantQuotas.TokensPerMonth.get -> long?
+Prism.Gateway.TenantQuotas.TokensPerMonth.init -> void
+Prism.Gateway.Usage.IUsageRecorder
+Prism.Gateway.Usage.IUsageRecorder.FlushAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Prism.Gateway.Usage.IUsageRecorder.GetPending(string! tenant, System.DateTimeOffset now) -> Prism.Gateway.Usage.PendingUsage
+Prism.Gateway.Usage.IUsageRecorder.RecordAsync(Prism.Gateway.Usage.UsageRecord! record, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Prism.Gateway.Usage.PendingUsage
+Prism.Gateway.Usage.PendingUsage.CostThisMonth.get -> decimal
+Prism.Gateway.Usage.PendingUsage.CostThisMonth.init -> void
+Prism.Gateway.Usage.PendingUsage.CostToday.get -> decimal
+Prism.Gateway.Usage.PendingUsage.CostToday.init -> void
+Prism.Gateway.Usage.PendingUsage.Deconstruct(out long TokensToday, out long TokensThisMonth, out decimal CostToday, out decimal CostThisMonth) -> void
+Prism.Gateway.Usage.PendingUsage.Equals(Prism.Gateway.Usage.PendingUsage other) -> bool
+Prism.Gateway.Usage.PendingUsage.PendingUsage() -> void
+Prism.Gateway.Usage.PendingUsage.PendingUsage(long TokensToday, long TokensThisMonth, decimal CostToday, decimal CostThisMonth) -> void
+Prism.Gateway.Usage.PendingUsage.TokensThisMonth.get -> long
+Prism.Gateway.Usage.PendingUsage.TokensThisMonth.init -> void
+Prism.Gateway.Usage.PendingUsage.TokensToday.get -> long
+Prism.Gateway.Usage.PendingUsage.TokensToday.init -> void
+Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Agent = 10 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Connection = 3 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Day = 1 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Feature = 5 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Kind = 2 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Model = 4 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Outcome = 6 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Resource = 11 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Run = 9 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Session = 8 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.Tenant = 0 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageDimension.User = 7 -> Prism.Gateway.Usage.UsageDimension
+Prism.Gateway.Usage.UsageFilter
+Prism.Gateway.Usage.UsageFilter.<Clone>$() -> Prism.Gateway.Usage.UsageFilter!
+Prism.Gateway.Usage.UsageFilter.Connection.get -> string?
+Prism.Gateway.Usage.UsageFilter.Connection.init -> void
+Prism.Gateway.Usage.UsageFilter.Equals(Prism.Gateway.Usage.UsageFilter? other) -> bool
+Prism.Gateway.Usage.UsageFilter.Feature.get -> string?
+Prism.Gateway.Usage.UsageFilter.Feature.init -> void
+Prism.Gateway.Usage.UsageFilter.From.get -> System.DateTimeOffset
+Prism.Gateway.Usage.UsageFilter.From.init -> void
+Prism.Gateway.Usage.UsageFilter.Kind.get -> Prism.Gateway.ModelKind?
+Prism.Gateway.Usage.UsageFilter.Kind.init -> void
+Prism.Gateway.Usage.UsageFilter.Matches(Prism.Gateway.Usage.UsageRecord! record) -> bool
+Prism.Gateway.Usage.UsageFilter.Model.get -> string?
+Prism.Gateway.Usage.UsageFilter.Model.init -> void
+Prism.Gateway.Usage.UsageFilter.Outcome.get -> Prism.Gateway.Usage.UsageOutcome?
+Prism.Gateway.Usage.UsageFilter.Outcome.init -> void
+Prism.Gateway.Usage.UsageFilter.Tags.get -> Prism.Gateway.ModelCallTags!
+Prism.Gateway.Usage.UsageFilter.Tags.init -> void
+Prism.Gateway.Usage.UsageFilter.To.get -> System.DateTimeOffset
+Prism.Gateway.Usage.UsageFilter.To.init -> void
+Prism.Gateway.Usage.UsageFilter.UsageFilter() -> void
+Prism.Gateway.Usage.UsageOutcome
+Prism.Gateway.Usage.UsageOutcome.Cancelled = 2 -> Prism.Gateway.Usage.UsageOutcome
+Prism.Gateway.Usage.UsageOutcome.Failed = 1 -> Prism.Gateway.Usage.UsageOutcome
+Prism.Gateway.Usage.UsageOutcome.FailedOver = 3 -> Prism.Gateway.Usage.UsageOutcome
+Prism.Gateway.Usage.UsageOutcome.Succeeded = 0 -> Prism.Gateway.Usage.UsageOutcome
+Prism.Gateway.Usage.UsagePage
+Prism.Gateway.Usage.UsagePage.<Clone>$() -> Prism.Gateway.Usage.UsagePage!
+Prism.Gateway.Usage.UsagePage.Deconstruct(out System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>! Records, out string? NextCursor) -> void
+Prism.Gateway.Usage.UsagePage.Equals(Prism.Gateway.Usage.UsagePage? other) -> bool
+Prism.Gateway.Usage.UsagePage.NextCursor.get -> string?
+Prism.Gateway.Usage.UsagePage.NextCursor.init -> void
+Prism.Gateway.Usage.UsagePage.Records.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>!
+Prism.Gateway.Usage.UsagePage.Records.init -> void
+Prism.Gateway.Usage.UsagePage.UsagePage(System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>! Records, string? NextCursor) -> void
+Prism.Gateway.Usage.UsageQuery
+Prism.Gateway.Usage.UsageQuery.<Clone>$() -> Prism.Gateway.Usage.UsageQuery!
+Prism.Gateway.Usage.UsageQuery.Cursor.get -> string?
+Prism.Gateway.Usage.UsageQuery.Cursor.init -> void
+Prism.Gateway.Usage.UsageQuery.Deconstruct(out Prism.Gateway.Usage.UsageFilter! Filter) -> void
+Prism.Gateway.Usage.UsageQuery.Equals(Prism.Gateway.Usage.UsageQuery? other) -> bool
+Prism.Gateway.Usage.UsageQuery.Filter.get -> Prism.Gateway.Usage.UsageFilter!
+Prism.Gateway.Usage.UsageQuery.Filter.init -> void
+Prism.Gateway.Usage.UsageQuery.PageSize.get -> int
+Prism.Gateway.Usage.UsageQuery.PageSize.init -> void
+Prism.Gateway.Usage.UsageQuery.UsageQuery(Prism.Gateway.Usage.UsageFilter! Filter) -> void
+Prism.Gateway.Usage.UsageRecord
+Prism.Gateway.Usage.UsageRecord.<Clone>$() -> Prism.Gateway.Usage.UsageRecord!
+Prism.Gateway.Usage.UsageRecord.Attempts.get -> int
+Prism.Gateway.Usage.UsageRecord.Attempts.init -> void
+Prism.Gateway.Usage.UsageRecord.CachedInputTokens.get -> long
+Prism.Gateway.Usage.UsageRecord.CachedInputTokens.init -> void
+Prism.Gateway.Usage.UsageRecord.CacheWriteTokens.get -> long
+Prism.Gateway.Usage.UsageRecord.CacheWriteTokens.init -> void
+Prism.Gateway.Usage.UsageRecord.Connection.get -> string!
+Prism.Gateway.Usage.UsageRecord.Connection.init -> void
+Prism.Gateway.Usage.UsageRecord.Cost.get -> decimal?
+Prism.Gateway.Usage.UsageRecord.Cost.init -> void
+Prism.Gateway.Usage.UsageRecord.Currency.get -> string?
+Prism.Gateway.Usage.UsageRecord.Currency.init -> void
+Prism.Gateway.Usage.UsageRecord.Duration.get -> System.TimeSpan
+Prism.Gateway.Usage.UsageRecord.Duration.init -> void
+Prism.Gateway.Usage.UsageRecord.Equals(Prism.Gateway.Usage.UsageRecord? other) -> bool
+Prism.Gateway.Usage.UsageRecord.ErrorCode.get -> string?
+Prism.Gateway.Usage.UsageRecord.ErrorCode.init -> void
+Prism.Gateway.Usage.UsageRecord.Feature.get -> string!
+Prism.Gateway.Usage.UsageRecord.Feature.init -> void
+Prism.Gateway.Usage.UsageRecord.Id.get -> string!
+Prism.Gateway.Usage.UsageRecord.Id.init -> void
+Prism.Gateway.Usage.UsageRecord.InputTokens.get -> long
+Prism.Gateway.Usage.UsageRecord.InputTokens.init -> void
+Prism.Gateway.Usage.UsageRecord.Kind.get -> Prism.Gateway.ModelKind
+Prism.Gateway.Usage.UsageRecord.Kind.init -> void
+Prism.Gateway.Usage.UsageRecord.Lane.get -> Prism.Gateway.ModelLane
+Prism.Gateway.Usage.UsageRecord.Lane.init -> void
+Prism.Gateway.Usage.UsageRecord.Model.get -> string!
+Prism.Gateway.Usage.UsageRecord.Model.init -> void
+Prism.Gateway.Usage.UsageRecord.OccurredAt.get -> System.DateTimeOffset
+Prism.Gateway.Usage.UsageRecord.OccurredAt.init -> void
+Prism.Gateway.Usage.UsageRecord.Outcome.get -> Prism.Gateway.Usage.UsageOutcome
+Prism.Gateway.Usage.UsageRecord.Outcome.init -> void
+Prism.Gateway.Usage.UsageRecord.OutputTokens.get -> long
+Prism.Gateway.Usage.UsageRecord.OutputTokens.init -> void
+Prism.Gateway.Usage.UsageRecord.PriceVersion.get -> string?
+Prism.Gateway.Usage.UsageRecord.PriceVersion.init -> void
+Prism.Gateway.Usage.UsageRecord.Provider.get -> string!
+Prism.Gateway.Usage.UsageRecord.Provider.init -> void
+Prism.Gateway.Usage.UsageRecord.QuotaTokens.get -> long
+Prism.Gateway.Usage.UsageRecord.ReasoningTokens.get -> long
+Prism.Gateway.Usage.UsageRecord.ReasoningTokens.init -> void
+Prism.Gateway.Usage.UsageRecord.Tags.get -> Prism.Gateway.ModelCallTags!
+Prism.Gateway.Usage.UsageRecord.Tags.init -> void
+Prism.Gateway.Usage.UsageRecord.Tenant.get -> string!
+Prism.Gateway.Usage.UsageRecord.Tenant.init -> void
+Prism.Gateway.Usage.UsageRecord.TraceId.get -> string?
+Prism.Gateway.Usage.UsageRecord.TraceId.init -> void
+Prism.Gateway.Usage.UsageRecord.Units.get -> long
+Prism.Gateway.Usage.UsageRecord.Units.init -> void
+Prism.Gateway.Usage.UsageRecord.UsageRecord() -> void
+Prism.Gateway.Usage.UsageSum
+Prism.Gateway.Usage.UsageSum.<Clone>$() -> Prism.Gateway.Usage.UsageSum!
+Prism.Gateway.Usage.UsageSum.Attempts.get -> long
+Prism.Gateway.Usage.UsageSum.Attempts.init -> void
+Prism.Gateway.Usage.UsageSum.CachedInputTokens.get -> long
+Prism.Gateway.Usage.UsageSum.CachedInputTokens.init -> void
+Prism.Gateway.Usage.UsageSum.CacheWriteTokens.get -> long
+Prism.Gateway.Usage.UsageSum.CacheWriteTokens.init -> void
+Prism.Gateway.Usage.UsageSum.Calls.get -> long
+Prism.Gateway.Usage.UsageSum.Calls.init -> void
+Prism.Gateway.Usage.UsageSum.Cost.get -> decimal?
+Prism.Gateway.Usage.UsageSum.Cost.init -> void
+Prism.Gateway.Usage.UsageSum.Currency.get -> string?
+Prism.Gateway.Usage.UsageSum.Currency.init -> void
+Prism.Gateway.Usage.UsageSum.Duration.get -> System.TimeSpan
+Prism.Gateway.Usage.UsageSum.Duration.init -> void
+Prism.Gateway.Usage.UsageSum.Equals(Prism.Gateway.Usage.UsageSum? other) -> bool
+Prism.Gateway.Usage.UsageSum.Group.get -> System.Collections.Generic.IReadOnlyDictionary<Prism.Gateway.Usage.UsageDimension, string!>!
+Prism.Gateway.Usage.UsageSum.Group.init -> void
+Prism.Gateway.Usage.UsageSum.InputTokens.get -> long
+Prism.Gateway.Usage.UsageSum.InputTokens.init -> void
+Prism.Gateway.Usage.UsageSum.OutputTokens.get -> long
+Prism.Gateway.Usage.UsageSum.OutputTokens.init -> void
+Prism.Gateway.Usage.UsageSum.ReasoningTokens.get -> long
+Prism.Gateway.Usage.UsageSum.ReasoningTokens.init -> void
+Prism.Gateway.Usage.UsageSum.Units.get -> long
+Prism.Gateway.Usage.UsageSum.Units.init -> void
+Prism.Gateway.Usage.UsageSum.UnpricedCalls.get -> long
+Prism.Gateway.Usage.UsageSum.UnpricedCalls.init -> void
+Prism.Gateway.Usage.UsageSum.UsageSum() -> void
+Prism.Gateway.Usage.UsageSumQuery
+Prism.Gateway.Usage.UsageSumQuery.<Clone>$() -> Prism.Gateway.Usage.UsageSumQuery!
+Prism.Gateway.Usage.UsageSumQuery.Deconstruct(out Prism.Gateway.Usage.UsageFilter! Filter, out System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageDimension>! GroupBy) -> void
+Prism.Gateway.Usage.UsageSumQuery.Equals(Prism.Gateway.Usage.UsageSumQuery? other) -> bool
+Prism.Gateway.Usage.UsageSumQuery.Filter.get -> Prism.Gateway.Usage.UsageFilter!
+Prism.Gateway.Usage.UsageSumQuery.Filter.init -> void
+Prism.Gateway.Usage.UsageSumQuery.GroupBy.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageDimension>!
+Prism.Gateway.Usage.UsageSumQuery.GroupBy.init -> void
+Prism.Gateway.Usage.UsageSumQuery.UsageSumQuery(Prism.Gateway.Usage.UsageFilter! Filter, System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageDimension>! GroupBy) -> void
+Prism.Gateway.Usage.UsageTagFilter
+Prism.Gateway.Usage.UsageTagFilter.<Clone>$() -> Prism.Gateway.Usage.UsageTagFilter!
+Prism.Gateway.Usage.UsageTagFilter.Equals(Prism.Gateway.Usage.UsageTagFilter? other) -> bool
+Prism.Gateway.Usage.UsageTagFilter.IsEmpty.get -> bool
+Prism.Gateway.Usage.UsageTagFilter.Matches(Prism.Gateway.Usage.UsageRecord! record) -> bool
+Prism.Gateway.Usage.UsageTagFilter.RunId.get -> string?
+Prism.Gateway.Usage.UsageTagFilter.RunId.init -> void
+Prism.Gateway.Usage.UsageTagFilter.SessionId.get -> string?
+Prism.Gateway.Usage.UsageTagFilter.SessionId.init -> void
+Prism.Gateway.Usage.UsageTagFilter.UsageTagFilter() -> void
+Prism.Gateway.Usage.UsageTagFilter.UserId.get -> string?
+Prism.Gateway.Usage.UsageTagFilter.UserId.init -> void
+static Prism.Gateway.ConnectionCheck.operator !=(Prism.Gateway.ConnectionCheck? left, Prism.Gateway.ConnectionCheck? right) -> bool
+static Prism.Gateway.ConnectionCheck.operator ==(Prism.Gateway.ConnectionCheck? left, Prism.Gateway.ConnectionCheck? right) -> bool
+static Prism.Gateway.ConnectionDefinition.operator !=(Prism.Gateway.ConnectionDefinition? left, Prism.Gateway.ConnectionDefinition? right) -> bool
+static Prism.Gateway.ConnectionDefinition.operator ==(Prism.Gateway.ConnectionDefinition? left, Prism.Gateway.ConnectionDefinition? right) -> bool
+static Prism.Gateway.ConnectionRateLimit.operator !=(Prism.Gateway.ConnectionRateLimit? left, Prism.Gateway.ConnectionRateLimit? right) -> bool
+static Prism.Gateway.ConnectionRateLimit.operator ==(Prism.Gateway.ConnectionRateLimit? left, Prism.Gateway.ConnectionRateLimit? right) -> bool
+static Prism.Gateway.DefaultConnectionRegistration.operator !=(Prism.Gateway.DefaultConnectionRegistration? left, Prism.Gateway.DefaultConnectionRegistration? right) -> bool
+static Prism.Gateway.DefaultConnectionRegistration.operator ==(Prism.Gateway.DefaultConnectionRegistration? left, Prism.Gateway.DefaultConnectionRegistration? right) -> bool
+static Prism.Gateway.GatewayErrorCodes.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Prism.Gateway.GatewayTenants.Check(string? tenant) -> string?
+static Prism.Gateway.GatewayTenants.Validate(string? tenant, string! parameterName = "tenant") -> void
+static Prism.Gateway.GatewayUsageExtensions.GetGatewayUsage(this Microsoft.Extensions.AI.ChatResponse! response) -> Prism.Gateway.ModelCallUsage?
+static Prism.Gateway.GatewayUsageExtensions.GetGatewayUsage(this Microsoft.Extensions.AI.ChatResponseUpdate! update) -> Prism.Gateway.ModelCallUsage?
+static Prism.Gateway.GatewayUsageExtensions.GetGatewayUsage(this Microsoft.Extensions.AI.GeneratedEmbeddings<Microsoft.Extensions.AI.Embedding<float>!>! embeddings) -> Prism.Gateway.ModelCallUsage?
+static Prism.Gateway.Hosting.EndpointVerdict.Allow.get -> Prism.Gateway.Hosting.EndpointVerdict
+static Prism.Gateway.Hosting.EndpointVerdict.Deny(string! reason) -> Prism.Gateway.Hosting.EndpointVerdict
+static Prism.Gateway.Hosting.EndpointVerdict.operator !=(Prism.Gateway.Hosting.EndpointVerdict left, Prism.Gateway.Hosting.EndpointVerdict right) -> bool
+static Prism.Gateway.Hosting.EndpointVerdict.operator ==(Prism.Gateway.Hosting.EndpointVerdict left, Prism.Gateway.Hosting.EndpointVerdict right) -> bool
+static Prism.Gateway.Hosting.GatewayAuditRecord.operator !=(Prism.Gateway.Hosting.GatewayAuditRecord? left, Prism.Gateway.Hosting.GatewayAuditRecord? right) -> bool
+static Prism.Gateway.Hosting.GatewayAuditRecord.operator ==(Prism.Gateway.Hosting.GatewayAuditRecord? left, Prism.Gateway.Hosting.GatewayAuditRecord? right) -> bool
+static Prism.Gateway.Hosting.GatewayResource.operator !=(Prism.Gateway.Hosting.GatewayResource? left, Prism.Gateway.Hosting.GatewayResource? right) -> bool
+static Prism.Gateway.Hosting.GatewayResource.operator ==(Prism.Gateway.Hosting.GatewayResource? left, Prism.Gateway.Hosting.GatewayResource? right) -> bool
+static Prism.Gateway.Hosting.RedactionContext.operator !=(Prism.Gateway.Hosting.RedactionContext? left, Prism.Gateway.Hosting.RedactionContext? right) -> bool
+static Prism.Gateway.Hosting.RedactionContext.operator ==(Prism.Gateway.Hosting.RedactionContext? left, Prism.Gateway.Hosting.RedactionContext? right) -> bool
+static Prism.Gateway.Hosting.SecretMasker.Mask(string? text) -> string!
+static Prism.Gateway.Hosting.SecretMasker.Register(string! value) -> void
+static Prism.Gateway.Hosting.SecretReference.operator !=(Prism.Gateway.Hosting.SecretReference? left, Prism.Gateway.Hosting.SecretReference? right) -> bool
+static Prism.Gateway.Hosting.SecretReference.operator ==(Prism.Gateway.Hosting.SecretReference? left, Prism.Gateway.Hosting.SecretReference? right) -> bool
+static Prism.Gateway.Management.GatewayAuditActions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Prism.Gateway.Management.GatewayPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Prism.Gateway.Management.TenantDeletion.operator !=(Prism.Gateway.Management.TenantDeletion? left, Prism.Gateway.Management.TenantDeletion? right) -> bool
+static Prism.Gateway.Management.TenantDeletion.operator ==(Prism.Gateway.Management.TenantDeletion? left, Prism.Gateway.Management.TenantDeletion? right) -> bool
+static Prism.Gateway.ModelCallTags.None.get -> Prism.Gateway.ModelCallTags!
+static Prism.Gateway.ModelCallTags.operator !=(Prism.Gateway.ModelCallTags? left, Prism.Gateway.ModelCallTags? right) -> bool
+static Prism.Gateway.ModelCallTags.operator ==(Prism.Gateway.ModelCallTags? left, Prism.Gateway.ModelCallTags? right) -> bool
+static Prism.Gateway.ModelCallUsage.operator !=(Prism.Gateway.ModelCallUsage? left, Prism.Gateway.ModelCallUsage? right) -> bool
+static Prism.Gateway.ModelCallUsage.operator ==(Prism.Gateway.ModelCallUsage? left, Prism.Gateway.ModelCallUsage? right) -> bool
+static Prism.Gateway.ModelDescriptor.operator !=(Prism.Gateway.ModelDescriptor? left, Prism.Gateway.ModelDescriptor? right) -> bool
+static Prism.Gateway.ModelDescriptor.operator ==(Prism.Gateway.ModelDescriptor? left, Prism.Gateway.ModelDescriptor? right) -> bool
+static Prism.Gateway.ModelParameters.operator !=(Prism.Gateway.ModelParameters? left, Prism.Gateway.ModelParameters? right) -> bool
+static Prism.Gateway.ModelParameters.operator ==(Prism.Gateway.ModelParameters? left, Prism.Gateway.ModelParameters? right) -> bool
+static Prism.Gateway.ModelRef.operator !=(Prism.Gateway.ModelRef left, Prism.Gateway.ModelRef right) -> bool
+static Prism.Gateway.ModelRef.operator ==(Prism.Gateway.ModelRef left, Prism.Gateway.ModelRef right) -> bool
+static Prism.Gateway.ModelRef.Parse(string! text) -> Prism.Gateway.ModelRef
+static Prism.Gateway.ModelRef.TryParse(string? text, out Prism.Gateway.ModelRef reference) -> bool
+static Prism.Gateway.ModelRequest.For(Prism.Gateway.ModelTarget! target, Prism.Gateway.ModelUse! use) -> Prism.Gateway.ModelRequest!
+static Prism.Gateway.ModelRequest.For(string! model, string! feature) -> Prism.Gateway.ModelRequest!
+static Prism.Gateway.ModelRequest.operator !=(Prism.Gateway.ModelRequest? left, Prism.Gateway.ModelRequest? right) -> bool
+static Prism.Gateway.ModelRequest.operator ==(Prism.Gateway.ModelRequest? left, Prism.Gateway.ModelRequest? right) -> bool
+static Prism.Gateway.ModelRetryPolicy.Default.get -> Prism.Gateway.ModelRetryPolicy!
+static Prism.Gateway.ModelRetryPolicy.operator !=(Prism.Gateway.ModelRetryPolicy? left, Prism.Gateway.ModelRetryPolicy? right) -> bool
+static Prism.Gateway.ModelRetryPolicy.operator ==(Prism.Gateway.ModelRetryPolicy? left, Prism.Gateway.ModelRetryPolicy? right) -> bool
+static Prism.Gateway.ModelTarget.Default.operator !=(Prism.Gateway.ModelTarget.Default? left, Prism.Gateway.ModelTarget.Default? right) -> bool
+static Prism.Gateway.ModelTarget.Default.operator ==(Prism.Gateway.ModelTarget.Default? left, Prism.Gateway.ModelTarget.Default? right) -> bool
+static Prism.Gateway.ModelTarget.FromModelRef(Prism.Gateway.ModelRef reference) -> Prism.Gateway.ModelTarget!
+static Prism.Gateway.ModelTarget.implicit operator Prism.Gateway.ModelTarget!(Prism.Gateway.ModelRef reference) -> Prism.Gateway.ModelTarget!
+static Prism.Gateway.ModelTarget.Model.operator !=(Prism.Gateway.ModelTarget.Model? left, Prism.Gateway.ModelTarget.Model? right) -> bool
+static Prism.Gateway.ModelTarget.Model.operator ==(Prism.Gateway.ModelTarget.Model? left, Prism.Gateway.ModelTarget.Model? right) -> bool
+static Prism.Gateway.ModelTarget.operator !=(Prism.Gateway.ModelTarget? left, Prism.Gateway.ModelTarget? right) -> bool
+static Prism.Gateway.ModelTarget.operator ==(Prism.Gateway.ModelTarget? left, Prism.Gateway.ModelTarget? right) -> bool
+static Prism.Gateway.ModelTarget.Route.operator !=(Prism.Gateway.ModelTarget.Route? left, Prism.Gateway.ModelTarget.Route? right) -> bool
+static Prism.Gateway.ModelTarget.Route.operator ==(Prism.Gateway.ModelTarget.Route? left, Prism.Gateway.ModelTarget.Route? right) -> bool
+static Prism.Gateway.ModelUse.operator !=(Prism.Gateway.ModelUse? left, Prism.Gateway.ModelUse? right) -> bool
+static Prism.Gateway.ModelUse.operator ==(Prism.Gateway.ModelUse? left, Prism.Gateway.ModelUse? right) -> bool
+static Prism.Gateway.Providers.ConnectionContext.operator !=(Prism.Gateway.Providers.ConnectionContext? left, Prism.Gateway.Providers.ConnectionContext? right) -> bool
+static Prism.Gateway.Providers.ConnectionContext.operator ==(Prism.Gateway.Providers.ConnectionContext? left, Prism.Gateway.Providers.ConnectionContext? right) -> bool
+static Prism.Gateway.Providers.ConnectionSchema.operator !=(Prism.Gateway.Providers.ConnectionSchema? left, Prism.Gateway.Providers.ConnectionSchema? right) -> bool
+static Prism.Gateway.Providers.ConnectionSchema.operator ==(Prism.Gateway.Providers.ConnectionSchema? left, Prism.Gateway.Providers.ConnectionSchema? right) -> bool
+static Prism.Gateway.Providers.ConnectionSetting.operator !=(Prism.Gateway.Providers.ConnectionSetting? left, Prism.Gateway.Providers.ConnectionSetting? right) -> bool
+static Prism.Gateway.Providers.ConnectionSetting.operator ==(Prism.Gateway.Providers.ConnectionSetting? left, Prism.Gateway.Providers.ConnectionSetting? right) -> bool
+static Prism.Gateway.Providers.FailedResponseObserver.Begin() -> void
+static Prism.Gateway.Providers.FailedResponseObserver.LastFailureHeaders.get -> System.Net.Http.Headers.HttpResponseHeaders?
+static Prism.Gateway.Providers.FailedResponseObserver.LastFailureStatus.get -> int?
+static Prism.Gateway.Providers.ProviderErrorMap.ParseRetryAfter(string? value, System.TimeProvider? time = null) -> System.TimeSpan?
+static Prism.Gateway.Providers.ProviderErrorMap.ReadRetryAfter(System.Net.Http.Headers.HttpResponseHeaders? headers, System.TimeProvider? time = null) -> System.TimeSpan?
+static Prism.Gateway.Providers.ProviderFailure.operator !=(Prism.Gateway.Providers.ProviderFailure? left, Prism.Gateway.Providers.ProviderFailure? right) -> bool
+static Prism.Gateway.Providers.ProviderFailure.operator ==(Prism.Gateway.Providers.ProviderFailure? left, Prism.Gateway.Providers.ProviderFailure? right) -> bool
+static Prism.Gateway.Providers.ProviderHttp.CheckAsync(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.Providers.ProviderErrorMap! map, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<int>!>! listModels, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ConnectionCheck!>
+static Prism.Gateway.Providers.ProviderHttp.CreateClient(Prism.Gateway.Providers.ConnectionContext! connection) -> System.Net.Http.HttpClient!
+static Prism.Gateway.Providers.ProviderHttp.StatusOf(System.Exception! exception) -> int?
+static Prism.Gateway.RerankResponse.operator !=(Prism.Gateway.RerankResponse? left, Prism.Gateway.RerankResponse? right) -> bool
+static Prism.Gateway.RerankResponse.operator ==(Prism.Gateway.RerankResponse? left, Prism.Gateway.RerankResponse? right) -> bool
+static Prism.Gateway.RerankResult.operator !=(Prism.Gateway.RerankResult left, Prism.Gateway.RerankResult right) -> bool
+static Prism.Gateway.RerankResult.operator ==(Prism.Gateway.RerankResult left, Prism.Gateway.RerankResult right) -> bool
+static Prism.Gateway.ResolvedRoute.operator !=(Prism.Gateway.ResolvedRoute? left, Prism.Gateway.ResolvedRoute? right) -> bool
+static Prism.Gateway.ResolvedRoute.operator ==(Prism.Gateway.ResolvedRoute? left, Prism.Gateway.ResolvedRoute? right) -> bool
+static Prism.Gateway.Storage.AppendResult.operator !=(Prism.Gateway.Storage.AppendResult left, Prism.Gateway.Storage.AppendResult right) -> bool
+static Prism.Gateway.Storage.AppendResult.operator ==(Prism.Gateway.Storage.AppendResult left, Prism.Gateway.Storage.AppendResult right) -> bool
+static Prism.Gateway.Storage.QuotaCounter.operator !=(Prism.Gateway.Storage.QuotaCounter? left, Prism.Gateway.Storage.QuotaCounter? right) -> bool
+static Prism.Gateway.Storage.QuotaCounter.operator ==(Prism.Gateway.Storage.QuotaCounter? left, Prism.Gateway.Storage.QuotaCounter? right) -> bool
+static Prism.Gateway.Storage.QuotaSnapshot.operator !=(Prism.Gateway.Storage.QuotaSnapshot? left, Prism.Gateway.Storage.QuotaSnapshot? right) -> bool
+static Prism.Gateway.Storage.QuotaSnapshot.operator ==(Prism.Gateway.Storage.QuotaSnapshot? left, Prism.Gateway.Storage.QuotaSnapshot? right) -> bool
+static Prism.Gateway.Storage.StoreHealth.operator !=(Prism.Gateway.Storage.StoreHealth? left, Prism.Gateway.Storage.StoreHealth? right) -> bool
+static Prism.Gateway.Storage.StoreHealth.operator ==(Prism.Gateway.Storage.StoreHealth? left, Prism.Gateway.Storage.StoreHealth? right) -> bool
+static Prism.Gateway.Storage.TenantExportFormat.RecordRow(Prism.Gateway.Usage.UsageRecord! r) -> System.Collections.Generic.Dictionary<string!, object?>!
+static Prism.Gateway.Storage.TenantExportFormat.WriteNdjsonAsync(Prism.Gateway.Storage.TenantExportWriter! writer, string! name, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, object?>!>! rows, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<long>
+static Prism.Gateway.Storage.TenantSettingsJson.Options.get -> System.Text.Json.JsonSerializerOptions!
+static Prism.Gateway.Storage.TenantSettingsVersion.operator !=(Prism.Gateway.Storage.TenantSettingsVersion? left, Prism.Gateway.Storage.TenantSettingsVersion? right) -> bool
+static Prism.Gateway.Storage.TenantSettingsVersion.operator ==(Prism.Gateway.Storage.TenantSettingsVersion? left, Prism.Gateway.Storage.TenantSettingsVersion? right) -> bool
+static Prism.Gateway.Storage.TenantSettingsVersionInfo.operator !=(Prism.Gateway.Storage.TenantSettingsVersionInfo? left, Prism.Gateway.Storage.TenantSettingsVersionInfo? right) -> bool
+static Prism.Gateway.Storage.TenantSettingsVersionInfo.operator ==(Prism.Gateway.Storage.TenantSettingsVersionInfo? left, Prism.Gateway.Storage.TenantSettingsVersionInfo? right) -> bool
+static Prism.Gateway.Storage.UsageAggregation.Amount(Prism.Gateway.QuotaKind kind, Prism.Gateway.Usage.UsageRecord! record) -> decimal
+static Prism.Gateway.Storage.UsageAggregation.Cursor(Prism.Gateway.Usage.UsageRecord! record) -> string!
+static Prism.Gateway.Storage.UsageAggregation.IsAfter(Prism.Gateway.Usage.UsageRecord! record, (System.DateTimeOffset OccurredAt, string! Id) cursor) -> bool
+static Prism.Gateway.Storage.UsageAggregation.NextPeriod(Prism.Gateway.QuotaKind kind, System.DateTimeOffset at) -> System.DateTimeOffset
+static Prism.Gateway.Storage.UsageAggregation.PeriodStart(Prism.Gateway.QuotaKind kind, System.DateTimeOffset at) -> System.DateOnly
+static Prism.Gateway.Storage.UsageAggregation.ReadCursor(string! cursor) -> (System.DateTimeOffset OccurredAt, string! Id)
+static Prism.Gateway.Storage.UsageAggregation.Sum(System.Collections.Generic.IEnumerable<Prism.Gateway.Usage.UsageRecord!>! records, System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageDimension>! groupBy) -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageSum!>!
+static Prism.Gateway.Storage.UsageAggregation.Validate(Prism.Gateway.Usage.UsageQuery! query) -> void
+static Prism.Gateway.Storage.UsageAggregation.Validate(Prism.Gateway.Usage.UsageSumQuery! query, bool acrossTenants) -> void
+static Prism.Gateway.Storage.UsageAggregation.ValueOf(Prism.Gateway.Usage.UsageRecord! record, Prism.Gateway.Usage.UsageDimension dimension) -> string!
+static Prism.Gateway.Storage.UsageRemoval.operator !=(Prism.Gateway.Storage.UsageRemoval left, Prism.Gateway.Storage.UsageRemoval right) -> bool
+static Prism.Gateway.Storage.UsageRemoval.operator ==(Prism.Gateway.Storage.UsageRemoval left, Prism.Gateway.Storage.UsageRemoval right) -> bool
+static Prism.Gateway.Storage.WireNames.Kind(Prism.Gateway.ModelKind kind) -> string!
+static Prism.Gateway.Storage.WireNames.Lane(Prism.Gateway.ModelLane lane) -> string!
+static Prism.Gateway.Storage.WireNames.Outcome(Prism.Gateway.Usage.UsageOutcome outcome) -> string!
+static Prism.Gateway.Storage.WireNames.ParseKind(string! name) -> Prism.Gateway.ModelKind
+static Prism.Gateway.Storage.WireNames.ParseOutcome(string! name) -> Prism.Gateway.Usage.UsageOutcome
+static Prism.Gateway.Storage.WireNames.ParseQuota(string! name) -> Prism.Gateway.QuotaKind
+static Prism.Gateway.Storage.WireNames.Quota(Prism.Gateway.QuotaKind kind) -> string!
+static Prism.Gateway.TenantConnection.operator !=(Prism.Gateway.TenantConnection? left, Prism.Gateway.TenantConnection? right) -> bool
+static Prism.Gateway.TenantConnection.operator ==(Prism.Gateway.TenantConnection? left, Prism.Gateway.TenantConnection? right) -> bool
+static Prism.Gateway.TenantModelSettings.Empty.get -> Prism.Gateway.TenantModelSettings!
+static Prism.Gateway.TenantModelSettings.operator !=(Prism.Gateway.TenantModelSettings? left, Prism.Gateway.TenantModelSettings? right) -> bool
+static Prism.Gateway.TenantModelSettings.operator ==(Prism.Gateway.TenantModelSettings? left, Prism.Gateway.TenantModelSettings? right) -> bool
+static Prism.Gateway.TenantQuotas.None.get -> Prism.Gateway.TenantQuotas!
+static Prism.Gateway.TenantQuotas.operator !=(Prism.Gateway.TenantQuotas? left, Prism.Gateway.TenantQuotas? right) -> bool
+static Prism.Gateway.TenantQuotas.operator ==(Prism.Gateway.TenantQuotas? left, Prism.Gateway.TenantQuotas? right) -> bool
+static Prism.Gateway.Usage.PendingUsage.operator !=(Prism.Gateway.Usage.PendingUsage left, Prism.Gateway.Usage.PendingUsage right) -> bool
+static Prism.Gateway.Usage.PendingUsage.operator ==(Prism.Gateway.Usage.PendingUsage left, Prism.Gateway.Usage.PendingUsage right) -> bool
+static Prism.Gateway.Usage.UsageFilter.operator !=(Prism.Gateway.Usage.UsageFilter? left, Prism.Gateway.Usage.UsageFilter? right) -> bool
+static Prism.Gateway.Usage.UsageFilter.operator ==(Prism.Gateway.Usage.UsageFilter? left, Prism.Gateway.Usage.UsageFilter? right) -> bool
+static Prism.Gateway.Usage.UsagePage.operator !=(Prism.Gateway.Usage.UsagePage? left, Prism.Gateway.Usage.UsagePage? right) -> bool
+static Prism.Gateway.Usage.UsagePage.operator ==(Prism.Gateway.Usage.UsagePage? left, Prism.Gateway.Usage.UsagePage? right) -> bool
+static Prism.Gateway.Usage.UsageQuery.operator !=(Prism.Gateway.Usage.UsageQuery? left, Prism.Gateway.Usage.UsageQuery? right) -> bool
+static Prism.Gateway.Usage.UsageQuery.operator ==(Prism.Gateway.Usage.UsageQuery? left, Prism.Gateway.Usage.UsageQuery? right) -> bool
+static Prism.Gateway.Usage.UsageRecord.operator !=(Prism.Gateway.Usage.UsageRecord? left, Prism.Gateway.Usage.UsageRecord? right) -> bool
+static Prism.Gateway.Usage.UsageRecord.operator ==(Prism.Gateway.Usage.UsageRecord? left, Prism.Gateway.Usage.UsageRecord? right) -> bool
+static Prism.Gateway.Usage.UsageSum.operator !=(Prism.Gateway.Usage.UsageSum? left, Prism.Gateway.Usage.UsageSum? right) -> bool
+static Prism.Gateway.Usage.UsageSum.operator ==(Prism.Gateway.Usage.UsageSum? left, Prism.Gateway.Usage.UsageSum? right) -> bool
+static Prism.Gateway.Usage.UsageSumQuery.operator !=(Prism.Gateway.Usage.UsageSumQuery? left, Prism.Gateway.Usage.UsageSumQuery? right) -> bool
+static Prism.Gateway.Usage.UsageSumQuery.operator ==(Prism.Gateway.Usage.UsageSumQuery? left, Prism.Gateway.Usage.UsageSumQuery? right) -> bool
+static Prism.Gateway.Usage.UsageTagFilter.operator !=(Prism.Gateway.Usage.UsageTagFilter? left, Prism.Gateway.Usage.UsageTagFilter? right) -> bool
+static Prism.Gateway.Usage.UsageTagFilter.operator ==(Prism.Gateway.Usage.UsageTagFilter? left, Prism.Gateway.Usage.UsageTagFilter? right) -> bool
+virtual Prism.Gateway.ModelTarget.EqualityContract.get -> System.Type!
+virtual Prism.Gateway.ModelTarget.Equals(Prism.Gateway.ModelTarget? other) -> bool
+virtual Prism.Gateway.ModelTarget.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override Prism.Gateway.Hosting.EndpointVerdict.Equals(object obj) -> bool
+~override Prism.Gateway.Hosting.EndpointVerdict.ToString() -> string
+~override Prism.Gateway.ModelRef.Equals(object obj) -> bool
+~override Prism.Gateway.RerankResult.Equals(object obj) -> bool
+~override Prism.Gateway.RerankResult.ToString() -> string
+~override Prism.Gateway.Storage.AppendResult.Equals(object obj) -> bool
+~override Prism.Gateway.Storage.AppendResult.ToString() -> string
+~override Prism.Gateway.Storage.UsageRemoval.Equals(object obj) -> bool
+~override Prism.Gateway.Storage.UsageRemoval.ToString() -> string
+~override Prism.Gateway.Usage.PendingUsage.Equals(object obj) -> bool
+~override Prism.Gateway.Usage.PendingUsage.ToString() -> string

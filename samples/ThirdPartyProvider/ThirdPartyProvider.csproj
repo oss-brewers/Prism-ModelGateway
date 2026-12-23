@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <Description>A provider for a fictitious HTTP API, written against the gateway's abstractions only.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Against the published packages this is PackageReference PrismAI.Gateway.Abstractions; see the README. -->
+    <ProjectReference Include="..\..\src\Prism.Gateway.Abstractions\Prism.Gateway.Abstractions.csproj" />
+  </ItemGroup>
+</Project>
