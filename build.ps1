@@ -26,12 +26,12 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $solution = 'Prism.Gateway.slnx'
-# The plan, requirements and their tools live in the suite's docs folder (docs/Prism-Gateway). A copy of this folder published on its own has
+# The plan, requirements and their tools live in the suite's design folder (design/Prism-Gateway). A copy of this folder published on its own has
 # no plan, so the targets that check it (status, release-check) say so instead of failing on a missing file.
-$planRoot = Join-Path $PSScriptRoot '../docs/Prism-Gateway'
+$planRoot = Join-Path $PSScriptRoot '../design/Prism-Gateway'
 function Assert-PlanRoot {
     if (-not (Test-Path (Join-Path $planRoot 'implementation/STATUS.md'))) {
-        throw "The plan is not here ($planRoot): status and release-check run in the Prism-AI monorepo, where docs/Prism-Gateway holds it."
+        throw "The plan is not here ($planRoot): status and release-check run in the Prism-AI monorepo, where design/Prism-Gateway holds it."
     }
 }
 Import-Module (Join-Path $PSScriptRoot 'build/scripts/Gates.psm1') -Force
@@ -85,7 +85,7 @@ switch ($Target) {
     'test-integration' { Invoke-Tier @('Integration', 'Conformance') (Select-Projects @('Prism.Gateway.IntegrationTests', 'Prism.Gateway.Cli.Tests')) }
     'test-security' { Invoke-Tier @('Security') (Select-Projects @('Prism.Gateway.SecurityTests')) }
     'test-all' { Invoke-Step 'all tests' { dotnet test --solution $solution -c $Configuration } }
-    'test-parity' { throw 'test-parity is not yet available: the frozen kits of Prism-RAG arrive with WP-0.7, which waits for RAG-1.0 (see docs/Prism-Gateway/implementation/STATUS.md in the Prism-AI monorepo).' }
+    'test-parity' { throw 'test-parity is not yet available: the frozen kits of Prism-RAG arrive with WP-0.7, which waits for RAG-1.0 (see design/Prism-Gateway/implementation/STATUS.md in the Prism-AI monorepo).' }
     'bench' { throw 'bench is not yet available: the Perf tier and the reference deployment are WP-7.4.' }
     'probe' { Invoke-Tier @('Unit') @('Prism.Gateway.Probe') }
     'architecture' { Invoke-Tier @('Unit') @('Prism.Gateway.ArchitectureTests') }
@@ -293,7 +293,7 @@ switch ($Target) {
         Assert-PlanRoot
         Invoke-Step 'plan' { python (Join-Path $planRoot 'tools/prism-gateway-plan.py') --check }
         $problems = @(Test-StatusRows -StatusPath (Join-Path $planRoot 'implementation/STATUS.md') -ImplementationDirectory (Join-Path $planRoot 'implementation')) +
-            @(Test-MatrixRows -RequirementsPath (Join-Path $planRoot 'requirements/system-requirements.md') -MatrixPath (Join-Path $planRoot 'implementation/09-traceability-matrix.md'))
+            @(Test-MatrixRows -RequirementsPath (Join-Path $planRoot 'product/requirements/system-requirements.md') -MatrixPath (Join-Path $planRoot 'implementation/09-traceability-matrix.md'))
         if ($problems.Count -gt 0) { throw ("Status check failed:`n  " + ($problems -join "`n  ")) }
         Write-Host 'Every work package has a status row and every requirement a matrix row.' -ForegroundColor Green
     }

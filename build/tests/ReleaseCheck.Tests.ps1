@@ -50,8 +50,8 @@ Describe 'Find-TestClass' {
 Describe 'Invoke-ReleaseCheck' {
     # A miniature repository: one requirement proven by a present class, one by a missing class.
     $root = Join-Path $TestDrive 'repo'
-    foreach ($d in 'implementation', 'requirements', 'src/P', 'tests/P.Tests/bin/Debug/net10.0') { New-Item -ItemType Directory -Force -Path "$root/$d" | Out-Null }
-    Set-Content "$root/requirements/system-requirements.md" "| GW-API-1 | Must | x |`n| GW-API-2 | Must | y |"
+    foreach ($d in 'implementation', 'product/requirements', 'src/P', 'tests/P.Tests/bin/Debug/net10.0') { New-Item -ItemType Directory -Force -Path "$root/$d" | Out-Null }
+    Set-Content "$root/product/requirements/system-requirements.md" "| GW-API-1 | Must | x |`n| GW-API-2 | Must | y |"
     Set-Content "$root/implementation/09-traceability-matrix.md" "| GW-API-1 | Must | WP-1.3 | ``PresentTests`` |`n| GW-API-2 | Must | WP-1.4 | ``AbsentTests`` |"
     Set-Content "$root/implementation/01-phase-0-x.md" '### WP-0.1 x'
     Set-Content "$root/implementation/STATUS.md" "| 0.1 | Done |`n`n## 5. Requirements that slipped`n`nNone yet.`n"
