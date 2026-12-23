@@ -141,93 +141,71 @@ public sealed class PostgreSqlUsageLedger(GatewayDataSource source, TimeProvider
 
     /// <summary>Sums whole days that ended more than 24 hours ago from <c>usage_daily</c> and the rest from <c>usage_records</c>, then adds the parts
     /// (design 04, section 7). The roll-up is read only for days inside the span it covers (<c>rollup_state</c>), and not at all when a record of those
-    /// days was recorded after it last ran; a sum that filters or groups by a tag reads the records alone, since the roll-up has no tags.</summary>
+    /// days was recorded after it last ran; a sum that filters or groups by a tag reads the records alone, since the roll-up has no tags. One statement
+    /// decides and sums on the server, so the sum is one round trip (design 05, section 9).</summary>
     private async ValueTask<IReadOnlyList<UsageSum>> HybridSumAsync(TenantSession session, string tenant, UsageSumQuery query, CancellationToken ct)
     {
         var filter = query.Filter;
         var tags = filter.Tags;
         var tagged = tags.RunId is not null || tags.SessionId is not null || tags.UserId is not null || tags.Agent is not null || tags.ResourceId is not null
             || tags.Step is not null || tags.Extra.Count > 0;
-        if (tagged || !query.GroupBy.All(RollupDimensions.Contains) || await UsageRollupService.ReadStateAsync(session, ct) is not { } state)
+        if (tagged || !query.GroupBy.All(RollupDimensions.Contains))
         {
             return await SumAsync(session, tenant, query, ct);
         }
 
-        // The first whole day after both the start of the filter and the start of the covered span.
-        var from = filter.From > state.FirstSince ? filter.From.UtcDateTime : state.FirstSince.UtcDateTime;
-        var firstDay = DateOnly.FromDateTime(from);
-        if (from.TimeOfDay != TimeSpan.Zero)
-        {
-            firstDay = firstDay.AddDays(1);
-        }
-
-        // Exclusive: the day that holds the end of the filter, of the covered span, or of the last 24 hours, is read from the records.
-        var to = new[] { filter.To.UtcDateTime, state.CoveredUntil.UtcDateTime, time.GetUtcNow().UtcDateTime.AddHours(-24) }.Min();
-        var endDay = DateOnly.FromDateTime(to);
-        if (firstDay >= endDay)
-        {
-            return await SumAsync(session, tenant, query, ct);
-        }
-
-        var rollupFrom = UsageRollupService.Start(firstDay);
-        var rollupTo = UsageRollupService.Start(endDay);
-        await using (var late = session.Command("""
-            SELECT EXISTS (SELECT 1 FROM prism_gateway.usage_records WHERE tenant_id = $1 AND recorded_at >= $2 AND occurred_at >= $3 AND occurred_at < $4)
-            """, tenant, state.CoveredUntil.UtcDateTime, rollupFrom.UtcDateTime, rollupTo.UtcDateTime))
-        {
-            if (await late.ExecuteScalarAsync(ct) is true)
-            {
-                return await SumAsync(session, tenant, query, ct); // the roll-up has not seen a record of those days yet
-            }
-        }
-
-        var parts = new List<UsageSum>();
-        if (filter.From < rollupFrom)
-        {
-            parts.AddRange(await SumAsync(session, tenant, query with { Filter = filter with { To = rollupFrom } }, ct));
-        }
-
-        parts.AddRange(await RollupSumAsync(session, tenant, query, firstDay, endDay, ct));
-        if (filter.To > rollupTo)
-        {
-            parts.AddRange(await SumAsync(session, tenant, query with { Filter = filter with { From = rollupTo } }, ct));
-        }
-
-        return Merge(parts, query.GroupBy);
-    }
-
-    private static async ValueTask<IReadOnlyList<UsageSum>> RollupSumAsync(TenantSession session, string tenant, UsageSumQuery query, DateOnly firstDay, DateOnly endDay, CancellationToken ct)
-    {
-        var filter = query.Filter;
-        var where = new StringBuilder("tenant_id = $1 AND day >= $2 AND day < $3");
-        var parameters = new List<object?> { tenant, firstDay, endDay };
-        void Add(string column, string? value)
-        {
-            if (value is not null)
-            {
-                parameters.Add(value);
-                where.Append(CultureInfo.InvariantCulture, $" AND {column} = ${parameters.Count}");
-            }
-        }
-
-        Add("kind", filter.Kind is { } kind ? WireNames.Kind(kind) : null);
-        Add("connection", filter.Connection);
-        Add("model", filter.Model);
-        Add("feature", filter.Feature);
-        Add("outcome", filter.Outcome is { } outcome ? WireNames.Outcome(outcome) : null);
-        var dimensions = query.GroupBy.Select(d => d == UsageDimension.Day ? "to_char(day, 'YYYY-MM-DD')" : Expression(d)).ToList();
-        var select = string.Concat(dimensions.Select((d, i) => $"{d} AS d{i}, "));
-        var groupBy = string.Join(", ", dimensions.Append("currency"));
-        await using var command = session.Command($"""
-            SELECT {select} currency, sum(calls), sum(attempts), sum(input_tokens), sum(output_tokens), sum(cached_input_tokens), sum(cache_write_tokens),
-                sum(reasoning_tokens), sum(units), sum(cost), coalesce(sum(calls) FILTER (WHERE currency = ''), 0), sum(duration_ms)
-            FROM prism_gateway.usage_daily WHERE {where} GROUP BY {groupBy}
-            """, [.. parameters]);
+        const string Bounds = "occurred_at >= $1 AND occurred_at < $2";
+        var (where, parameters) = Filter(tenant, filter);
+        var others = where[Bounds.Length..]; // the tenant and the dimension filters, which usage_daily holds too
+        parameters.Add(tenant);
+        var t = $"${parameters.Count}";
+        parameters.Add(time.GetUtcNow().UtcDateTime.AddHours(-24));
+        var dayAgo = $"${parameters.Count}";
+        var records = query.GroupBy.Select(Expression).ToList();
+        var daily = query.GroupBy.Select(d => d == UsageDimension.Day ? "to_char(day, 'YYYY-MM-DD')" : Expression(d)).ToList();
+        string Select(List<string> dimensions) => string.Concat(dimensions.Select((d, i) => $"{d} AS d{i}, "));
+        string GroupBy(List<string> dimensions, string currency) => string.Join(", ", dimensions.Append(currency));
+        var outer = string.Concat(query.GroupBy.Select((_, i) => $"d{i}, "));
+        const string RecordSums = "count(*)::numeric AS calls, sum(attempts)::numeric AS attempts, sum(input_tokens)::numeric AS input, sum(output_tokens)::numeric AS output, " +
+            "sum(cached_input_tokens)::numeric AS cached, sum(cache_write_tokens)::numeric AS cache_write, sum(reasoning_tokens)::numeric AS reasoning, sum(units)::numeric AS units, " +
+            "sum(cost) AS cost, count(*) FILTER (WHERE cost IS NULL)::numeric AS unpriced, sum(duration_ms)::numeric AS duration";
+        var sql = $"""
+            WITH state AS (SELECT first_since, covered_until FROM prism_gateway.rollup_state WHERE id = 1),
+            span AS (
+                SELECT CASE WHEN f = date_trunc('day', f AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' THEN (f AT TIME ZONE 'UTC')::date ELSE (f AT TIME ZONE 'UTC')::date + 1 END AS first_day,
+                    (least($2, covered_until, {dayAgo}) AT TIME ZONE 'UTC')::date AS end_day, covered_until
+                FROM state, LATERAL (SELECT greatest($1, first_since) AS f) start
+            ),
+            rolled AS (
+                SELECT first_day, end_day, first_day::timestamp AT TIME ZONE 'UTC' AS from_at, end_day::timestamp AT TIME ZONE 'UTC' AS to_at FROM span
+                WHERE first_day < end_day AND NOT EXISTS (
+                    SELECT 1 FROM prism_gateway.usage_records r WHERE r.tenant_id = {t} AND r.recorded_at >= span.covered_until
+                        AND r.occurred_at >= span.first_day::timestamp AT TIME ZONE 'UTC' AND r.occurred_at < span.end_day::timestamp AT TIME ZONE 'UTC')
+            ),
+            parts AS (
+                SELECT {Select(records)} coalesce(currency, '') AS cur, {RecordSums}
+                FROM prism_gateway.usage_records WHERE {where} AND occurred_at < coalesce((SELECT from_at FROM rolled), $2)
+                GROUP BY {GroupBy(records, "coalesce(currency, '')")}
+                UNION ALL
+                SELECT {Select(records)} coalesce(currency, ''), {RecordSums}
+                FROM prism_gateway.usage_records WHERE {where} AND occurred_at >= (SELECT to_at FROM rolled)
+                GROUP BY {GroupBy(records, "coalesce(currency, '')")}
+                UNION ALL
+                SELECT {Select(daily)} currency, sum(calls)::numeric, sum(attempts)::numeric, sum(input_tokens)::numeric, sum(output_tokens)::numeric,
+                    sum(cached_input_tokens)::numeric, sum(cache_write_tokens)::numeric, sum(reasoning_tokens)::numeric, sum(units)::numeric, sum(cost),
+                    coalesce(sum(calls) FILTER (WHERE currency = ''), 0)::numeric, sum(duration_ms)::numeric
+                FROM prism_gateway.usage_daily WHERE day >= (SELECT first_day FROM rolled) AND day < (SELECT end_day FROM rolled){others}
+                GROUP BY {GroupBy(daily, "currency")}
+            )
+            SELECT {outer} cur, sum(calls), sum(attempts), sum(input), sum(output), sum(cached), sum(cache_write), sum(reasoning), sum(units), sum(cost), sum(unpriced), sum(duration)
+            FROM parts GROUP BY {outer} cur
+            """;
+        await using var command = session.Command(sql, [.. parameters]);
         await using var reader = await command.ExecuteReaderAsync(ct);
         var sums = new List<UsageSum>();
         while (await reader.ReadAsync(ct))
         {
-            var n = dimensions.Count;
+            var n = query.GroupBy.Count;
             var currency = reader.GetString(n);
             sums.Add(new UsageSum
             {
@@ -247,7 +225,7 @@ public sealed class PostgreSqlUsageLedger(GatewayDataSource source, TimeProvider
             });
         }
 
-        return sums;
+        return Merge(sums, query.GroupBy);
     }
 
     /// <summary>Adds the sums of the same group and currency, in the order of the records path; an unknown cost stays unknown.</summary>
@@ -467,7 +445,7 @@ public sealed class PostgreSqlUsageLedger(GatewayDataSource source, TimeProvider
 
     private static NpgsqlParameter Text(string? value) => new() { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)value ?? DBNull.Value };
 
-    private static async Task<List<UsageRecord>> ReadRecordsAsync(NpgsqlCommand command, CancellationToken ct)
+    private static async Task<List<UsageRecord>> ReadRecordsAsync(NpgsqlBatch command, CancellationToken ct)
     {
         var records = new List<UsageRecord>();
         await using var reader = await command.ExecuteReaderAsync(ct);
@@ -517,7 +495,7 @@ public sealed class PostgreSqlUsageLedger(GatewayDataSource source, TimeProvider
         return records;
     }
 
-    private static async Task<List<IReadOnlyDictionary<string, object?>>> RowsAsync(NpgsqlCommand command, CancellationToken ct)
+    private static async Task<List<IReadOnlyDictionary<string, object?>>> RowsAsync(NpgsqlBatch command, CancellationToken ct)
     {
         await using (command)
         {
@@ -552,7 +530,12 @@ public sealed class PostgreSqlQuotaStore(GatewayDataSource source, TimeProvider 
     public async ValueTask<TenantQuotas?> GetLimitsAsync(string tenant, CancellationToken ct)
     {
         GatewayTenants.Validate(tenant);
-        var limits = await Db.RunAsync(source, tenant, session => ReadLimitsAsync(session, tenant, ct), ct);
+        var limits = await Db.RunAsync(source, tenant, async session =>
+        {
+            await using var command = session.Command(LimitsSql, tenant);
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            return await ReadLimitsAsync(reader, ct);
+        }, ct);
         return limits.Any ? limits : null;
     }
 
@@ -563,18 +546,14 @@ public sealed class PostgreSqlQuotaStore(GatewayDataSource source, TimeProvider 
         GatewayTenants.Validate(tenant);
         await Db.RunAsync(source, tenant, async session =>
         {
-            foreach (var kind in Enum.GetValues<QuotaKind>())
-            {
-                var value = limits.Get(kind);
-                await using var command = value is null
-                    ? session.Command("DELETE FROM prism_gateway.quotas WHERE tenant_id = $1 AND kind = $2", tenant, WireNames.Quota(kind))
-                    : session.Command("""
-                        INSERT INTO prism_gateway.quotas (tenant_id, kind, limit_value, updated_at, updated_by) VALUES ($1, $2, $3, $4, $5)
-                        ON CONFLICT (tenant_id, kind) DO UPDATE SET limit_value = EXCLUDED.limit_value, updated_at = EXCLUDED.updated_at, updated_by = EXCLUDED.updated_by
-                        """, tenant, WireNames.Quota(kind), value.Value, time.GetUtcNow(), changedBy);
-                await command.ExecuteNonQueryAsync(ct);
-            }
-
+            // One batch, so one round trip and one transaction for the four kinds.
+            await using var batch = session.Batch([.. Enum.GetValues<QuotaKind>().Select(kind => limits.Get(kind) is { } value
+                ? ("""
+                    INSERT INTO prism_gateway.quotas (tenant_id, kind, limit_value, updated_at, updated_by) VALUES ($1, $2, $3, $4, $5)
+                    ON CONFLICT (tenant_id, kind) DO UPDATE SET limit_value = EXCLUDED.limit_value, updated_at = EXCLUDED.updated_at, updated_by = EXCLUDED.updated_by
+                    """, new object?[] { tenant, WireNames.Quota(kind), value, time.GetUtcNow(), changedBy })
+                : ("DELETE FROM prism_gateway.quotas WHERE tenant_id = $1 AND kind = $2", new object?[] { tenant, WireNames.Quota(kind) }))]);
+            await batch.ExecuteNonQueryAsync(ct);
             return 0;
         }, ct);
     }
@@ -585,15 +564,18 @@ public sealed class PostgreSqlQuotaStore(GatewayDataSource source, TimeProvider 
         GatewayTenants.Validate(tenant);
         return await Db.RunAsync(source, tenant, async session =>
         {
-            var limits = await ReadLimitsAsync(session, tenant, ct);
             var periods = Enum.GetValues<QuotaKind>().ToDictionary(k => k, k => UsageAggregation.PeriodStart(k, at));
             var found = new Dictionary<QuotaKind, (decimal Used, DateTimeOffset? Warned)>();
-            await using var command = session.Command("""
+            // The limits and the counters in one batch: one round trip, the read a call can wait for (design 05, section 9).
+            await using var command = session.Batch((LimitsSql, [tenant]), ("""
                 SELECT kind, used, warned_at FROM prism_gateway.quota_usage
                 WHERE tenant_id = $1 AND ((kind IN ('tokens_day', 'cost_day') AND period_start = $2) OR (kind IN ('tokens_month', 'cost_month') AND period_start = $3))
-                """, tenant, periods[QuotaKind.TokensPerDay], periods[QuotaKind.TokensPerMonth]);
+                """, [tenant, periods[QuotaKind.TokensPerDay], periods[QuotaKind.TokensPerMonth]]));
+            TenantQuotas limits;
             await using (var reader = await command.ExecuteReaderAsync(ct))
             {
+                limits = await ReadLimitsAsync(reader, ct);
+                await reader.NextResultAsync(ct);
                 while (await reader.ReadAsync(ct))
                 {
                     found[WireNames.ParseQuota(reader.GetString(0))] = (reader.GetDecimal(1),
@@ -612,26 +594,20 @@ public sealed class PostgreSqlQuotaStore(GatewayDataSource source, TimeProvider 
         GatewayTenants.Validate(tenant);
         return await Db.RunAsync(source, tenant, async session =>
         {
-            await using (var ensure = session.Command(
-                "INSERT INTO prism_gateway.quota_usage (tenant_id, kind, period_start, used, updated_at) VALUES ($1, $2, $3, 0, $4) ON CONFLICT DO NOTHING",
-                tenant, WireNames.Quota(kind), periodStart, at.UtcDateTime))
-            {
-                await ensure.ExecuteNonQueryAsync(ct);
-            }
-
-            // One conditional update: the caller that changed the row raises the warning.
-            await using var mark = session.Command(
-                "UPDATE prism_gateway.quota_usage SET warned_at = $4 WHERE tenant_id = $1 AND kind = $2 AND period_start = $3 AND warned_at IS NULL RETURNING 1",
-                tenant, WireNames.Quota(kind), periodStart, at.UtcDateTime);
+            // The row is made if missing, then one conditional update: the caller that changed the row raises the warning. One batch, one round trip.
+            object?[] parameters = [tenant, WireNames.Quota(kind), periodStart, at.UtcDateTime];
+            await using var mark = session.Batch(
+                ("INSERT INTO prism_gateway.quota_usage (tenant_id, kind, period_start, used, updated_at) VALUES ($1, $2, $3, 0, $4) ON CONFLICT DO NOTHING", parameters),
+                ("UPDATE prism_gateway.quota_usage SET warned_at = $4 WHERE tenant_id = $1 AND kind = $2 AND period_start = $3 AND warned_at IS NULL RETURNING 1", parameters));
             return await mark.ExecuteScalarAsync(ct) is not null;
         }, ct);
     }
 
-    private static async ValueTask<TenantQuotas> ReadLimitsAsync(TenantSession session, string tenant, CancellationToken ct)
+    private const string LimitsSql = "SELECT kind, limit_value FROM prism_gateway.quotas WHERE tenant_id = $1";
+
+    private static async ValueTask<TenantQuotas> ReadLimitsAsync(NpgsqlDataReader reader, CancellationToken ct)
     {
-        await using var command = session.Command("SELECT kind, limit_value FROM prism_gateway.quotas WHERE tenant_id = $1", tenant);
         var values = new Dictionary<QuotaKind, decimal>();
-        await using var reader = await command.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
         {
             values[WireNames.ParseQuota(reader.GetString(0))] = reader.GetDecimal(1);
@@ -686,16 +662,20 @@ public sealed class PostgreSqlTenantSettingsStore(GatewayDataSource source, Time
         {
             var written = await Db.RunAsync(source, tenant, async session =>
             {
+                // The insert and its notification in one statement: one round trip, and the notification only when a version was written.
                 await using var command = session.Command("""
-                    INSERT INTO prism_gateway.tenant_settings (tenant_id, version, settings, format_version, changed_by, changed_at)
-                    SELECT $1, $2 + 1, $3::jsonb, $4, $5, $6
-                    WHERE coalesce((SELECT max(version) FROM prism_gateway.tenant_settings WHERE tenant_id = $1), 0) = $2;
+                    WITH written AS (
+                        INSERT INTO prism_gateway.tenant_settings (tenant_id, version, settings, format_version, changed_by, changed_at)
+                        SELECT $1, $2 + 1, $3::jsonb, $4, $5, $6
+                        WHERE coalesce((SELECT max(version) FROM prism_gateway.tenant_settings WHERE tenant_id = $1), 0) = $2
+                        RETURNING tenant_id)
+                    SELECT pg_notify('prism_gateway_settings', tenant_id) FROM written
                     """, tenant, expectedVersion, JsonSerializer.Serialize(settings, TenantSettingsJson.Options), (short)TenantSettingsJson.FormatVersion, changedBy, at.UtcDateTime);
-                var rows = await command.ExecuteNonQueryAsync(ct);
-                if (rows == 1)
+                var rows = 0;
+                await using var reader = await command.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
                 {
-                    await using var notify = session.Command("SELECT pg_notify('prism_gateway_settings', $1)", tenant);
-                    await notify.ExecuteNonQueryAsync(ct);
+                    rows++;
                 }
 
                 return rows;
@@ -738,11 +718,11 @@ public sealed class PostgreSqlTenantSettingsStore(GatewayDataSource source, Time
         GatewayTenants.Validate(tenant);
         return await Db.RunAsync(source, tenant, async session =>
         {
-            await using var command = session.Command("DELETE FROM prism_gateway.tenant_settings WHERE tenant_id = $1", tenant);
-            var rows = await command.ExecuteNonQueryAsync(ct);
-            await using var notify = session.Command("SELECT pg_notify('prism_gateway_settings', $1)", tenant);
-            await notify.ExecuteNonQueryAsync(ct);
-            return rows;
+            await using var command = session.Command("""
+                WITH removed AS (DELETE FROM prism_gateway.tenant_settings WHERE tenant_id = $1 RETURNING 1)
+                SELECT (SELECT count(*) FROM removed)::int, pg_notify('prism_gateway_settings', $1)
+                """, tenant);
+            return Convert.ToInt32(await command.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
         }, ct);
     }
 }

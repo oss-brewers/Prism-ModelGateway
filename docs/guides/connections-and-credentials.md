@@ -54,10 +54,10 @@ ValueTask<SecretValue> GetAsync(SecretReference reference, string? tenant, Cance
 
 - **The default provider** reads configuration: `Prism:Gateway:Secrets:<name>` for the deployment, and `Prism:Gateway:Secrets:Tenants:<tenant>:<name>` for a tenant. Environment variables and a key vault configuration provider work as they do for any .NET configuration.
 - **Your own provider:** register a key vault or similar with `UseSecretProvider<T>()`.
-- **Scope.** A tenant's reference is resolved in the tenant's scope only. A tenant cannot name a deployment secret.
+- **Scope.** A tenant's reference is resolved in the tenant's scope only: it cannot name a secret of the deployment or of another tenant. The default provider matches the tenant's section exactly, case included, as tenant ids are compared, so tenant `ACME` does not read the secrets of tenant `acme`. A provider of your own must scope references the same way; derive a test from `SecretProviderConformance` (package `PrismAI.Gateway.Conformance`) to prove it.
 - **Handling.** `SecretValue` prints and serialises as a mask. No log, span, usage record, audit record or exception carries a credential.
 - **Lifetime.** A credential is kept at most `Secrets:MaxAge` (5 min). When the provider refuses it, the client is dropped at once.
-- **Failure.** A read has `Secrets:ReadTimeout` (5 s). If it fails, no client is built and the call is refused with `gateway.unavailable`. A call is never sent without its credential.
+- **Failure.** A read has `Secrets:ReadTimeout` (5 s). If it fails, no client is built and the call is refused with `gateway.unavailable`. A provider that requires a credential is never called without it. For a provider whose credential is optional, such as Ollama, a reference that names no secret leaves the call without a credential.
 
 Rotation is described in [operations](../operations.md#rotating-a-credential).
 

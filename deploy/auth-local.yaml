@@ -1,0 +1,11 @@
+# Bearer tokens signed by a key of this machine's own (PRISM_JWT_SIGNING_KEY in .env, written by ./deploy.ps1 init), for a deployment on one
+# machine. ./deploy.ps1 token mints one. Use with: docker compose -f compose.yaml -f auth-local.yaml ... (deploy.ps1 does this when
+# PRISM_JWT_AUTHORITY is empty).
+services:
+  gateway:
+    environment:
+      # No identity provider is asked for keys: the image's placeholder authority is cleared.
+      Authentication__Schemes__Bearer__Authority: ""
+      Authentication__Schemes__Bearer__ValidIssuer: "${PRISM_JWT_ISSUER:-prism-gateway-local}"
+      Authentication__Schemes__Bearer__SigningKeys__0__Issuer: "${PRISM_JWT_ISSUER:-prism-gateway-local}"
+      Authentication__Schemes__Bearer__SigningKeys__0__Value: "${PRISM_JWT_SIGNING_KEY:?run ./deploy.ps1 init first}"

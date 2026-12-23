@@ -7,7 +7,7 @@ The model access layer of the Prism AI suite: one library through which Prism-Ag
 - **Accounting:** usage and cost for each call, quotas, and a ledger.
 - **Tenancy and management:** tenant isolation, authorised and audited management operations.
 
-The documentation for users and operators is in [docs](docs/index.md), and the security policy in [SECURITY.md](SECURITY.md). The specification is in [requirements](requirements/system-requirements.md), [architecture](architecture/prism-gateway-architecture.md) and [design](design/README.md). The plan, and where each work package stands, is in [implementation](implementation/README.md) and [implementation/STATUS.md](implementation/STATUS.md).
+The documentation for users and operators is in [docs](docs/index.md), and the security policy in [SECURITY.md](SECURITY.md). The specification is in [requirements](../docs/Prism-Gateway/requirements/system-requirements.md), [architecture](../docs/Prism-Gateway/architecture/prism-gateway-architecture.md) and [design](../docs/Prism-Gateway/design/README.md). The plan, and where each work package stands, is in [implementation](../docs/Prism-Gateway/implementation/README.md) and [implementation/STATUS.md](../docs/Prism-Gateway/implementation/STATUS.md).
 
 ## Quick start
 

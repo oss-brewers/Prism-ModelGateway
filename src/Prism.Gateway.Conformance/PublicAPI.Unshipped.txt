@@ -216,3 +216,65 @@ virtual Prism.Gateway.Conformance.ConformanceWire.Other(Prism.Gateway.Conformanc
 virtual Prism.Gateway.Conformance.EmbeddingModelConformance.Credential.get -> Prism.Gateway.Hosting.SecretValue?
 virtual Prism.Gateway.Conformance.EmbeddingModelConformance.Dimensions.get -> int
 virtual Prism.Gateway.Conformance.EmbeddingModelConformance.ModelName.get -> string!
+abstract Prism.Gateway.Conformance.SecretProviderConformance.CreateProviderAsync(string! tenantA, string! tenantB) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Hosting.ISecretProvider!>
+const Prism.Gateway.Conformance.SecretProviderConformance.DeploymentValue = "deployment-secret-value-0001" -> string!
+const Prism.Gateway.Conformance.SecretProviderConformance.TenantAValue = "tenant-a-secret-value-0001" -> string!
+Prism.Gateway.Conformance.SecretProviderConformance
+Prism.Gateway.Conformance.SecretProviderConformance.A_tenants_reference_to_a_deployment_secret_is_not_resolved() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.SecretProviderConformance.Another_tenants_secret_is_not_resolved_even_by_an_id_that_differs_only_in_case() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.SecretProviderConformance.SecretProviderConformance() -> void
+Prism.Gateway.Conformance.SecretProviderConformance.The_deployment_and_a_tenant_each_read_their_own_secret() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.DatabaseTenancyConformance
+Prism.Gateway.Conformance.DatabaseTenancyConformance.A_select_without_a_where_clause_returns_only_the_session_tenants_rows_on_every_table() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.DatabaseTenancyConformance.DatabaseTenancyConformance() -> void
+Prism.Gateway.Conformance.DatabaseTenancyConformance.Every_tenant_table_has_the_tenant_first_in_its_key_forced_row_level_security_and_four_policies() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.DatabaseTenancyConformance.The_application_role_cannot_bypass_row_level_security_or_change_the_schema() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.DatabaseTenancyConformance.With_no_session_setting_nothing_is_returned_and_nothing_is_written() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.DatabaseTenancyConformance.With_tenant_As_setting_writes_to_tenant_Bs_rows_fail_or_change_nothing() -> System.Threading.Tasks.Task!
+Prism.Gateway.Conformance.SchemaInspector
+Prism.Gateway.Conformance.TableShape
+Prism.Gateway.Conformance.TableShape.<Clone>$() -> Prism.Gateway.Conformance.TableShape!
+Prism.Gateway.Conformance.TableShape.Deconstruct(out string! Name, out bool TenantFirstInKey, out bool RowSecurityEnabled, out bool RowSecurityForced, out System.Collections.Generic.IReadOnlyList<string!>! PolicyCommands) -> void
+Prism.Gateway.Conformance.TableShape.Equals(Prism.Gateway.Conformance.TableShape? other) -> bool
+Prism.Gateway.Conformance.TableShape.Name.get -> string!
+Prism.Gateway.Conformance.TableShape.Name.init -> void
+Prism.Gateway.Conformance.TableShape.PolicyCommands.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Prism.Gateway.Conformance.TableShape.PolicyCommands.init -> void
+Prism.Gateway.Conformance.TableShape.RowSecurityEnabled.get -> bool
+Prism.Gateway.Conformance.TableShape.RowSecurityEnabled.init -> void
+Prism.Gateway.Conformance.TableShape.RowSecurityForced.get -> bool
+Prism.Gateway.Conformance.TableShape.RowSecurityForced.init -> void
+Prism.Gateway.Conformance.TableShape.TableShape(string! Name, bool TenantFirstInKey, bool RowSecurityEnabled, bool RowSecurityForced, System.Collections.Generic.IReadOnlyList<string!>! PolicyCommands) -> void
+Prism.Gateway.Conformance.TableShape.TenantFirstInKey.get -> bool
+Prism.Gateway.Conformance.TableShape.TenantFirstInKey.init -> void
+Prism.Gateway.Conformance.TwoTenantSeed
+Prism.Gateway.Conformance.TwoTenantSeed.<Clone>$() -> Prism.Gateway.Conformance.TwoTenantSeed!
+Prism.Gateway.Conformance.TwoTenantSeed.Deconstruct(out string! TenantA, out string! TenantB, out Prism.Gateway.Usage.UsageRecord! RecordOfB) -> void
+Prism.Gateway.Conformance.TwoTenantSeed.Equals(Prism.Gateway.Conformance.TwoTenantSeed? other) -> bool
+Prism.Gateway.Conformance.TwoTenantSeed.RecordOfB.get -> Prism.Gateway.Usage.UsageRecord!
+Prism.Gateway.Conformance.TwoTenantSeed.RecordOfB.init -> void
+Prism.Gateway.Conformance.TwoTenantSeed.TenantA.get -> string!
+Prism.Gateway.Conformance.TwoTenantSeed.TenantA.init -> void
+Prism.Gateway.Conformance.TwoTenantSeed.TenantB.get -> string!
+Prism.Gateway.Conformance.TwoTenantSeed.TenantB.init -> void
+Prism.Gateway.Conformance.TwoTenantSeed.TwoTenantSeed(string! TenantA, string! TenantB, Prism.Gateway.Usage.UsageRecord! RecordOfB) -> void
+abstract Prism.Gateway.Conformance.DatabaseTenancyConformance.CreateStoresAsync() -> System.Threading.Tasks.ValueTask<Prism.Gateway.Conformance.StoreSet!>
+abstract Prism.Gateway.Conformance.DatabaseTenancyConformance.OpenApplicationConnectionAsync() -> System.Threading.Tasks.ValueTask<System.Data.Common.DbConnection!>
+override Prism.Gateway.Conformance.TableShape.Equals(object? obj) -> bool
+override Prism.Gateway.Conformance.TableShape.GetHashCode() -> int
+override Prism.Gateway.Conformance.TableShape.ToString() -> string!
+override Prism.Gateway.Conformance.TwoTenantSeed.Equals(object? obj) -> bool
+override Prism.Gateway.Conformance.TwoTenantSeed.GetHashCode() -> int
+override Prism.Gateway.Conformance.TwoTenantSeed.ToString() -> string!
+static Prism.Gateway.Conformance.SchemaInspector.CanBypassRowSecurityAsync(System.Data.Common.DbConnection! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+static Prism.Gateway.Conformance.SchemaInspector.FindProblems(System.Collections.Generic.IEnumerable<Prism.Gateway.Conformance.TableShape!>! tables, System.Collections.Generic.IEnumerable<string!>! exempt) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Prism.Gateway.Conformance.SchemaInspector.InspectAsync(System.Data.Common.DbConnection! connection, string! schema, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Conformance.TableShape!>!>!
+static Prism.Gateway.Conformance.TableShape.operator !=(Prism.Gateway.Conformance.TableShape? left, Prism.Gateway.Conformance.TableShape? right) -> bool
+static Prism.Gateway.Conformance.TableShape.operator ==(Prism.Gateway.Conformance.TableShape? left, Prism.Gateway.Conformance.TableShape? right) -> bool
+static Prism.Gateway.Conformance.TwoTenantSeed.SeedAsync(Prism.Gateway.Conformance.StoreSet! stores) -> System.Threading.Tasks.Task<Prism.Gateway.Conformance.TwoTenantSeed!>!
+static Prism.Gateway.Conformance.TwoTenantSeed.operator !=(Prism.Gateway.Conformance.TwoTenantSeed? left, Prism.Gateway.Conformance.TwoTenantSeed? right) -> bool
+static Prism.Gateway.Conformance.TwoTenantSeed.operator ==(Prism.Gateway.Conformance.TwoTenantSeed? left, Prism.Gateway.Conformance.TwoTenantSeed? right) -> bool
+virtual Prism.Gateway.Conformance.DatabaseTenancyConformance.ExemptTables.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+virtual Prism.Gateway.Conformance.DatabaseTenancyConformance.Schema.get -> string!
+virtual Prism.Gateway.Conformance.DatabaseTenancyConformance.SeedAsync(Prism.Gateway.Conformance.StoreSet! stores) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Conformance.TwoTenantSeed!>
+virtual Prism.Gateway.Conformance.DatabaseTenancyConformance.SetTenantAsync(System.Data.Common.DbConnection! connection, System.Data.Common.DbTransaction! transaction, string! tenant) -> System.Threading.Tasks.Task!

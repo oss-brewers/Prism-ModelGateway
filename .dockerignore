@@ -1,0 +1,26 @@
+# The build context of the reference host's image (src/Prism.Gateway.Host/Dockerfile): sources only.
+**/bin/
+**/obj/
+**/TestResults/
+**/BenchmarkDotNet.Artifacts/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+build/local-feed/
+build/release/
+build/coverage/
+docs/
+tests/
+samples/
+**/appsettings.Development.json
+**/secrets.json
+**/*.pfx
+**/*.key
+**/.env
+# The console is built in the image from its sources and lock file.
+**/node_modules/
+src/Prism.Gateway.WebUI/dist/
+src/Prism.Gateway.WebUI/coverage/
+# The deployment's own files, with its .env and certificates, never go into the image.
+deploy/

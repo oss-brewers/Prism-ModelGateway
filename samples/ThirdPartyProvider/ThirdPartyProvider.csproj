@@ -3,8 +3,13 @@
     <IsPackable>false</IsPackable>
     <Description>A provider for a fictitious HTTP API, written against the gateway's abstractions only.</Description>
   </PropertyGroup>
-  <ItemGroup>
-    <!-- Against the published packages this is PackageReference PrismAI.Gateway.Abstractions; see the README. -->
+  <!-- In the solution, the abstractions are a project reference. `./build.ps1 test-sample-packages` sets PrismGatewayPackageVersion and builds
+       this project against the package PrismAI.Gateway.Abstractions from the local feed instead, which is how a third party builds it (WP-2.7). -->
+  <ItemGroup Condition="'$(PrismGatewayPackageVersion)' == ''">
     <ProjectReference Include="..\..\src\Prism.Gateway.Abstractions\Prism.Gateway.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PrismGatewayPackageVersion)' != ''">
+    <PackageVersion Include="PrismAI.Gateway.Abstractions" Version="$(PrismGatewayPackageVersion)" />
+    <PackageReference Include="PrismAI.Gateway.Abstractions" />
   </ItemGroup>
 </Project>

@@ -38,7 +38,7 @@ public static class PostgreSqlGatewayBuilderExtensions
         }
 
         options.ValidateOnStart();
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<PostgreSqlStoreOptions>, PostgreSqlStoreOptionsValidator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<PostgreSqlStoreOptions>, PostgreSqlStoreOptionsValidator>(sp => new PostgreSqlStoreOptionsValidator(sp.GetService<NpgsqlDataSource>())));
         services.TryAddSingleton(sp => sp.GetService<NpgsqlDataSource>() is { } host
             ? new GatewayDataSource(host, sp.GetRequiredService<IOptions<PostgreSqlStoreOptions>>())
             : new GatewayDataSource(NpgsqlDataSource.Create(sp.GetRequiredService<IOptions<PostgreSqlStoreOptions>>().Value.ConnectionString!), sp.GetRequiredService<IOptions<PostgreSqlStoreOptions>>()));

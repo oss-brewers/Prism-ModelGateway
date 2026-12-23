@@ -8,4 +8,8 @@
   <ItemGroup>
     <PackageReference Include="Testcontainers.PostgreSql" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The reference host's image on a closed network (WP-6.5, WP-5.5), shared by the integration and security tiers. -->
+    <Compile Include="..\Shared\ReferenceHostDeployment.cs" Link="Shared\ReferenceHostDeployment.cs" />
+  </ItemGroup>
 </Project>

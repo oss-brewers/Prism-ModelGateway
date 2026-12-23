@@ -737,4 +737,23 @@ public sealed class HealthCheckTests
         result.Status.Should().Be(HealthStatus.Unhealthy);
         result.Description.Should().Be("model.auth_failed");
     }
+
+    [Fact]
+    public async Task The_store_check_is_unhealthy_at_its_timeout_even_when_the_store_ignores_cancellation()
+    {
+        // As Npgsql does when the server stopped answering: the token is cancelled, and the call goes on waiting.
+        await using var host = await Calls.Repeating().WithoutStarting().BuildAsync();
+        var stuck = new TaskCompletionSource<StoreHealth>();
+        var probe = Substitute.For<IStoreHealthProbe>();
+        probe.CheckAsync(Arg.Any<CancellationToken>()).Returns(new ValueTask<StoreHealth>(stuck.Task));
+        var check = new StoreHealthCheck(host.Services.GetRequiredService<IUsageLedger>(), host.Services.GetRequiredService<ChannelUsageRecorder>(), host.Time, probe);
+
+        var pending = check.CheckHealthAsync(new HealthCheckContext());
+        pending.IsCompleted.Should().BeFalse();
+        host.Time.Advance(StoreHealthCheck.Timeout);
+        var result = await pending.WaitAsync(TimeSpan.FromSeconds(10));
+        result.Status.Should().Be(HealthStatus.Unhealthy);
+        result.Description.Should().Be("store.unreachable");
+        stuck.SetResult(new StoreHealth(StoreHealthStatus.Healthy, "store.ok"));
+    }
 }

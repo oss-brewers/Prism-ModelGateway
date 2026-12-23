@@ -30,18 +30,25 @@ Management operations take a `ClaimsPrincipal` first: `IGatewayAdministration` a
 
 ## The endpoint guard
 
-A tenant's endpoint could point at the deployment's own network or at a cloud metadata address. Write a guard that allows only what you mean to allow: for example, public addresses on port 443, or a fixed list of host names.
+A tenant's endpoint could point at the deployment's own network or at a cloud metadata address. By default every tenant endpoint is refused. A host that lets tenants name their own endpoints registers a guard that allows only what it means to allow.
+
+The gateway ships a reference guard, `PublicEndpointGuard`, for the common case. It allows an endpoint only when all of these hold:
+
+- the scheme is `https`, with no user name or password in the address;
+- the port is 443, or one of the ports the host names;
+- the host is not a local name such as `localhost`, `*.local`, `*.internal` or a name without a dot;
+- every address the name resolves to, checked when the connection opens, is a public unicast address.
+
+It refuses private, loopback, shared (100.64.0.0/10), link-local including 169.254.169.254, unique-local, multicast, reserved and documentation ranges. It also refuses the IPv6 forms that carry an IPv4 address: IPv4-mapped, NAT64, 6to4 and Teredo.
 
 ```csharp
-public sealed class PublicEndpointsOnly : IEndpointGuard
-{
-    public ValueTask<EndpointVerdict> CheckEndpointAsync(string tenant, Uri endpoint, CancellationToken ct) =>
-        ValueTask.FromResult(endpoint.Scheme == Uri.UriSchemeHttps ? new EndpointVerdict(true, null) : new EndpointVerdict(false, "https only"));
+builder.Services.AddPrismGateway(builder.Configuration).UseEndpointGuard<PublicEndpointGuard>();
 
-    public EndpointVerdict CheckAddress(string tenant, Uri endpoint, IPAddress address) =>
-        IsPublic(address) ? new EndpointVerdict(true, null) : new EndpointVerdict(false, "not a public address");
-}
+// Other ports:
+builder.Services.AddSingleton<IEndpointGuard>(new PublicEndpointGuard([443, 8443]));
 ```
+
+For a narrower rule, such as a fixed list of host names, write your own `IEndpointGuard`. `PublicEndpointGuard.IsPublic(address)` is public, so your guard can reuse the address rule.
 
 The gateway does its part:
 

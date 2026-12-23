@@ -1,0 +1,7 @@
+<Project>
+  <!-- A test project outside tests/, so that the tiers of build.ps1 do not pick it up: it builds only with the packages of the local feed. -->
+  <PropertyGroup>
+    <IsGatewayTest>true</IsGatewayTest>
+  </PropertyGroup>
+  <Import Project="..\..\tests\Directory.Build.props" />
+</Project>

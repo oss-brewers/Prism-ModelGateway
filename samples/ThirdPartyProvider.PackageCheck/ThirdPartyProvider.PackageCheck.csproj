@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- WP-2.7, exit criterion 5 of phase 2: the third party's provider and its conformance test, built against the published packages only.
+       Run it with `./build.ps1 test-sample-packages`, which packs the solution to build/local-feed and passes PrismGatewayPackageVersion. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Prism.Gateway.SampleTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ThirdPartyProvider\ThirdPartyProvider.csproj" />
+    <PackageVersion Include="PrismAI.Gateway.Conformance" Version="$(PrismGatewayPackageVersion)" />
+    <PackageVersion Include="PrismAI.Gateway.Testing" Version="$(PrismGatewayPackageVersion)" />
+    <PackageReference Include="PrismAI.Gateway.Conformance" />
+    <PackageReference Include="PrismAI.Gateway.Testing" />
+    <Compile Include="..\..\tests\Prism.Gateway.SampleTests\ThirdPartyProviderSampleTests.cs" Link="ThirdPartyProviderSampleTests.cs" />
+  </ItemGroup>
+  <Target Name="RequirePackageVersion" BeforeTargets="CollectPackageReferences;Build">
+    <Error Condition="'$(PrismGatewayPackageVersion)' == ''" Text="Build this project with ./build.ps1 test-sample-packages, which sets PrismGatewayPackageVersion." />
+  </Target>
+</Project>

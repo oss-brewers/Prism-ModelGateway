@@ -28,3 +28,10 @@ tests/Prism.Gateway.PerfTests/bin/Debug/net10.0/Prism.Gateway.PerfTests.exe
 ```
 
 `--check-budgets` exits with 1 when a benchmark is outside its budget, so the weekly pipeline can block a release on it. The measures that need PostgreSQL on its own machine (`UsageRecordingBenchmark` and `StoreTimeBudgetTests` with PostgreSQL) wait for the deployment above.
+
+## The store's time budget
+
+`StoreTimeBudgetTests`, in the integration tests, check design 05 section 9 in two ways:
+
+- **Round trips:** a proxy counts each operation's round trips on the wire. These checks run in the integration tier on every machine, and each operation must take exactly one.
+- **Times:** the 95th percentile of each operation. These checks are tagged `Category=Perf`. They enforce the budgets only on this deployment, with `PRISM_GATEWAY_REFERENCE_DEPLOYMENT=1` set; elsewhere they skip and print what they measured. A PostgreSQL container on a developer machine is not the reference deployment.

@@ -16,7 +16,7 @@
 |---|---|
 | Component | Prism Gateway (`Prism-Gateway/src`) |
 | Built state reviewed | `master` at 1ef9f0c2, plus uncommitted work in progress on 2026-12-23 |
-| Threat model | [design 06, section 13](../../../design/06-tenancy-and-security.md#13-threat-model), T1–T17 |
+| Threat model | [design 06, section 13](../../../../docs/Prism-Gateway/design/06-tenancy-and-security.md#13-threat-model), T1–T17 |
 | Prepared | 2026-12-23, by the implementation team |
 | Reviewer | *(to be named: someone who did not build the controls)* |
 | Security tier on the candidate | *(to be run: `./build.ps1 test-security` and `./build.ps1 test-integration`, with the result attached)* |
@@ -63,14 +63,14 @@ The reviewer assigns each severity.
 
 | # | Threat | Finding | Proposed severity | Closure |
 |---|---|---|---|---|
-| F-1 | T1 | The conformance kit does not fail a schema without policies or a role with `BYPASSRLS`; only PostgreSQL integration tests check them | Medium | *(open)* |
-| F-2 | T3 | No tested reference guard for hosts that allow tenant endpoints | Low | *(open)* |
-| F-3 | T4 | No negative test that a tenant's reference cannot resolve a deployment secret; no conformance suite for host secret providers | Medium | *(open)* |
-| F-4 | T5 | The tenant export is not among the outputs `SecretCaptureTests` inspects | Low | *(open)* |
+| F-1 | T1 | The conformance kit does not fail a schema without policies or a role with `BYPASSRLS`; only PostgreSQL integration tests check them | Medium | *(proposed closed, for the reviewer: `SchemaInspector`, `TwoTenantSeed` and `DatabaseTenancyConformance` in the kit; `DatabaseConformanceKitSelfTests` show it fails a table without forced row-level security or its four policies and a role with `BYPASSRLS`)* |
+| F-2 | T3 | No tested reference guard for hosts that allow tenant endpoints | Low | *(proposed closed, for the reviewer: `PublicEndpointGuard`, with `PublicEndpointGuardTests`: 69 cases, including a public name that resolves to loopback and a metadata endpoint refused at the settings write)* |
+| F-3 | T4 | No negative test that a tenant's reference cannot resolve a deployment secret; no conformance suite for host secret providers | Medium | *(proposed closed, for the reviewer: `TenantSecretScopeTests`; `SecretProviderConformance` in the kit. Found and fixed: the default provider matched a tenant's section ignoring case)* |
+| F-4 | T5 | The tenant export is not among the outputs `SecretCaptureTests` inspects | Low | *(proposed closed, for the reviewer: `SecretCaptureTests` now exports the tenant after the calls and searches every file of the ZIP)* |
 | F-5 | T8 | Signing, bill of materials and the release vulnerability gate not yet passing | High for release | *(open)* |
-| F-6 | T15 | No test that a PostgreSQL connection without verified TLS is refused | Medium | *(open)* |
-| F-7 | — | `TimeoutCoverageTests` missing | Medium | *(open)* |
-| F-8 | — | The closed-network case of the egress test missing | Low | *(open)* |
+| F-6 | T15 | No test that a PostgreSQL connection without verified TLS is refused | Medium | *(proposed closed, for the reviewer: `DatabaseTransportTests`. Found and fixed: a host's own `NpgsqlDataSource` was not checked)* |
+| F-7 | — | `TimeoutCoverageTests` missing | Medium | *(proposed closed, for the reviewer: `TimeoutCoverageTests` and `TimeoutInventory`)* |
+| F-8 | — | The closed-network case of the egress test missing | Low | *(proposed closed, for the reviewer: `EgressInventoryTests` closed-network case, which runs the reference host image on a Docker `--internal` network and exercises every route)* |
 
 ## Sign-off
 

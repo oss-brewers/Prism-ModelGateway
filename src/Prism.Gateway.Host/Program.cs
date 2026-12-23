@@ -11,6 +11,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddPrismGateway(builder.Configuration)
     .AddAnthropic()
     .AddOpenAI()
+    // Endpoints that speak OpenAI's protocol, named by connections in configuration with Provider = openai-compatible.
+    .AddModelProvider<Prism.Gateway.Providers.OpenAI.OpenAICompatibleModelProvider>()
     .AddOllama()
     .AddPostgreSqlStores(builder.Configuration)
     .UseAuthorizer<PermissionClaimsAuthorizer>();
@@ -34,6 +36,9 @@ if (builder.Configuration.GetValue("Prism:Gateway:Host:MapManagement", false))
         management.RequireHost(managementHost);
     }
 }
+
+// The operator console under /ui, when Prism:Gateway:Host:WebUI is true: static files that call /manage with the operator's bearer token.
+app.MapPrismGatewayWebUI();
 
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") });
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });

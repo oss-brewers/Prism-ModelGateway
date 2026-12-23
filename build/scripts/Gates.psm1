@@ -221,7 +221,8 @@ function Test-MatrixRows {
 # The release check (WP-7.8, design 10 section 11): every named proving test exists, every packable project declares Apache-2.0, the notices are
 # present and current, a security policy is published, and a slipped Should has a reason. Writes the report and returns the failures.
 function Invoke-ReleaseCheck {
-    param([Parameter(Mandatory)] [string] $Root, [string] $ReportPath = (Join-Path $Root 'build/release/release-report.md'), [string] $Configuration = 'Debug')
+    # Root holds the code; PlanRoot holds requirements/ and implementation/ (docs/Prism-Gateway in the monorepo).
+    param([Parameter(Mandatory)] [string] $Root, [string] $PlanRoot = $Root, [string] $ReportPath = (Join-Path $Root 'build/release/release-report.md'), [string] $Configuration = 'Debug')
     $failures = New-Object System.Collections.Generic.List[string]
     $report = New-Object System.Text.StringBuilder
     [void]$report.AppendLine('# Prism Gateway release report').AppendLine()
@@ -232,7 +233,7 @@ function Invoke-ReleaseCheck {
         Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' } | ForEach-Object FullName)
     $assemblies = @(Get-ChildItem (Join-Path $Root 'tests') -Recurse -Filter '*.dll' -ErrorAction SilentlyContinue |
         Where-Object { $_.FullName -match "[\\/]bin[\\/]$Configuration[\\/]" -and $_.Name -like 'Prism.Gateway*' } | ForEach-Object FullName | Select-Object -Unique)
-    $rows = @(Get-ProvingTests -MatrixPath (Join-Path $Root 'implementation/09-traceability-matrix.md'))
+    $rows = @(Get-ProvingTests -MatrixPath (Join-Path $PlanRoot 'implementation/09-traceability-matrix.md'))
     $names = $rows | ForEach-Object { $_.Tests } | Select-Object -Unique | Sort-Object
     $found = @{}
     foreach ($name in $names) { $found[$name] = Find-TestClass -Name $name -SourceFiles $sources -Assemblies $assemblies }
@@ -259,8 +260,8 @@ function Invoke-ReleaseCheck {
     foreach ($row in ($untested | Where-Object { $_.Other.Count -eq 0 -and -not ($_.NotPlanned -and $_.Priority -ne 'Must') })) { $failures.Add("$($row.Requirement) ($($row.Priority)) names neither a proving test nor another verification") }
 
     # 2. Matrix and status completeness.
-    $matrixGaps = @(Test-MatrixRows -RequirementsPath (Join-Path $Root 'requirements/system-requirements.md') -MatrixPath (Join-Path $Root 'implementation/09-traceability-matrix.md'))
-    $statusGaps = @(Test-StatusRows -StatusPath (Join-Path $Root 'implementation/STATUS.md') -ImplementationDirectory (Join-Path $Root 'implementation'))
+    $matrixGaps = @(Test-MatrixRows -RequirementsPath (Join-Path $PlanRoot 'requirements/system-requirements.md') -MatrixPath (Join-Path $PlanRoot 'implementation/09-traceability-matrix.md'))
+    $statusGaps = @(Test-StatusRows -StatusPath (Join-Path $PlanRoot 'implementation/STATUS.md') -ImplementationDirectory (Join-Path $PlanRoot 'implementation'))
     [void]$report.AppendLine('## 2. Matrix and status').AppendLine()
     [void]$report.AppendLine("Requirements without a matrix row: $($matrixGaps.Count). Work packages without a status row: $($statusGaps.Count).").AppendLine()
     $matrixGaps + $statusGaps | ForEach-Object { $failures.Add($_) }
@@ -283,7 +284,7 @@ function Invoke-ReleaseCheck {
     $security = Test-Path (Join-Path $Root 'SECURITY.md')
     [void]$report.AppendLine("SECURITY.md published: $security.")
     if (-not $security) { $failures.Add('SECURITY.md is missing (GW-NFR-SEC-2)') }
-    $status = Get-Content (Join-Path $Root 'implementation/STATUS.md') -Raw
+    $status = Get-Content (Join-Path $PlanRoot 'implementation/STATUS.md') -Raw
     $slipped = if ($status -match '(?s)## 5\. Requirements that slipped(.*?)(\n## |\z)') { $Matches[1] } else { '' }
     $slippedRows = @([regex]::Matches($slipped, '(?m)^\| (GW-[A-Z-]+-\d+) \|([^|]*)\|') | ForEach-Object { [pscustomobject]@{ Id = $_.Groups[1].Value; Reason = $_.Groups[2].Value.Trim() } })
     [void]$report.AppendLine("Slipped requirements listed: $($slippedRows.Count).").AppendLine()

@@ -101,13 +101,15 @@ What the pipeline does with a call, from the outside in:
   - [Writing a provider](guides/writing-a-provider.md)
   - [Writing a store adapter](guides/writing-a-store-adapter.md)
 - **Reference, generated from the source:**
+  - [Public API](reference/api/index.md): every package's public types and members, from the documentation comments
   - [Error codes](reference/error-codes.md)
   - [Configuration keys](reference/configuration.md)
   - [Telemetry](reference/telemetry.md)
   - [Permissions and audit](reference/permissions-and-audit.md)
   - [Inventories](reference/inventories.md): failing closed, timeouts, egress
   - [Layers of isolation](reference/isolation-layers.md)
+  - [HTTP routes](reference/openapi.json): the OpenAPI document of the model and management routes
 - **[Operations](operations.md):** deployment, migration, credentials, prices, usage, quotas, health.
 - **[Security policy](../SECURITY.md):** how to report a vulnerability.
 
-The reference pages are regenerated with `python tools/prism-gateway-docs.py`. `python tools/prism-gateway-docs.py --check` fails when one is stale.
+The reference pages are regenerated with `python docs/Prism-Gateway/tools/prism-gateway-docs.py`, run from the Prism-AI monorepo's root. With `--check` it fails when one is stale.

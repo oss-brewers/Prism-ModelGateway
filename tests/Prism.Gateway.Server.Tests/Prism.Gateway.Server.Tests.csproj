@@ -7,6 +7,10 @@
     <ProjectReference Include="..\..\src\Prism.Gateway.Testing\Prism.Gateway.Testing.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The reference host's console serving, tested in process (WebUITests). -->
+    <Compile Include="..\..\src\Prism.Gateway.Host\WebUI.cs" Link="Host\WebUI.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="OpenAI" />
