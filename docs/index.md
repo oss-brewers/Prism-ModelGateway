@@ -9,7 +9,7 @@ Prism Gateway is the model access layer of the Prism AI suite. Your code asks `I
 
 ## Install
 
-The packages target .NET 10.
+The packages target .NET 11.
 
 ```powershell
 dotnet add package PrismAI.Gateway                     # the engine; brings PrismAI.Gateway.Abstractions
@@ -112,4 +112,4 @@ What the pipeline does with a call, from the outside in:
 - **[Operations](operations.md):** deployment, migration, credentials, prices, usage, quotas, health.
 - **[Security policy](../SECURITY.md):** how to report a vulnerability.
 
-The reference pages are regenerated with `python docs/Prism-Gateway/tools/prism-gateway-docs.py`, run from the Prism-AI monorepo's root. With `--check` it fails when one is stale.
+The reference pages are regenerated with `python design/Prism-Gateway/tools/prism-gateway-docs.py`, run from the Prism-AI monorepo's root. With `--check` it fails when one is stale.

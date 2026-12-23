@@ -84,7 +84,7 @@ public sealed class CliTests
         provider.Check = (c, _) => ValueTask.FromResult(new ConnectionCheck { Connection = c.Name, Reachable = true, Authenticated = false, ErrorCode = "model.auth_failed", Detail = "refused", Duration = TimeSpan.Zero });
         var refused = await Cli.RunAsync(services, "connections", "check", "scripted", "--tenant", "tenant-a", "--in-memory", "--json");
         refused.ExitCode.Should().Be(1);
-        JsonDocument.Parse(refused.Output).RootElement.GetProperty("errorCode").GetString().Should().Be("model.auth_failed");
+        JsonElement.Parse(refused.Output).GetProperty("errorCode").GetString().Should().Be("model.auth_failed");
 
         (await Cli.RunAsync(services, "connections", "check", "ghost", "--in-memory")).ExitCode.Should().Be(1, "an unknown connection is a failure, not a result");
     }
@@ -112,7 +112,7 @@ public sealed class CliTests
         csv.Output.Should().Contain("chat-1,2,200,100,0.75,USD,0");
 
         var json = await Cli.RunAsync(services, [.. args, "--format", "json"]);
-        var sums = JsonDocument.Parse(json.Output).RootElement;
+        var sums = JsonElement.Parse(json.Output);
         sums.GetArrayLength().Should().Be(2);
         sums.EnumerateArray().Single(s => s.GetProperty("group").GetProperty("model").GetString() == "chat-2").GetProperty("unpricedCalls").GetInt64().Should().Be(1);
 
@@ -168,7 +168,7 @@ public sealed class CliTests
 
             var deleted = await Cli.RunAsync(services, "tenants", "delete", "tenant-a", "--in-memory", "--json");
             deleted.ExitCode.Should().Be(0, deleted.Error);
-            JsonDocument.Parse(deleted.Output).RootElement.GetProperty("records").GetInt64().Should().Be(3);
+            JsonElement.Parse(deleted.Output).GetProperty("records").GetInt64().Should().Be(3);
             (await Count(data, "tenant-b")).Should().Be(1, "another tenant is untouched");
         }
         finally
@@ -191,7 +191,7 @@ public sealed class CliTests
         };
         var run = await Cli.RunAsync(services, "usage", "purge", "--in-memory", "--set", "Prism:Gateway:Usage:RetentionMonths=1", "--set", "Prism:Gateway:Usage:MinRetentionDays=20", "--json");
         run.ExitCode.Should().Be(0, run.Error);
-        JsonDocument.Parse(run.Output).RootElement.GetProperty("records").GetInt64().Should().Be(4, "the seeded records of January 2027 are long past a month");
+        JsonElement.Parse(run.Output).GetProperty("records").GetInt64().Should().Be(4, "the seeded records of January 2027 are long past a month");
         (await Count(data, "tenant-a")).Should().Be(0);
     }
 
@@ -228,7 +228,7 @@ public sealed class CliMigrateTests : IAsyncLifetime
 
         var migrate = await Cli.RunAsync(null, "migrate", "--set", $"Prism:Gateway:Stores:PostgreSql:OwnerConnectionString={owner}", "--json");
         migrate.ExitCode.Should().Be(0, migrate.Error);
-        JsonDocument.Parse(migrate.Output).RootElement.GetProperty("applied").EnumerateArray().Single().GetString().Should().Be("V0001__baseline.sql");
+        JsonElement.Parse(migrate.Output).GetProperty("applied").EnumerateArray().Single().GetString().Should().Be("V0001__baseline.sql");
         (await ScalarAsync(owner, "SELECT version FROM prism_gateway.schema_info")).Should().Be("1.0");
         (migrate.Output + migrate.Error).Should().NotContain(new NpgsqlConnectionStringBuilder(owner).Password!);
 

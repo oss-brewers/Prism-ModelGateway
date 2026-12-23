@@ -88,7 +88,7 @@ public sealed class ReferenceHostImageTests(ReferenceHostFixture fixture) : ICla
             new { model = "scripted/chat-model", messages = new[] { new { role = "user", content = "hello" } } }));
         var body = await response.Content.ReadAsStringAsync();
         response.StatusCode.Should().Be(HttpStatusCode.OK, body);
-        JsonDocument.Parse(body).RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString().Should().Be(ReferenceHostDeployment.ReplyText);
+        JsonElement.Parse(body).GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString().Should().Be(ReferenceHostDeployment.ReplyText);
 
         await ReferenceHostDeployment.WaitForAsync(async () => await Host.CountAsync(
                 $"SELECT count(*) FROM prism_gateway.usage_records WHERE tenant_id = '{tenant}' AND connection = 'scripted' AND model = 'chat-model' AND input_tokens = 7 AND output_tokens = 2") == 1,

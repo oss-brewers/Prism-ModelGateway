@@ -9,7 +9,7 @@ namespace Prism.Gateway.ArchitectureTests;
 
 /// <summary>WP-6.8: the reference of the public API, one page per package under <c>docs/reference/api/</c>, generated from the assemblies' public
 /// surface and their documentation comments (the XML documentation files the build writes) and compared with the committed pages. Set
-/// <c>PRISM_UPDATE_SNAPSHOTS=1</c> to rewrite them after an intended change. <c>docs/Prism-Gateway/tools/prism-gateway-docs.py --check</c> (in the Prism-AI monorepo) also fails when a public type
+/// <c>PRISM_UPDATE_SNAPSHOTS=1</c> to rewrite them after an intended change. <c>design/Prism-Gateway/tools/prism-gateway-docs.py --check</c> (in the Prism-AI monorepo) also fails when a public type
 /// of a PublicAPI baseline is missing from its page.</summary>
 [Trait("Category", "Unit")]
 public sealed partial class ApiReferenceTests

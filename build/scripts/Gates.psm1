@@ -221,7 +221,7 @@ function Test-MatrixRows {
 # The release check (WP-7.8, design 10 section 11): every named proving test exists, every packable project declares Apache-2.0, the notices are
 # present and current, a security policy is published, and a slipped Should has a reason. Writes the report and returns the failures.
 function Invoke-ReleaseCheck {
-    # Root holds the code; PlanRoot holds requirements/ and implementation/ (docs/Prism-Gateway in the monorepo).
+    # Root holds the code; PlanRoot holds product/requirements/ and implementation/ (design/Prism-Gateway in the monorepo).
     param([Parameter(Mandatory)] [string] $Root, [string] $PlanRoot = $Root, [string] $ReportPath = (Join-Path $Root 'build/release/release-report.md'), [string] $Configuration = 'Debug')
     $failures = New-Object System.Collections.Generic.List[string]
     $report = New-Object System.Text.StringBuilder
@@ -260,7 +260,7 @@ function Invoke-ReleaseCheck {
     foreach ($row in ($untested | Where-Object { $_.Other.Count -eq 0 -and -not ($_.NotPlanned -and $_.Priority -ne 'Must') })) { $failures.Add("$($row.Requirement) ($($row.Priority)) names neither a proving test nor another verification") }
 
     # 2. Matrix and status completeness.
-    $matrixGaps = @(Test-MatrixRows -RequirementsPath (Join-Path $PlanRoot 'requirements/system-requirements.md') -MatrixPath (Join-Path $PlanRoot 'implementation/09-traceability-matrix.md'))
+    $matrixGaps = @(Test-MatrixRows -RequirementsPath (Join-Path $PlanRoot 'product/requirements/system-requirements.md') -MatrixPath (Join-Path $PlanRoot 'implementation/09-traceability-matrix.md'))
     $statusGaps = @(Test-StatusRows -StatusPath (Join-Path $PlanRoot 'implementation/STATUS.md') -ImplementationDirectory (Join-Path $PlanRoot 'implementation'))
     [void]$report.AppendLine('## 2. Matrix and status').AppendLine()
     [void]$report.AppendLine("Requirements without a matrix row: $($matrixGaps.Count). Work packages without a status row: $($statusGaps.Count).").AppendLine()

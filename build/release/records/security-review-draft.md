@@ -16,7 +16,7 @@
 |---|---|
 | Component | Prism Gateway (`Prism-Gateway/src`) |
 | Built state reviewed | `master` at 1ef9f0c2, plus uncommitted work in progress on 2026-12-23 |
-| Threat model | [design 06, section 13](../../../../docs/Prism-Gateway/design/06-tenancy-and-security.md#13-threat-model), T1–T17 |
+| Threat model | [design 06, section 13](../../../../design/Prism-Gateway/design/06-tenancy-and-security.md#13-threat-model), T1–T17 |
 | Prepared | 2026-12-23, by the implementation team |
 | Reviewer | *(to be named: someone who did not build the controls)* |
 | Security tier on the candidate | *(to be run: `./build.ps1 test-security` and `./build.ps1 test-integration`, with the result attached)* |

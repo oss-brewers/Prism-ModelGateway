@@ -35,7 +35,7 @@ public static class SolutionModel
     {
         foreach (var project in Allowed.Keys)
         {
-            var path = Path.Combine(Root, "src", project, "bin", "Debug", "net10.0", project + ".dll");
+            var path = Path.Combine(Root, "src", project, "bin", "Debug", "net11.0", project + ".dll");
             if (File.Exists(path))
             {
                 yield return (project, AssemblyName.GetAssemblyName(path) is { } _ ? Load(path).GetReferencedAssemblies() : []);

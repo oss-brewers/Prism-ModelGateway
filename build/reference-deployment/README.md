@@ -24,7 +24,7 @@ Every performance budget of Prism Gateway refers to one deployment, defined as c
 ```powershell
 dotnet run -c Release --project tests/Prism.Gateway.Benchmarks -- --filter '*' --job short
 dotnet run -c Release --project tests/Prism.Gateway.Benchmarks -- --check-budgets BenchmarkDotNet.Artifacts/results
-tests/Prism.Gateway.PerfTests/bin/Debug/net10.0/Prism.Gateway.PerfTests.exe
+tests/Prism.Gateway.PerfTests/bin/Debug/net11.0/Prism.Gateway.PerfTests.exe
 ```
 
 `--check-budgets` exits with 1 when a benchmark is outside its budget, so the weekly pipeline can block a release on it. The measures that need PostgreSQL on its own machine (`UsageRecordingBenchmark` and `StoreTimeBudgetTests` with PostgreSQL) wait for the deployment above.

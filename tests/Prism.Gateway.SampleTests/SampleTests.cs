@@ -32,7 +32,7 @@ public sealed class QuickStartSampleTests
     [Fact]
     public async Task The_quick_start_builds_and_runs_with_the_scripted_model()
     {
-        var dll = Path.Combine(Samples.Root, "samples", "QuickStart", "bin", "Debug", "net10.0", "QuickStart.dll");
+        var dll = Path.Combine(Samples.Root, "samples", "QuickStart", "bin", "Debug", "net11.0", "QuickStart.dll");
         File.Exists(dll).Should().BeTrue("the sample is built with the tests");
         var start = new ProcessStartInfo("dotnet", $"\"{dll}\"") { RedirectStandardOutput = true, RedirectStandardError = true };
         start.Environment.Remove("Prism__Gateway__Secrets__anthropic");

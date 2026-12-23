@@ -85,6 +85,6 @@ Out of scope:
 
 ## How the gateway is hardened
 
-- **The threat model:** design 06, section 13 ([design/06-tenancy-and-security.md](../docs/Prism-Gateway/design/06-tenancy-and-security.md#13-threat-model)). Its review against the built component is in [build/release/records/](build/release/records/).
+- **The threat model:** design 06, section 13 ([design/06-tenancy-and-security.md](../design/Prism-Gateway/design/06-tenancy-and-security.md#13-threat-model)). Its review against the built component is in [build/release/records/](build/release/records/).
 - **Running the gateway safely:** [docs/guides/security.md](docs/guides/security.md) and [docs/operations.md](docs/operations.md).
 - **What fails closed, every timeout, and what leaves the deployment:** [docs/reference/inventories.md](docs/reference/inventories.md).

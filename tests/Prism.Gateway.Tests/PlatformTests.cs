@@ -24,8 +24,8 @@ public sealed class BuildSmokeTests
     public void The_core_assembly_loads() => Core.GetName().Name.Should().Be("Prism.Gateway");
 
     [Fact]
-    public void It_targets_net10() =>
-        Core.GetCustomAttribute<TargetFrameworkAttribute>()!.FrameworkName.Should().Be(".NETCoreApp,Version=v10.0");
+    public void It_targets_net11() =>
+        Core.GetCustomAttribute<TargetFrameworkAttribute>()!.FrameworkName.Should().Be(".NETCoreApp,Version=v11.0");
 
     [Fact]
     public void Its_informational_version_carries_a_commit() =>
