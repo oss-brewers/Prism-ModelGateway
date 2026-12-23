@@ -316,7 +316,7 @@ public static class OpenAiWireMapper
     private static AITool ReadTool(JsonElement element)
     {
         var function = element.GetProperty("function");
-        var schema = function.TryGetProperty("parameters", out var p) ? p.Clone() : JsonDocument.Parse("""{"type":"object","properties":{}}""").RootElement;
+        var schema = function.TryGetProperty("parameters", out var p) ? p.Clone() : JsonElement.Parse("""{"type":"object","properties":{}}""");
         return AIFunctionFactory.CreateDeclaration(function.GetProperty("name").GetString()!,
             function.TryGetProperty("description", out var d) ? d.GetString() : null, schema);
     }

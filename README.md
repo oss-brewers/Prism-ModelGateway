@@ -42,7 +42,7 @@ The key is read from `Prism:Gateway:Secrets:anthropic`. [samples/QuickStart](sam
 
 ## Building and testing
 
-You need .NET SDK 10.0.4xx. The integration tests also need a container engine (Docker); they start PostgreSQL 17 themselves.
+You need .NET SDK 11.0.1xx (global.json pins 11.0.100). The integration tests also need a container engine (Docker); they start PostgreSQL 17 themselves.
 
 ```powershell
 ./build.ps1 build                 # warnings are errors

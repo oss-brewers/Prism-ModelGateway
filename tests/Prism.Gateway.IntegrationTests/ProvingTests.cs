@@ -452,7 +452,7 @@ public sealed class TenantExportTests(PostgresFixture db)
             }
         }
 
-        return (files, JsonDocument.Parse(files["manifest.json"]).RootElement.Clone(), bytes);
+        return (files, JsonElement.Parse(files["manifest.json"]), bytes);
     }
 
     private static string[] Lines(string text) => text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
@@ -469,7 +469,7 @@ public sealed class TenantExportTests(PostgresFixture db)
             var lines = Lines(files[$"{table}.ndjson"]);
             lines.Should().HaveCount((int)await Proving.CountAsync(db.OwnerConnectionString, table, tenant), table);
             lines.Should().NotBeEmpty(table);
-            lines.Select(l => JsonDocument.Parse(l).RootElement.GetProperty("tenant_id").GetString()).Should().OnlyContain(t => t == tenant, table);
+            lines.Select(l => JsonElement.Parse(l).GetProperty("tenant_id").GetString()).Should().OnlyContain(t => t == tenant, table);
         }
 
         string.Concat(files.Values).Should().NotContain(other);
@@ -504,7 +504,7 @@ public sealed class TenantExportTests(PostgresFixture db)
             Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content))).Should().BeEquivalentTo(file.GetProperty("sha256").GetString());
         }
 
-        var record = JsonDocument.Parse(Lines(files["usage_records.ndjson"])[0]).RootElement;
+        var record = JsonElement.Parse(Lines(files["usage_records.ndjson"])[0]);
         record.GetProperty("format_version").GetInt32().Should().Be(UsageRecord.CurrentFormatVersion);
         record.GetProperty("input_tokens").GetInt64().Should().Be(60);
     }

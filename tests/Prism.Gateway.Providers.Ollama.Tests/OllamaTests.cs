@@ -47,7 +47,7 @@ public sealed class OllamaProviderTests
         descriptor!.Kind.Should().Be(ModelKind.Chat);
         descriptor.ContextWindow.Should().Be(131072);
         descriptor.Capabilities.Should().HaveFlag(ModelCapabilities.Tools);
-        var embedding = OllamaModelProvider.ToDescriptor(new ModelRef("c", "e"), JsonDocument.Parse("""{"capabilities":["embedding"],"model_info":{"bert.embedding_length":768,"bert.context_length":2048}}""").RootElement);
+        var embedding = OllamaModelProvider.ToDescriptor(new ModelRef("c", "e"), JsonElement.Parse("""{"capabilities":["embedding"],"model_info":{"bert.embedding_length":768,"bert.context_length":2048}}"""));
         (embedding.Kind, embedding.EmbeddingDimensions).Should().Be((ModelKind.Embedding, 768));
     }
 
@@ -187,11 +187,11 @@ public sealed class OllamaServerApiTests
     public void Vision_and_thinking_become_capabilities_and_an_embedding_model_has_its_size()
     {
         var chat = OllamaModelProvider.ToDescriptor(new ModelRef("c", "m"),
-            JsonDocument.Parse("""{"capabilities":["completion","vision","thinking"],"model_info":{"x.context_length":8192}}""").RootElement);
+            JsonElement.Parse("""{"capabilities":["completion","vision","thinking"],"model_info":{"x.context_length":8192}}"""));
         chat.Capabilities.Should().HaveFlag(ModelCapabilities.ImageInput).And.HaveFlag(ModelCapabilities.Reasoning).And.HaveFlag(ModelCapabilities.Streaming);
         (chat.Kind, chat.ContextWindow, chat.EmbeddingDimensions).Should().Be((ModelKind.Chat, 8192, null));
 
-        var bare = OllamaModelProvider.ToDescriptor(new ModelRef("c", "m"), JsonDocument.Parse("{}").RootElement);
+        var bare = OllamaModelProvider.ToDescriptor(new ModelRef("c", "m"), JsonElement.Parse("{}"));
         (bare.Kind, bare.ContextWindow).Should().Be((ModelKind.Chat, null));
     }
 

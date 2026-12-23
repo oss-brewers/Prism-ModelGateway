@@ -37,7 +37,7 @@ public sealed class MoreSampleTests
 
     private static async Task<string> RunAsync(string sample)
     {
-        var dll = Path.Combine(Samples.Root, "samples", sample, "bin", "Debug", "net10.0", $"{sample}.dll");
+        var dll = Path.Combine(Samples.Root, "samples", sample, "bin", "Debug", "net11.0", $"{sample}.dll");
         File.Exists(dll).Should().BeTrue("the sample is built with the tests");
         var start = new ProcessStartInfo("dotnet", $"\"{dll}\"") { RedirectStandardOutput = true, RedirectStandardError = true };
         using var process = Process.Start(start)!;

@@ -14,13 +14,18 @@ public sealed class OpenApiDocumentTests
     [Fact]
     public async Task The_openapi_document_of_the_model_and_management_routes_matches_the_committed_one()
     {
-        await using var server = await ServerFixture.StartAsync(services: s => s.AddOpenApi(o => o.AddDocumentTransformer((document, _, _) =>
+        await using var server = await ServerFixture.StartAsync(services: s => s.AddOpenApi(o =>
         {
-            document.Info.Title = "Prism Gateway";
-            document.Info.Version = "1.0";
-            document.Info.Description = "The model routes (/v1) and the management routes (/manage) of Prism.Gateway.Server.";
-            return Task.CompletedTask;
-        })), map: app => app.MapOpenApi());
+            // ASP.NET Core 11 writes OpenAPI 3.2 by default; the published document stays on 3.1, which the console's type generator and most tools read.
+            o.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
+            o.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = "Prism Gateway";
+                document.Info.Version = "1.0";
+                document.Info.Description = "The model routes (/v1) and the management routes (/manage) of Prism.Gateway.Server.";
+                return Task.CompletedTask;
+            });
+        }), map: app => app.MapOpenApi());
         var document = JsonNode.Parse(await server.Client.GetStringAsync("/openapi/v1.json"))!.AsObject();
         document.Remove("servers"); // the test server's address
         var actual = document.ToJsonString(new JsonSerializerOptions { WriteIndented = true }).ReplaceLineEndings("\n") + "\n";

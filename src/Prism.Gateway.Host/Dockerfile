@@ -9,9 +9,10 @@
 #   the tool                             docker run ... --entrypoint prism-gateway ghcr.io/oss-brewers/prism-modelgateway migrate
 #   the console under /ui                Prism__Gateway__Host__WebUI=true
 #
-# The build stage pins an SDK of the feature band global.json asks for (10.0.4xx); the floating sdk:10.0 tag is an older band.
-ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:10.0.405
-ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/aspnet:10.0
+# The build stage pins the SDK global.json asks for (11.0.100, feature band 11.0.1xx), so that the image builds with the SDK a developer has;
+# the runtime stage floats on the 11.0 line to take its patches.
+ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0.100
+ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/aspnet:11.0
 ARG NODE_IMAGE=node:22.23.5-alpine
 
 # ---------------------------------------------------------------- the operator console (src/Prism.Gateway.WebUI)

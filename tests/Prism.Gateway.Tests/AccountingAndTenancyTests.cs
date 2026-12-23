@@ -583,7 +583,7 @@ public sealed class GatewayAdministrationTests
             var lines = (await records.ReadToEndAsync()).Split('\n', StringSplitOptions.RemoveEmptyEntries);
             lines.Should().HaveCount(3).And.OnlyContain(l => l.Contains("\"tenant_id\":\"tenant-a\""));
             using var manifest = new StreamReader(zip.GetEntry("manifest.json")!.Open());
-            JsonDocument.Parse(await manifest.ReadToEndAsync()).RootElement.GetProperty("format").GetString().Should().Be("prism-gateway-tenant-export");
+            JsonElement.Parse(await manifest.ReadToEndAsync()).GetProperty("format").GetString().Should().Be("prism-gateway-tenant-export");
         }
 
         var deletion = await host.Administration.DeleteTenantAsync(GatewayTestHost.Operator, "tenant-a", default);

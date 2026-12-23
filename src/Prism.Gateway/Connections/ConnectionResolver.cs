@@ -96,7 +96,7 @@ internal static class ParameterConversion
         {
             try
             {
-                additional[key] = JsonDocument.Parse(value).RootElement.Clone();
+                additional[key] = JsonElement.Parse(value);
             }
             catch (JsonException)
             {

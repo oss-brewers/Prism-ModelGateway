@@ -369,7 +369,7 @@ public sealed class CapabilityCheckTests
         {
             case "tools": options.Tools = [AIFunctionFactory.Create(() => 1, "f")]; break;
             case "parallel": options.AllowMultipleToolCalls = true; break;
-            case "schema": options.ResponseFormat = ChatResponseFormat.ForJsonSchema(JsonDocument.Parse("""{"type":"object"}""").RootElement, "s"); break;
+            case "schema": options.ResponseFormat = ChatResponseFormat.ForJsonSchema(JsonElement.Parse("""{"type":"object"}"""), "s"); break;
             case "image": messages[0].Contents.Add(new DataContent(new byte[] { 1, 2 }, "image/png")); break;
             case "file": messages[0].Contents.Add(new DataContent(new byte[] { 1, 2 }, "application/pdf")); break;
             case "cache": options.AdditionalProperties = new() { [GatewayKeys.PromptCacheHint] = true }; break;

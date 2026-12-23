@@ -48,7 +48,7 @@ function Get-TestProjects([string] $Pattern = '*') {
 
 # The test executable of a project: the apphost has no extension outside Windows.
 function Get-TestExecutable([string] $Name) {
-    Join-Path "tests/$Name/bin/$Configuration/net10.0" ($IsWindows ? "$Name.exe" : $Name)
+    Join-Path "tests/$Name/bin/$Configuration/net11.0" ($IsWindows ? "$Name.exe" : $Name)
 }
 
 # Runs one test project's executable, filtered by the trait Category (design 10, section 2).

@@ -114,7 +114,7 @@ public sealed class QuirksChatClientTests
     {
         var inner = new ScriptedChatClient(ScriptedResponse.WithText("ok"));
         var client = new QuirksChatClient(inner, new Quirks(true, true, false, null));
-        var options = new ChatOptions { Tools = [AIFunctionFactory.Create(() => 1, "f")], ResponseFormat = ChatResponseFormat.ForJsonSchema(System.Text.Json.JsonDocument.Parse("{}").RootElement) };
+        var options = new ChatOptions { Tools = [AIFunctionFactory.Create(() => 1, "f")], ResponseFormat = ChatResponseFormat.ForJsonSchema(System.Text.Json.JsonElement.Parse("{}")) };
         await client.GetResponseAsync("x", options);
         inner.Requests.Single().Options!.Tools.Should().BeNull();
         inner.Requests.Single().Options!.ResponseFormat.Should().Be(ChatResponseFormat.Json);

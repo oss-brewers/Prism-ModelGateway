@@ -47,7 +47,7 @@ public sealed partial class EgressInventoryTests
             var events = await stream.Content.ReadAsStringAsync();
             stream.StatusCode.Should().Be(HttpStatusCode.OK, events);
             var text = string.Concat(events.Split('\n').Where(l => l.StartsWith("data: {", StringComparison.Ordinal))
-                .Select(l => JsonDocument.Parse(l[6..]).RootElement.GetProperty("choices"))
+                .Select(l => JsonElement.Parse(l[6..]).GetProperty("choices"))
                 .Where(c => c.GetArrayLength() > 0 && c[0].GetProperty("delta").TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String)
                 .Select(c => c[0].GetProperty("delta").GetProperty("content").GetString()));
             text.Should().Be(ReferenceHostDeployment.StreamedText);
@@ -101,7 +101,7 @@ public sealed partial class EgressInventoryTests
         using var response = await host.Http.SendAsync(host.Request(method, path, token, body));
         var text = await response.Content.ReadAsStringAsync();
         response.IsSuccessStatusCode.Should().BeTrue($"{method} {path} answered {(int)response.StatusCode}: {text}");
-        return JsonDocument.Parse(text).RootElement.Clone();
+        return JsonElement.Parse(text);
     }
 
     private static async Task<HttpStatusCode> Status(ReferenceHostDeployment host, HttpMethod method, string path, string token, object? body = null)

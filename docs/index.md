@@ -9,7 +9,7 @@ Prism Gateway is the model access layer of the Prism AI suite. Your code asks `I
 
 ## Install
 
-The packages target .NET 10.
+The packages target .NET 11.
 
 ```powershell
 dotnet add package PrismAI.Gateway                     # the engine; brings PrismAI.Gateway.Abstractions

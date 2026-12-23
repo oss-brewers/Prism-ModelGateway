@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.1.2",
   "info": {
     "title": "Prism Gateway",
     "description": "The model routes (/v1) and the management routes (/manage) of Prism.Gateway.Server.",
@@ -1323,10 +1323,10 @@
   },
   "tags": [
     {
-      "name": "Models"
+      "name": "Management"
     },
     {
-      "name": "Management"
+      "name": "Models"
     }
   ]
 }
