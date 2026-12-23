@@ -1,19 +1,20 @@
-# The pipeline of Prism Gateway (implementation/00-solution-structure-and-bootstrap.md, section 9; WP-0.2, WP-7.5, WP-7.8).
-# Every step calls build.ps1, so a developer runs the same commands locally.
+# The pipeline of Prism Gateway (WP-0.2, WP-7.5, WP-7.8). Every step calls build.ps1, so a developer runs the same commands locally.
 #
-# This repository is published from the Prism-Gateway folder of the Prism-AI monorepo. This copy differs from the
-# monorepo's .github/workflows/prism-gateway.yml only in paths, and in leaving out the downstream Prism-Agents job,
-# which needs the monorepo.
+# This repository is published from the Prism-Gateway folder of the Prism-AI monorepo, whose .github/workflows/prism-gateway.yml this file
+# follows with paths relative to this repository's root. It leaves out what needs the rest of the monorepo: the plan and requirements
+# (docs/Prism-Gateway there), so the status, documentation and release checks, and the downstream Prism-Agents job. It adds publish-image:
+# the package ghcr.io/oss-brewers/prism-modelgateway is linked to this repository, so this repository's token pushes it.
 #
 #   Pull request / push to master   the pull-request job
 #   Nightly (02:00 UTC)             the pull-request job, the PostgreSQL, Microsoft.Extensions.AI and platform matrices,
-#                                   pack-local, the vulnerability scan
+#                                   pack-local, the vulnerability scan, mutation, the Ollama suites
 #   Weekly (Sunday 04:00 UTC)       the bench placeholder
-#   Tag gateway-v*                  everything nightly runs, then pack, the bill of materials and release-check
+#   Tag gateway-v*                  everything nightly runs, then pack and the bill of materials
+#   Push to master, tag gateway-v*  publish-image: the image to ghcr.io/oss-brewers/prism-modelgateway (:sha-<short>, :edge on master;
+#                                   :<version>, and :latest for a release that is not a pre-release, on a tag)
 #
-# Not yet available, so no job runs them (see implementation/STATUS.md):
+# Not yet available, so no job runs them (see docs/implementation/STATUS.md in the Prism-AI monorepo):
 #   test-parity  waits for the frozen kits of Prism-RAG (WP-0.7)
-#   mutation     waits for the Stryker tool manifest (WP-0.2)
 #   bench        waits for the Perf tier and the reference deployment (WP-7.4); the weekly job is a placeholder
 #   signing      waits for a code-signing certificate in the repository secrets (WP-7.8)
 
@@ -107,8 +108,13 @@ jobs:
           }
       - name: licences
         run: ./build.ps1 licences
-      - name: status
-        run: ./build.ps1 status
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/Prism.Gateway.WebUI/package-lock.json
+      - name: the operator console (types, tests, licences, build; WP-6.9)
+        run: ./build.ps1 webui
       - name: upload test results and coverage
         if: always()
         uses: actions/upload-artifact@v4
@@ -232,10 +238,159 @@ jobs:
         run: ./build.ps1 vulnerability
       - name: pack-local
         run: ./build.ps1 pack-local
+      - name: the third-party sample against the packages (WP-2.7)
+        run: ./build.ps1 test-sample-packages
       - uses: actions/upload-artifact@v4
         with:
           name: local-feed
           path: build/local-feed/*.nupkg
+
+  image:
+    name: Reference host image, built and scanned
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier == 'nightly') ||
+      startsWith(github.ref, 'refs/tags/gateway-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the image (WP-6.5)
+        run: ./build.ps1 image
+      - name: scan the image (High and Critical with a fix available fail)
+        run: |
+          # Trivy from its own image, pinned, so that no third-party action runs with the repository's token.
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "${{ runner.temp }}/trivy:/root/.cache/trivy" `
+            aquasec/trivy:0.77.0 image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress prism-gateway:dev
+          if ($LASTEXITCODE -ne 0) { throw 'The image has High or Critical vulnerabilities with a fix available.' }
+
+  mutation:
+    name: Mutation (Stryker)
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier == 'nightly') ||
+      startsWith(github.ref, 'refs/tags/gateway-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: mutation (every area of build/mutation-scope.json at 70% or more)
+        run: ./build.ps1 mutation
+      - name: upload the mutation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: TestResults/mutation/
+          if-no-files-found: ignore
+
+  ollama:
+    name: Ollama suites on the reference models
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tier == 'nightly') ||
+      startsWith(github.ref, 'refs/tags/gateway-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PRISM_GATEWAY_OLLAMA_ENDPOINT: http://127.0.0.1:11434/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: cache the reference models
+        uses: actions/cache@v4
+        with:
+          path: ~/.ollama-models
+          # The digests are pinned in tests/Prism.Gateway.Providers.Ollama.Tests/OllamaLiveTests.cs: a change there pulls again.
+          key: ollama-models-${{ hashFiles('tests/Prism.Gateway.Providers.Ollama.Tests/OllamaLiveTests.cs') }}
+      - name: start Ollama and pull the reference models
+        run: |
+          New-Item -ItemType Directory -Force ~/.ollama-models | Out-Null
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 -v "$(Resolve-Path ~/.ollama-models):/root/.ollama" ollama/ollama:0.40.21
+          foreach ($i in 1..30) { try { Invoke-RestMethod http://127.0.0.1:11434/api/version | Out-Null; break } catch { Start-Sleep 2 } }
+          foreach ($model in 'llama3.2:3b', 'nomic-embed-text') { docker exec ollama ollama pull $model; if ($LASTEXITCODE -ne 0) { throw "pull of $model failed" } }
+      - name: the Ollama suites, scripted and live
+        run: ./build.ps1 test-conformance -Project Prism.Gateway.Providers.Ollama.Tests
+
+  # ---------------------------------------------------------------- the image (deploy/publish-image.ps1 does the same by hand)
+  publish-image:
+    name: Publish the image to GitHub Container Registry
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/gateway-v'))
+    needs: [pull-request]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/oss-brewers/prism-modelgateway
+    steps:
+      - uses: actions/checkout@v4
+      - name: version and tags
+        id: tags
+        run: |
+          $short = '${{ github.sha }}'.Substring(0, 7)
+          $tags = @("$($env:IMAGE):sha-$short")
+          if ('${{ github.ref }}' -eq 'refs/heads/master') {
+            $base = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+            $version = "$base+sha.$short"
+            $tags += "$($env:IMAGE):edge"
+          } else {
+            $version = '${{ github.ref_name }}' -replace '^gateway-v', ''
+            if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "The tag ${{ github.ref_name }} is not gateway-v<semver>" }
+            $tags += "$($env:IMAGE):$version"
+            if ($version -notmatch '-') { $tags += "$($env:IMAGE):latest" }   # a pre-release does not move :latest
+          }
+          Write-Host "Version $version; tags: $($tags -join ', ')"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tags=$($tags -join ' ')" >> $env:GITHUB_OUTPUT
+          "first=$($tags[0])" >> $env:GITHUB_OUTPUT
+      - name: build
+        run: |
+          $tagArguments = @('${{ steps.tags.outputs.tags }}' -split ' ' | ForEach-Object { '-t', $_ })
+          docker build --pull -f src/Prism.Gateway.Host/Dockerfile @tagArguments `
+            --build-arg "VERSION=${{ steps.tags.outputs.version }}" --build-arg "REVISION=${{ github.sha }}" `
+            --build-arg "CREATED=$([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))" .
+          if ($LASTEXITCODE -ne 0) { throw 'docker build failed' }
+      - name: scan before pushing (High and Critical with a fix available fail)
+        run: |
+          # Trivy from its own image, pinned, so that no third-party action runs with the repository's token.
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "${{ runner.temp }}/trivy:/root/.cache/trivy" `
+            aquasec/trivy:0.77.0 image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress '${{ steps.tags.outputs.first }}'
+          if ($LASTEXITCODE -ne 0) { throw 'The image has High or Critical vulnerabilities with a fix available; nothing was pushed.' }
+      - name: log in to ghcr.io
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $env:TOKEN | docker login ghcr.io --username '${{ github.actor }}' --password-stdin
+          if ($LASTEXITCODE -ne 0) { throw 'docker login failed' }
+      - name: push
+        run: |
+          foreach ($tag in '${{ steps.tags.outputs.tags }}' -split ' ') {
+            docker push $tag
+            if ($LASTEXITCODE -ne 0) { throw "docker push $tag failed" }
+          }
+          docker image inspect '${{ steps.tags.outputs.first }}' --format '{{index .RepoDigests 0}}'
+      - name: log out
+        if: always()
+        run: docker logout ghcr.io
 
   # ---------------------------------------------------------------- weekly
   bench:
@@ -253,7 +408,7 @@ jobs:
   release:
     name: Release ${{ github.ref_name }}
     if: startsWith(github.ref, 'refs/tags/gateway-v')
-    needs: [pull-request, postgres, extensions-ai, platforms, pack-and-scan]
+    needs: [pull-request, postgres, extensions-ai, platforms, pack-and-scan, image, mutation, ollama, publish-image]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -283,7 +438,7 @@ jobs:
       - name: vulnerability scan
         run: ./build.ps1 vulnerability
       - name: release check
-        run: ./build.ps1 release-check
+        run: Write-Host '::notice title=Release check::release-check reads the plan and the requirements, which are in the Prism-AI monorepo; run it there before tagging.'
       - name: signing (placeholder)
         run: Write-Host '::notice title=Signing placeholder::Packages are not signed yet; signing needs a code-signing certificate in the repository secrets (WP-7.8).'
       - uses: actions/upload-artifact@v4
