@@ -12,7 +12,7 @@ Prism Gateway is the one path from a Prism product to a language model. A produc
 
 It is a set of .NET libraries built on `Microsoft.Extensions.AI`, which supplies the model interfaces. A product embeds it. A deployment gains no new service.
 
-Before this document, model access had three homes in the Prism AI suite. Prism-RAG has a model gateway that is built. Prism-Agents specified one, to be extracted from Prism-RAG's. Prism AI Workflow has a model node with pricing of its own. The owner decided on 2026-12-22 that model access is a component of its own, which every Prism product uses (decision G1). The [suite architecture](../../architecture/prism-suite-architecture.md) names one owner for every concern, and this component is now the owner of model access, usage and cost.
+Before this document, model access had three homes in the Prism AI suite. Prism-RAG has a model gateway that is built. Prism-Agents specified one, to be extracted from Prism-RAG's. Prism AI Workflow has a model node with pricing of its own. The owner decided on 2026-12-22 that model access is a component of its own, which every Prism product uses (decision G1). The [suite architecture](../../docs/architecture/prism-suite-architecture.md) names one owner for every concern, and this component is now the owner of model access, usage and cost.
 
 Version 1.0 is not written from nothing. It is extracted from the model gateway that Prism-RAG already has (decision G8).
 
@@ -375,7 +375,7 @@ Version 1.0 is ready when all of these hold:
 
 | # | Question | Requirements affected |
 |---|---|---|
-| 1 | Is the gateway a fourth product of the suite with its own repository and release, or a shared component that is released with one of the three? A repository of its own is assumed. | GW-ADP-4 |
+| 1 | Is the gateway a fourth product of the suite with a release of its own, or a shared component that is released with one of the three? It lives in the suite's one repository, beside the three products, and a release of its own is assumed. | GW-ADP-4 |
 | 2 | Is reranking in version 1.0? `Microsoft.Extensions.AI` has no interface for it, so the gateway would define one. | GW-PRV-11 |
 | 3 | Where do a tenant's connections live when Prism-RAG is the host: in Prism-RAG's own tables, supplied through an interface, as assumed, or in the gateway's? | GW-PRV-5, GW-TEN-2 |
 | 4 | Is losing up to two seconds of usage records on a crash acceptable, in return for a call that never waits for the ledger? The alternative is a write for every call before it returns. | GW-USE-5, GW-NFR-REL-3 |
@@ -391,7 +391,7 @@ Version 1.0 is ready when all of these hold:
 
 ## 15. References
 
-- The Prism AI suite: [strategic product architecture](../../architecture/prism-suite-architecture.md) and [simplification plan](../../architecture/prism-suite-simplification-plan.md).
+- The Prism AI suite: [strategic product architecture](../../docs/architecture/prism-suite-architecture.md) and [simplification plan](../../docs/design-changes/prism-suite-simplification-plan.md).
 - Prism-Agents: [system requirements](../../Prism-Agents/requirements/system-requirements.md), sections 7.2 and 7.19.
 - This component: [architecture](../architecture/prism-gateway-architecture.md) and [design](../design/README.md).
 - `Microsoft.Extensions.AI`: <https://learn.microsoft.com/dotnet/ai/microsoft-extensions-ai>.

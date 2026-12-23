@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 806" width="1340" height="806" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Four deployment shapes of Prism Gateway: embedded in one product, with in-memory stores or none; one process that holds several Prism products with one registration of the gateway and PostgreSQL, which is the suite's Minimal profile; several processes that share one ledger in PostgreSQL; and, as an option, a host of its own that serves chat and embeddings over HTTP in OpenAI's form.">
+<title>Prism Gateway: deployment shapes</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151"/></marker><marker id="arrf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker><marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1D4ED8"/></marker><marker id="arrw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B45309"/></marker><marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6D28D9"/></marker><marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B91C1C"/></marker><marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#047857"/></marker><marker id="arrt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0F766E"/></marker></defs>
+<rect x="0" y="0" width="1340" height="806" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text x="36.0" y="46.0" font-size="22" fill="#111827" font-weight="700" text-anchor="start">Deployment shapes</text>
+<text x="36.0" y="70.0" font-size="13.5" fill="#4B5563" font-weight="normal" text-anchor="start">The same libraries in all four. No shape adds a service that a deployment must run, and the fourth is optional.</text>
+<rect x="36.0" y="100.0" width="305.0" height="598.0" rx="14" fill="#FAFAFB" stroke="#D1D5DB" stroke-width="1.2"/>
+<circle cx="64.0" cy="130.0" r="13" fill="#0F766E"/>
+<text x="64.0" y="134.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+<text x="86.0" y="135.0" font-size="15" fill="#111827" font-weight="700" text-anchor="start">Embedded in one product</text>
+<text x="58.0" y="160.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">development, tests, a product used alone</text>
+<rect x="357.0" y="100.0" width="305.0" height="598.0" rx="14" fill="#FAFAFB" stroke="#D1D5DB" stroke-width="1.2"/>
+<circle cx="385.0" cy="130.0" r="13" fill="#0F766E"/>
+<text x="385.0" y="134.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+<text x="407.0" y="135.0" font-size="15" fill="#111827" font-weight="700" text-anchor="start">One process, several products</text>
+<text x="379.0" y="160.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">the suite's Minimal profile</text>
+<rect x="678.0" y="100.0" width="305.0" height="598.0" rx="14" fill="#FAFAFB" stroke="#D1D5DB" stroke-width="1.2"/>
+<circle cx="706.0" cy="130.0" r="13" fill="#0F766E"/>
+<text x="706.0" y="134.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+<text x="728.0" y="135.0" font-size="15" fill="#111827" font-weight="700" text-anchor="start">Several processes, one ledger</text>
+<text x="700.0" y="160.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">the suite's Standard and Scale profiles</text>
+<rect x="999.0" y="100.0" width="305.0" height="598.0" rx="14" fill="#FAFAFB" stroke="#D1D5DB" stroke-width="1.2"/>
+<circle cx="1027.0" cy="130.0" r="13" fill="#0F766E"/>
+<text x="1027.0" y="134.0" font-size="11" fill="#FFFFFF" font-weight="700" text-anchor="middle">4</text>
+<text x="1049.0" y="135.0" font-size="15" fill="#111827" font-weight="700" text-anchor="start">A host of its own, over HTTP</text>
+<text x="1021.0" y="160.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">optional: for callers that are not .NET</text>
+<rect x="58.0" y="182.0" width="261.0" height="148.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="72.0" y="206.0" font-size="13" fill="#111827" font-weight="700" text-anchor="start">Host process</text>
+<text x="305.0" y="206.0" font-size="11.5" fill="#4B5563" font-weight="normal" text-anchor="end">one</text>
+<rect x="72.0" y="218.0" width="187.4" height="22.0" rx="11.0" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1"/>
+<text x="165.7" y="233.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">your application, or one product</text>
+<rect x="72.0" y="244.0" width="128.0" height="22.0" rx="11.0" fill="#F0FDFA" stroke="#0F766E" stroke-width="1"/>
+<text x="136.0" y="259.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">Prism Gateway core</text>
+<rect x="72.0" y="270.0" width="121.3" height="22.0" rx="11.0" fill="#F0FDFA" stroke="#0F766E" stroke-width="1"/>
+<text x="132.7" y="285.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">a provider package</text>
+<rect x="72.0" y="296.0" width="175.4" height="22.0" rx="11.0" fill="#F0FDFA" stroke="#0F766E" stroke-width="1"/>
+<text x="159.7" y="311.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">in-memory stores, or no store</text>
+<rect x="58.0" y="386.0" width="261.0" height="50.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="188.5" y="415.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle">Model provider, or the scripted fake</text>
+<line x1="188.5" y1="332.0" x2="188.5" y2="383.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<text x="58.0" y="476.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">No service besides a model provider. Usage</text>
+<text x="58.0" y="493.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">goes to the caller and to the registered sinks.</text>
+<text x="58.0" y="510.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">With the in-memory stores a quota holds within</text>
+<text x="58.0" y="527.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">the process, and is lost at a restart.</text>
+<text x="58.0" y="612.0" font-size="12" fill="#111827" font-weight="700" text-anchor="start">Packages</text>
+<text x="58.0" y="632.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">PrismAI.Gateway</text>
+<text x="58.0" y="648.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">PrismAI.Gateway.Providers.*</text>
+<text x="58.0" y="664.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">PrismAI.Gateway.Testing (the fake)</text>
+<rect x="379.0" y="182.0" width="261.0" height="148.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="393.0" y="206.0" font-size="13" fill="#111827" font-weight="700" text-anchor="start">Host process</text>
+<text x="626.0" y="206.0" font-size="11.5" fill="#4B5563" font-weight="normal" text-anchor="end">one</text>
+<rect x="393.0" y="218.0" width="79.0" height="22.0" rx="11.0" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1"/>
+<text x="432.5" y="233.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">Prism-RAG</text>
+<rect x="393.0" y="244.0" width="92.4" height="22.0" rx="11.0" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1"/>
+<text x="439.2" y="259.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">Prism-Agents</text>
+<rect x="393.0" y="270.0" width="119.8" height="22.0" rx="11.0" fill="#FFFBEB" stroke="#B45309" stroke-width="1"/>
+<text x="452.9" y="285.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">Prism AI Workflow</text>
+<rect x="393.0" y="296.0" width="190.6" height="22.0" rx="11.0" fill="#F0FDFA" stroke="#0F766E" stroke-width="1"/>
+<text x="488.3" y="311.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">Prism Gateway: one registration</text>
+<path d="M379.0 380 V454 a75.0 14 0 0 0 150 0 V380" fill="#F3F4F6" stroke="#374151" stroke-width="1.5"/>
+<ellipse cx="454" cy="380" rx="75.0" ry="14" fill="#E5E7EB" stroke="#374151" stroke-width="1.5"/>
+<text x="454.0" y="416.0" font-size="13.5" fill="#111827" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<rect x="398.4" y="428.0" width="109.2" height="20.0" rx="10.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1"/>
+<text x="453.0" y="442.0" font-size="11" fill="#0F766E" font-weight="normal" text-anchor="middle" font-family="Cascadia Mono, Consolas, Menlo, monospace">prism_gateway</text>
+<rect x="543.0" y="386.0" width="97.0" height="50.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="591.5" y="415.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle">Provider</text>
+<line x1="454.0" y1="332.0" x2="454.0" y2="364.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="591.5" y1="332.0" x2="591.5" y2="383.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<text x="379.0" y="496.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">One registration, one set of connections, one</text>
+<text x="379.0" y="513.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">ledger. A second call of AddPrismGateway</text>
+<text x="379.0" y="530.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">adds nothing, and a tenant's quota counts the</text>
+<text x="379.0" y="547.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">calls of every product.</text>
+<text x="379.0" y="612.0" font-size="12" fill="#111827" font-weight="700" text-anchor="start">Packages</text>
+<text x="379.0" y="632.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">+ PrismAI.Gateway.Stores.PostgreSql</text>
+<text x="379.0" y="648.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">+ PrismAI.Gateway.Cli (migrate)</text>
+<rect x="708.0" y="190.0" width="253.0" height="140.0" rx="10" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.2"/>
+<rect x="700.0" y="182.0" width="253.0" height="140.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="714.0" y="206.0" font-size="13" fill="#111827" font-weight="700" text-anchor="start">Host process</text>
+<text x="939.0" y="206.0" font-size="11.5" fill="#4B5563" font-weight="normal" text-anchor="end">two or more</text>
+<rect x="714.0" y="218.0" width="141.8" height="22.0" rx="11.0" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1"/>
+<text x="784.9" y="233.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">one product, or several</text>
+<rect x="714.0" y="244.0" width="102.1" height="22.0" rx="11.0" fill="#F0FDFA" stroke="#0F766E" stroke-width="1"/>
+<text x="765.0" y="259.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">Prism Gateway</text>
+<rect x="714.0" y="270.0" width="181.7" height="22.0" rx="11.0" fill="#F0FDFA" stroke="#0F766E" stroke-width="1"/>
+<text x="804.8" y="285.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">its own caches and rate limits</text>
+<path d="M700.0 380 V454 a75.0 14 0 0 0 150 0 V380" fill="#F3F4F6" stroke="#374151" stroke-width="1.5"/>
+<ellipse cx="775" cy="380" rx="75.0" ry="14" fill="#E5E7EB" stroke="#374151" stroke-width="1.5"/>
+<text x="775.0" y="416.0" font-size="13.5" fill="#111827" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<rect x="719.4" y="428.0" width="109.2" height="20.0" rx="10.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1"/>
+<text x="774.0" y="442.0" font-size="11" fill="#0F766E" font-weight="normal" text-anchor="middle" font-family="Cascadia Mono, Consolas, Menlo, monospace">prism_gateway</text>
+<rect x="864.0" y="386.0" width="97.0" height="50.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="912.5" y="415.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle">Provider</text>
+<line x1="775.0" y1="332.0" x2="775.0" y2="364.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="912.5" y1="332.0" x2="912.5" y2="383.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<text x="700.0" y="496.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">Shared through PostgreSQL: the ledger, the</text>
+<text x="700.0" y="513.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">quota counters and tenants' settings. Kept in</text>
+<text x="700.0" y="530.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">each process: caches, rate-limit buckets and</text>
+<text x="700.0" y="547.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">the recorder's channel.</text>
+<text x="700.0" y="612.0" font-size="12" fill="#111827" font-weight="700" text-anchor="start">Packages</text>
+<text x="700.0" y="632.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">the same packages</text>
+<text x="700.0" y="648.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">in every process</text>
+<rect x="1021.0" y="182.0" width="261.0" height="40.0" rx="10" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1151.5" y="207.0" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle">Any client of OpenAI's API</text>
+<line x1="1151.5" y1="224.0" x2="1151.5" y2="249.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<text x="1161.5" y="241.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start">HTTP, with streaming</text>
+<rect x="1021.0" y="252.0" width="261.0" height="122.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="1035.0" y="276.0" font-size="13" fill="#111827" font-weight="700" text-anchor="start">Gateway host</text>
+<text x="1268.0" y="276.0" font-size="11.5" fill="#4B5563" font-weight="normal" text-anchor="end">one or more</text>
+<rect x="1035.0" y="288.0" width="121.3" height="22.0" rx="11.0" fill="#F0FDFA" stroke="#0F766E" stroke-width="1"/>
+<text x="1095.7" y="303.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">the server package</text>
+<rect x="1035.0" y="314.0" width="151.7" height="22.0" rx="11.0" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1"/>
+<text x="1110.8" y="329.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">the host's authentication</text>
+<rect x="1035.0" y="340.0" width="128.0" height="22.0" rx="11.0" fill="#F0FDFA" stroke="#0F766E" stroke-width="1"/>
+<text x="1099.0" y="355.1" font-size="11.5" fill="#111827" font-weight="normal" text-anchor="middle">Prism Gateway core</text>
+<path d="M1021.0 410 V484 a75.0 14 0 0 0 150 0 V410" fill="#F3F4F6" stroke="#374151" stroke-width="1.5"/>
+<ellipse cx="1096" cy="410" rx="75.0" ry="14" fill="#E5E7EB" stroke="#374151" stroke-width="1.5"/>
+<text x="1096.0" y="446.0" font-size="13.5" fill="#111827" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<rect x="1040.4" y="458.0" width="109.2" height="20.0" rx="10.0" fill="#FFFFFF" stroke="#0F766E" stroke-width="1"/>
+<text x="1095.0" y="472.0" font-size="11" fill="#0F766E" font-weight="normal" text-anchor="middle" font-family="Cascadia Mono, Consolas, Menlo, monospace">prism_gateway</text>
+<rect x="1185.0" y="416.0" width="97.0" height="50.0" rx="10" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+<text x="1233.5" y="445.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle">Provider</text>
+<line x1="1096.0" y1="376.0" x2="1096.0" y2="394.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="1233.5" y1="376.0" x2="1233.5" y2="413.0" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+<text x="1021.0" y="526.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">Chat and embeddings in the form of OpenAI's</text>
+<text x="1021.0" y="543.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">API, under the same policy. The tenant comes</text>
+<text x="1021.0" y="560.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">from the caller's credential.</text>
+<text x="1021.0" y="612.0" font-size="12" fill="#111827" font-weight="700" text-anchor="start">Packages</text>
+<text x="1021.0" y="632.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">+ PrismAI.Gateway.Server (Should)</text>
+<text x="1021.0" y="648.0" font-size="11" fill="#4B5563" font-weight="normal" text-anchor="start" font-family="Cascadia Mono, Consolas, Menlo, monospace">+ a reference image (Could)</text>
+<rect x="36.0" y="732.0" width="16.0" height="16.0" rx="4" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+<text x="60.0" y="744.0" font-size="12" fill="#111827" font-weight="normal" text-anchor="start">Prism Gateway</text>
+<rect x="169.6" y="732.0" width="16.0" height="16.0" rx="4" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.5"/>
+<text x="193.6" y="744.0" font-size="12" fill="#111827" font-weight="normal" text-anchor="start">Prism-RAG</text>
+<rect x="279.0" y="732.0" width="16.0" height="16.0" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="303.0" y="744.0" font-size="12" fill="#111827" font-weight="normal" text-anchor="start">Prism-Agents</text>
+<rect x="402.5" y="732.0" width="16.0" height="16.0" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+<text x="426.5" y="744.0" font-size="12" fill="#111827" font-weight="normal" text-anchor="start">Prism AI Workflow</text>
+<text x="36.0" y="772.0" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">A consumer's code is the same in all four: it asks IModelGateway for a client. The step from one shape to the next is a change of packages and configuration.</text>
+</svg>
