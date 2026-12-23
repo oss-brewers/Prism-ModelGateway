@@ -1,5 +1,7 @@
 # 04 — Usage, Cost and Quotas
 
+> **Revised 2026-12-23:** section 7, sums use the roll-up only inside the span `rollup_state` says it covers, and fall back to the records after a late record; section 9, pending amounts are kept only while a quota gate is enabled; section 11, how `usage purge` drops partitions ([implementation/STATUS.md](../implementation/STATUS.md), section 4).
+
 This document specifies how Prism Gateway accounts for model calls: the usage record, how a call is metered, how cost is derived from the price table, how records reach the ledger without holding a call up, how usage is read, and how a tenant's quotas are applied. It satisfies sections 7.5 and 7.6 of the [requirements](../requirements/system-requirements.md), and GW-API-9, GW-NFR-REL-3 and GW-NFR-PERF-4.
 
 Code blocks are **contract sketches**: normative for names, shapes and semantics, not implementations. Every number in this document is a proposal, to be confirmed against a prototype.
@@ -292,7 +294,7 @@ public sealed record UsageSum
 | Sums | One `UsageSum` for each group of the dimensions asked for. `Day` is the UTC day. `Tenant` is valid across tenants only |
 | An unknown cost is never zero (GW-USE-2) | `Cost` adds up known costs alone. `UnpricedCalls` says how many calls are missing from it. A caller shows a sum whose `UnpricedCalls` is not 0 as a lower bound, and a sum whose `Cost` is null as unknown |
 | Currencies are never added | A group whose records have two currencies is returned as two sums |
-| Which table answers | A sum by day, kind, connection, model, feature or outcome reads `usage_daily` for every day that ended more than 24 hours ago, and `usage_records` for the time since. A sum that groups or filters by a tag reads `usage_records` alone |
+| Which table answers | A sum by day, kind, connection, model, feature or outcome reads `usage_daily` for every whole day that ended more than 24 hours ago and lies inside the span the roll-up covers, and `usage_records` for the rest. The covered span is in `rollup_state` (`first_since` to `covered_until`, [05](05-data-design.md), section 1), which the roll-up moves forward each time it runs. When a record of those days was recorded after the roll-up last ran (`recorded_at` at or after `covered_until`), the whole sum reads `usage_records`, since the roll-up has not seen it yet. A sum that groups or filters by a tag reads `usage_records` alone. `Prism:Gateway:Stores:PostgreSql:SumsFromRollup` (on by default) turns the roll-up off for reads |
 | Limits | A sum that reads records covers at most 92 days in one query and reaches back no further than the retention period of records. A sum from the roll-up reaches back as far as the roll-up is kept |
 | Permissions | `QueryAsync` and `SumAsync` need `gateway.usage.read` for the tenant. `SumAllTenantsAsync` needs `gateway.usage.read_all_tenants`, and each use of it is audited (GW-TEN-8). A record names users and sessions, which is why reading one is a permission and not a default |
 
@@ -304,7 +306,7 @@ public sealed record UsageSum
 | What a run does | It lists the pairs of tenant and day that have a record appended since the start of the run before, less one minute. For each pair, in that tenant's own transaction, it deletes the day's rows and inserts the day's groups again from `usage_records` |
 | Idempotent | A day is recomputed whole, so running twice, or on two instances by mistake, gives the same rows |
 | After a restart | A process that has not run the roll-up before looks back `RollupLookback`. An operator who needs older days recomputed raises that value for one start |
-| Late records | A record can be appended minutes after its call, after a retried flush. The next run recomputes its day. That is why a read takes a day from the roll-up only 24 hours after the day ended |
+| Late records | A record can be appended minutes after its call, after a retried flush. The next run recomputes its day. That is why a read takes a day from the roll-up only 24 hours after the day ended, and why a read that finds a record recorded after the last run reads the records instead |
 | Across tenants | The list of step one is read in the `system` scope, which reads and does not write. Every write is in one tenant's scope ([05](05-data-design.md), section 5) |
 | When it fails | The error is logged and the next run covers the same records. No call depends on the roll-up |
 
@@ -395,7 +397,7 @@ public sealed class QuotaExceededException : ModelException  // code "quota.exce
 | Rule | Detail |
 |---|---|
 | The staleness bound | A counter that the check uses was read from the store at most `MaxStaleness` ago, 5 seconds by default |
-| The local amount | This process's own records are counted exactly once: in the pending amount until they are in a counter that the process has read, and in the counter afterwards. A record's amount leaves the pending amount when the tenant's counters are next read after the flush that appended it has committed, not when it is flushed. A record that was dropped leaves at once, and is then counted nowhere but in `prism.gateway.usage.dropped` |
+| The local amount | This process's own records are counted exactly once: in the pending amount until they are in a counter that the process has read, and in the counter afterwards. A record's amount leaves the pending amount when the tenant's counters are next read after the flush that appended it has committed, not when it is flushed. Pending amounts are kept only while an enabled quota gate is registered; otherwise a record leaves at commit, since nothing would read the counters to acknowledge it. A record that was dropped leaves at once, and is then counted nowhere but in `prism.gateway.usage.dropped` |
 | No estimate of the call | The check compares what has been used with the limit. It does not guess what the call will use. The last call that is admitted can therefore pass the limit by its own size |
 | An admitted call is finished and counted (GW-QTA-2) | A call is never cut off for a quota, and a stream is never ended for one. Its usage is recorded and counted like any other, also when it takes the tenant past its limit |
 | The deadline | A call whose deadline has already passed is refused before step 1, with `model.timeout`, and nothing beneath is entered ([02](02-call-pipeline.md), section 7) |
@@ -457,7 +459,7 @@ A warning is raised once in a period when a tenant passes a share of a quota (GW
 
 | Data | Period | Set by | Removed by |
 |---|---|---|---|
-| Usage records | `Prism:Gateway:Usage:RetentionMonths`, 13 by default | The operator | The command `prism-gateway usage purge`, under the owner role, by dropping whole monthly partitions |
+| Usage records | `Prism:Gateway:Usage:RetentionMonths`, 13 by default | The operator | The command `prism-gateway usage purge`. Given the owner role's connection (`--connection`), it first drops the monthly partitions wholly past the period; then it purges tenant by tenant. There is no retention service that runs by itself: the operator's scheduler runs the command |
 | Usage records of one tenant | `TenantModelSettings.RetentionDays`: at least `MinRetentionDays`, 35 by default, and at most the deployment's period | A caller with `gateway.settings.write` | The same command, for that tenant alone, through `IUsageLedger.PurgeAsync`, by deleting rows |
 | The daily roll-up | `Prism:Gateway:Usage:DailyRetentionMonths`, 36 by default | The operator | The same command, tenant by tenant |
 | Quota counters | As usage records | — | The same command |

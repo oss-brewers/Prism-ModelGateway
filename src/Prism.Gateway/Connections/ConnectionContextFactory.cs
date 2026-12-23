@@ -48,7 +48,7 @@ internal sealed class ConnectionContextFactory(
     {
         EndpointVerdict verdict;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(2));
+        timeout.CancelAfter(Diagnostics.TimeoutInventory.Check);
         try
         {
             verdict = await guard.CheckEndpointAsync(tenant, connection.Endpoint, timeout.Token);

@@ -1,5 +1,7 @@
 # Phase 2 — Providers
 
+> **Revised 2026-12-23** for the deviations of WP-2.1, WP-2.3 and WP-2.7 ([STATUS.md](STATUS.md), section 4): the conformance endpoint is an `HttpMessageHandler`; the error-mapping helpers are in the abstractions; the cut-off stream check is in their base; the Anthropic SDK sends no temperature or seed; the sample uses project references.
+
 **Goal.** Real models. The conformance package with its suites for chat, embedding and reranking models; the three provider packages of version 1.0, moved from Prism-RAG and proved at parity before anything is added; the mapping of each provider's failures to the gateway's errors; the check of a connection; and a sample that proves a third party can add a provider.
 
 **Milestone.** M2 — Three providers, proved.
@@ -36,10 +38,10 @@
 
 | Type | Responsibility |
 |---|---|
-| `ConformanceEndpoint` | A scripted HTTP endpoint that the package starts (WireMock.Net), which speaks each supported provider's wire protocol well enough to produce every response and failure on demand: statuses, retry-after headers, slow answers, streams that break. `Live` points the same cases at a real model |
+| `ConformanceEndpoint` | A scripted HTTP endpoint: an `HttpMessageHandler` given to the provider as its transport, with no socket, which sees every request and speaks each supported provider's wire protocol well enough to produce every response and failure on demand: statuses, retry-after headers, slow answers, streams that break. `Live` points the same cases at a real model |
 | `ChatModelConformance` (`TCK-MODEL-CHAT`) | The abstract test class of design 10 §7.1. An implementer derives it and supplies `CreateProvider()`. The groups: a whole response, a stream, tools, structured output, inputs, parameters, errors, a broken stream, retries are off, the transport, cancellation, concurrency, usage in one form, reasoning. Cases are selected by the model's declared capabilities |
-| `ProviderErrorMap` | A helper for provider authors: a table from status and provider error type to a `ModelException`, with `RetryAfter` read from the headers, so that each package's mapping is data with a test for each row |
-| `ErrorMappingChatClientBase` | The base of a provider's outermost decorator: catches every exception of the SDK, applies the map, keeps the provider's request identifier, and lets the caller's cancellation pass |
+| `ProviderErrorMap` | In the abstractions (`Prism.Gateway.Providers`), since a provider package references only the abstractions and its SDK. A helper for provider authors: a table from status and provider error type to a `ModelException`, with `RetryAfter` read from the headers, so that each package's mapping is data with a test for each row |
+| `ErrorMappingChatClientBase` | In the abstractions too, with `FailedResponseObserver` for SDKs that hide the response's headers. The base of a provider's outermost decorator: catches every exception of the SDK, applies the map, keeps the provider's request identifier, raises `ModelResponseException` for a stream cut off after its first update, and lets the caller's cancellation pass |
 | The package as a product | A README, and a sample test project for each suite. It references the testing package and the test framework's extensibility package only |
 
 Extraction: the cases of Prism-RAG's `TCK-MODEL-CHAT` are kept unchanged in this suite. The cases marked *new* in design 10 §7.1 are added in separate test methods, so that parity can still be read.
@@ -95,7 +97,7 @@ Extraction: the cases of Prism-RAG's `TCK-MODEL-EMBED` are kept unchanged.
 
 | Type | Responsibility |
 |---|---|
-| `AnthropicModelProvider` | An `IChatModelProvider` with the identifier `anthropic`. Its schema: `Version`, `Beta`; a credential is required |
+| `AnthropicModelProvider` | An `IChatModelProvider` with the identifier `anthropic`. Its schema: `Version`, `Beta`; a credential is required. The SDK (13.13.0) has no temperature or seed parameter and sends the key as `Authorization: Bearer`; its suite narrows the parameter case with `ParametersOnTheWire` |
 | `AddAnthropic` | Registers the provider, and a connection named `anthropic` unless one is named |
 | The client | The SDK's `IChatClient` under the package's error-mapping decorator, built on the transport it is given, with the SDK's retries at zero and its timeout infinite. The key is set for each request and is held nowhere else |
 | The shipped table | Descriptors of the vendor's published models: capabilities, context window, output limit, tokenizer |
@@ -213,7 +215,7 @@ Extraction: starts from Prism-RAG's Ollama plugin.
 
 | Item | Responsibility |
 |---|---|
-| The sample provider | A provider for a fictitious HTTP API, in a project that references `PrismAI.Gateway.Abstractions` and `PrismAI.Gateway.Conformance` as packages from the local feed, and no project of the solution |
+| The sample provider | A provider for a fictitious HTTP API, in a project that references `PrismAI.Gateway.Abstractions` and `PrismAI.Gateway.Conformance` by project reference, with the package reference to use against published packages shown in its README. Building it from the local feed is open until `pack-local` is wired to a feed |
 | Its conformance test | One derived class of `ChatModelConformance` |
 | The guide | "Writing a provider": the interface, the obligations of design 03 §1, the error map, the suite |
 

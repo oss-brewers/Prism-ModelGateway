@@ -1,5 +1,7 @@
 # Prism Gateway — System Architecture
 
+> **Revised 2026-12-23:** section 9 corrected to the versions the built component pins, and the test tools it does not use removed ([implementation/STATUS.md](../implementation/STATUS.md), section 4).
+
 | | |
 |---|---|
 | Status | Draft 0.1 |
@@ -158,18 +160,18 @@ Versions are those that the Prism AI suite pins on 2026-12-22. A suite release n
 
 | Concern | Choice | Version | Used by |
 |---|---|---|---|
-| Runtime | .NET | 10 (SDK 10.0.400) | Everything |
+| Runtime | .NET | 10 (SDK 10.0.400, with `rollForward: latestPatch`) | Everything |
 | Model abstractions | `Microsoft.Extensions.AI`, `Microsoft.Extensions.AI.Abstractions` | 11.0.1 | The core |
-| Hosting | `Microsoft.Extensions.Hosting.Abstractions`, `.Options`, `.Logging.Abstractions`, `.Diagnostics.HealthChecks.Abstractions` | 10.0.x | The core |
+| Hosting | `Microsoft.Extensions.Hosting.Abstractions`, `.Options`, `.Logging.Abstractions`, `.Diagnostics.HealthChecks.Abstractions` | 11.0.0: `Microsoft.Extensions.AI` 11.0.1 requires the 11.0 line. `System.Text.Json` and `Microsoft.Bcl.Cryptography` are pinned to 11.0.1, because 11.0.0 has two high advisories (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89) | The core |
 | Anthropic | `Anthropic` | 13.13.0 | The Anthropic provider |
 | OpenAI | `OpenAI`, `Microsoft.Extensions.AI.OpenAI` | 2.15.0, 11.0.1 | The OpenAI provider |
 | Ollama | `OllamaSharp` | 5.5.2 | The Ollama provider |
 | Database driver | `Npgsql` | 10.0.4 | The PostgreSQL stores |
 | Database | PostgreSQL | 15 to 18 | The PostgreSQL stores |
 | Tokenizers | `Microsoft.ML.Tokenizers` | 3.0.0 | The tokenizers package |
-| Web | ASP.NET Core | 10 | The server package |
+| Web | ASP.NET Core; `Microsoft.AspNetCore.Authentication.JwtBearer` and `Microsoft.AspNetCore.TestHost` | 10; 10.0.15 (no 11.0 exists) | The server package, the reference host and its tests |
 | Telemetry | `System.Diagnostics` activity source and meter; OpenTelemetry semantic conventions for generative AI | — | The core. No OpenTelemetry package is referenced by the core |
-| Tests | `xunit.v3` 4.0.3, `AwesomeAssertions` 9.6.0, `NSubstitute` 6.2.0, `Verify` 33.7.2, `CsCheck` 5.0.1, `Testcontainers` 4.17.0, `WireMock.Net` 2.32.0, `NetArchTest` 1.4.5, `BenchmarkDotNet` 0.15.8 | as listed | Test projects |
+| Tests | `xunit.v3` 4.0.3, `AwesomeAssertions` 9.6.0, `NSubstitute` 6.2.0, `Verify` 33.7.2, `CsCheck` 5.0.1, `Testcontainers` 4.17.0, `BenchmarkDotNet` 0.15.8. The scripted provider endpoint is the conformance package's own `HttpMessageHandler`, and the architecture rules use reflection and source inspection, so neither WireMock.Net nor NetArchTest is used | as listed | Test projects |
 
 Not used, on purpose: Microsoft Agent Framework, an object-relational mapper, an HTTP resilience library, a message broker, a distributed cache. The core depends on stable releases only (GW-PLT-4).
 

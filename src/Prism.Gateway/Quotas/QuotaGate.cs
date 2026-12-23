@@ -197,8 +197,15 @@ internal sealed class QuotaGate(
     /// <summary>On when a store is registered and quotas are not switched off.</summary>
     public bool Enabled => store is not null && builder.StoreMode != GatewayStoreMode.None && options.CurrentValue.Quotas.Enabled != false;
 
+    private int _tracking;
+
     public async ValueTask AdmitAsync(RequestScope scope, CancellationToken ct)
     {
+        if (Volatile.Read(ref _tracking) == 0 && Interlocked.Exchange(ref _tracking, 1) == 0 && recorder is ChannelUsageRecorder channel)
+        {
+            channel.TrackPendingWhile(() => Enabled); // the recorder keeps pending amounts only for a gate that will acknowledge them
+        }
+
         if (!Enabled)
         {
             return;

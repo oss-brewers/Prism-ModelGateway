@@ -1,0 +1,231 @@
+#nullable enable
+override Prism.Gateway.Testing.CassetteExchange.Equals(object? obj) -> bool
+override Prism.Gateway.Testing.CassetteExchange.GetHashCode() -> int
+override Prism.Gateway.Testing.CassetteExchange.ToString() -> string!
+override Prism.Gateway.Testing.RecordingChatClient.GetResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Extensions.AI.ChatResponse!>!
+override Prism.Gateway.Testing.RecordingChatClient.GetStreamingResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Microsoft.Extensions.AI.ChatResponseUpdate!>!
+override Prism.Gateway.Testing.ScriptedRequest.Equals(object? obj) -> bool
+override Prism.Gateway.Testing.ScriptedRequest.GetHashCode() -> int
+override Prism.Gateway.Testing.ScriptedRequest.ToString() -> string!
+override Prism.Gateway.Testing.ScriptedResponse.Equals(object? obj) -> bool
+override Prism.Gateway.Testing.ScriptedResponse.GetHashCode() -> int
+override Prism.Gateway.Testing.ScriptedResponse.ToString() -> string!
+Prism.Gateway.Testing.Cassette
+Prism.Gateway.Testing.Cassette.Cassette() -> void
+Prism.Gateway.Testing.Cassette.Embeddings.get -> System.Collections.Generic.Dictionary<string!, float[]!>!
+Prism.Gateway.Testing.Cassette.Embeddings.init -> void
+Prism.Gateway.Testing.Cassette.Exchanges.get -> System.Collections.Generic.List<Prism.Gateway.Testing.CassetteExchange!>!
+Prism.Gateway.Testing.Cassette.Exchanges.init -> void
+Prism.Gateway.Testing.Cassette.SaveAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Prism.Gateway.Testing.Cassette.ToJson() -> string!
+Prism.Gateway.Testing.CassetteExchange
+Prism.Gateway.Testing.CassetteExchange.<Clone>$() -> Prism.Gateway.Testing.CassetteExchange!
+Prism.Gateway.Testing.CassetteExchange.CassetteExchange() -> void
+Prism.Gateway.Testing.CassetteExchange.Equals(Prism.Gateway.Testing.CassetteExchange? other) -> bool
+Prism.Gateway.Testing.CassetteExchange.Request.get -> string!
+Prism.Gateway.Testing.CassetteExchange.Request.init -> void
+Prism.Gateway.Testing.CassetteExchange.Response.get -> Microsoft.Extensions.AI.ChatResponse?
+Prism.Gateway.Testing.CassetteExchange.Response.init -> void
+Prism.Gateway.Testing.CassetteExchange.Streaming.get -> bool
+Prism.Gateway.Testing.CassetteExchange.Streaming.init -> void
+Prism.Gateway.Testing.CassetteExchange.Updates.get -> System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.ChatResponseUpdate!>?
+Prism.Gateway.Testing.CassetteExchange.Updates.init -> void
+Prism.Gateway.Testing.CassetteMissException
+Prism.Gateway.Testing.CassetteMissException.CassetteMissException(string! message) -> void
+Prism.Gateway.Testing.GatewayTestHost
+Prism.Gateway.Testing.GatewayTestHost.Administration.get -> Prism.Gateway.Management.IGatewayAdministration!
+Prism.Gateway.Testing.GatewayTestHost.Builder
+Prism.Gateway.Testing.GatewayTestHost.Builder.BuildAsync() -> System.Threading.Tasks.Task<Prism.Gateway.Testing.GatewayTestHost!>!
+Prism.Gateway.Testing.GatewayTestHost.Builder.Grant(params string![]! permissions) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.StartingAt(System.DateTimeOffset start) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithCassette(string! model, Prism.Gateway.Testing.Cassette! cassette) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithGateway(System.Action<Prism.Gateway.PrismGatewayBuilder!>! configure) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithModel(string! model, params Prism.Gateway.Testing.ScriptedResponse![]! script) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithModels(System.Action<Prism.Gateway.Testing.ScriptedModelProvider!>! declare) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithoutStarting() -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithPrices(string! model, decimal inputPerMillion, decimal outputPerMillion) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithQuota(string! tenant, Prism.Gateway.TenantQuotas! quotas) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithServices(System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection!>! configure) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithSetting(string! key, string? value) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithTenant(string! tenant) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Builder.WithTenantSettings(string! tenant, Prism.Gateway.TenantModelSettings! settings) -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+Prism.Gateway.Testing.GatewayTestHost.Catalogue.get -> Prism.Gateway.IModelCatalogue!
+Prism.Gateway.Testing.GatewayTestHost.ChatAsync(string! model, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Microsoft.Extensions.AI.IChatClient!>
+Prism.Gateway.Testing.GatewayTestHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Testing.GatewayTestHost.FlushAsync() -> System.Threading.Tasks.Task!
+Prism.Gateway.Testing.GatewayTestHost.Gateway.get -> Prism.Gateway.IModelGateway!
+Prism.Gateway.Testing.GatewayTestHost.Ledger.get -> Prism.Gateway.Storage.IUsageLedger!
+Prism.Gateway.Testing.GatewayTestHost.Provider.get -> Prism.Gateway.Testing.ScriptedModelProvider!
+Prism.Gateway.Testing.GatewayTestHost.Request(string! model, string? feature = null) -> Prism.Gateway.ModelRequest!
+Prism.Gateway.Testing.GatewayTestHost.Services.get -> Microsoft.Extensions.DependencyInjection.ServiceProvider!
+Prism.Gateway.Testing.GatewayTestHost.Sink.get -> Prism.Gateway.Testing.RecordingUsageSink!
+Prism.Gateway.Testing.GatewayTestHost.StopAsync() -> System.Threading.Tasks.Task!
+Prism.Gateway.Testing.GatewayTestHost.Tenant.get -> string!
+Prism.Gateway.Testing.GatewayTestHost.Time.get -> Microsoft.Extensions.Time.Testing.FakeTimeProvider!
+Prism.Gateway.Testing.GatewayTestHost.Usage.get -> Prism.Gateway.Management.IUsageReader!
+Prism.Gateway.Testing.HashEmbeddingGenerator
+Prism.Gateway.Testing.HashEmbeddingGenerator.BatchSizes.get -> System.Collections.Concurrent.ConcurrentQueue<int>!
+Prism.Gateway.Testing.HashEmbeddingGenerator.Calls.get -> int
+Prism.Gateway.Testing.HashEmbeddingGenerator.Dimensions.get -> int
+Prism.Gateway.Testing.HashEmbeddingGenerator.Dispose() -> void
+Prism.Gateway.Testing.HashEmbeddingGenerator.FailNext.get -> System.Exception?
+Prism.Gateway.Testing.HashEmbeddingGenerator.FailNext.set -> void
+Prism.Gateway.Testing.HashEmbeddingGenerator.GenerateAsync(System.Collections.Generic.IEnumerable<string!>! values, Microsoft.Extensions.AI.EmbeddingGenerationOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Extensions.AI.GeneratedEmbeddings<Microsoft.Extensions.AI.Embedding<float>!>!>!
+Prism.Gateway.Testing.HashEmbeddingGenerator.GetService(System.Type! serviceType, object? serviceKey = null) -> object?
+Prism.Gateway.Testing.HashEmbeddingGenerator.HashEmbeddingGenerator(int dimensions = 384) -> void
+Prism.Gateway.Testing.RecordedEmbeddingGenerator
+Prism.Gateway.Testing.RecordedEmbeddingGenerator.Dispose() -> void
+Prism.Gateway.Testing.RecordedEmbeddingGenerator.GenerateAsync(System.Collections.Generic.IEnumerable<string!>! values, Microsoft.Extensions.AI.EmbeddingGenerationOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Extensions.AI.GeneratedEmbeddings<Microsoft.Extensions.AI.Embedding<float>!>!>!
+Prism.Gateway.Testing.RecordedEmbeddingGenerator.GetService(System.Type! serviceType, object? serviceKey = null) -> object?
+Prism.Gateway.Testing.RecordedEmbeddingGenerator.RecordedEmbeddingGenerator(Prism.Gateway.Testing.Cassette! cassette) -> void
+Prism.Gateway.Testing.RecordingChatClient
+Prism.Gateway.Testing.RecordingChatClient.RecordingChatClient(Microsoft.Extensions.AI.IChatClient! inner, Prism.Gateway.Testing.Cassette! cassette, Prism.Gateway.Hosting.IRedactor? redactor = null) -> void
+Prism.Gateway.Testing.RecordingUsageSink
+Prism.Gateway.Testing.RecordingUsageSink.Attempts.get -> int
+Prism.Gateway.Testing.RecordingUsageSink.Batches.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>!>!
+Prism.Gateway.Testing.RecordingUsageSink.Failure.get -> System.Exception?
+Prism.Gateway.Testing.RecordingUsageSink.Failure.set -> void
+Prism.Gateway.Testing.RecordingUsageSink.Name.get -> string!
+Prism.Gateway.Testing.RecordingUsageSink.RecordingUsageSink(string! name = "recording") -> void
+Prism.Gateway.Testing.RecordingUsageSink.Records.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>!
+Prism.Gateway.Testing.RecordingUsageSink.Release() -> void
+Prism.Gateway.Testing.RecordingUsageSink.Stall() -> void
+Prism.Gateway.Testing.RecordingUsageSink.WriteAsync(System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>! batch, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Testing.ReplayChatClient
+Prism.Gateway.Testing.ReplayChatClient.Dispose() -> void
+Prism.Gateway.Testing.ReplayChatClient.GetResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Extensions.AI.ChatResponse!>!
+Prism.Gateway.Testing.ReplayChatClient.GetService(System.Type! serviceType, object? serviceKey = null) -> object?
+Prism.Gateway.Testing.ReplayChatClient.GetStreamingResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Microsoft.Extensions.AI.ChatResponseUpdate!>!
+Prism.Gateway.Testing.ReplayChatClient.ReplayChatClient(Prism.Gateway.Testing.Cassette! cassette) -> void
+Prism.Gateway.Testing.ScriptedChatClient
+Prism.Gateway.Testing.ScriptedChatClient.Calls.get -> int
+Prism.Gateway.Testing.ScriptedChatClient.Dispose() -> void
+Prism.Gateway.Testing.ScriptedChatClient.Enqueue(params Prism.Gateway.Testing.ScriptedResponse![]! responses) -> Prism.Gateway.Testing.ScriptedChatClient!
+Prism.Gateway.Testing.ScriptedChatClient.GetResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Extensions.AI.ChatResponse!>!
+Prism.Gateway.Testing.ScriptedChatClient.GetService(System.Type! serviceType, object? serviceKey = null) -> object?
+Prism.Gateway.Testing.ScriptedChatClient.GetStreamingResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Microsoft.Extensions.AI.ChatResponseUpdate!>!
+Prism.Gateway.Testing.ScriptedChatClient.IsDisposed.get -> bool
+Prism.Gateway.Testing.ScriptedChatClient.ModelId.get -> string!
+Prism.Gateway.Testing.ScriptedChatClient.ModelId.set -> void
+Prism.Gateway.Testing.ScriptedChatClient.Remaining.get -> int
+Prism.Gateway.Testing.ScriptedChatClient.Requests.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Testing.ScriptedRequest!>!
+Prism.Gateway.Testing.ScriptedChatClient.ScriptedChatClient(params Prism.Gateway.Testing.ScriptedResponse![]! script) -> void
+Prism.Gateway.Testing.ScriptedChatClient.ScriptedChatClient(System.TimeProvider! time, params Prism.Gateway.Testing.ScriptedResponse![]! script) -> void
+Prism.Gateway.Testing.ScriptedChatClient.Time.get -> System.TimeProvider!
+Prism.Gateway.Testing.ScriptedChatClient.Time.set -> void
+Prism.Gateway.Testing.ScriptedJson
+Prism.Gateway.Testing.ScriptedModelProvider
+Prism.Gateway.Testing.ScriptedModelProvider.AddChatModel(string! model, Prism.Gateway.Testing.ScriptedChatClient? client = null, Prism.Gateway.ModelCapabilities capabilities = Prism.Gateway.ModelCapabilities.Streaming | Prism.Gateway.ModelCapabilities.Tools | Prism.Gateway.ModelCapabilities.ParallelToolCalls | Prism.Gateway.ModelCapabilities.StructuredOutput | Prism.Gateway.ModelCapabilities.ImageInput, int? contextWindow = 128000, string? tokenizerId = null) -> Prism.Gateway.Testing.ScriptedChatClient!
+Prism.Gateway.Testing.ScriptedModelProvider.AddEmbeddingModel(string! model, int dimensions = 384, Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>? generator = null) -> Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>!
+Prism.Gateway.Testing.ScriptedModelProvider.AddRerankModel(string! model, Prism.Gateway.IReranker? reranker = null) -> Prism.Gateway.IReranker!
+Prism.Gateway.Testing.ScriptedModelProvider.ChatClient(string! model) -> Prism.Gateway.Testing.ScriptedChatClient!
+Prism.Gateway.Testing.ScriptedModelProvider.Check.get -> System.Func<Prism.Gateway.Providers.ConnectionContext!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<Prism.Gateway.ConnectionCheck!>>?
+Prism.Gateway.Testing.ScriptedModelProvider.Check.set -> void
+Prism.Gateway.Testing.ScriptedModelProvider.CheckAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ConnectionCheck!>
+Prism.Gateway.Testing.ScriptedModelProvider.Contexts.get -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Providers.ConnectionContext!>!
+Prism.Gateway.Testing.ScriptedModelProvider.CreateChatClient(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IChatClient!
+Prism.Gateway.Testing.ScriptedModelProvider.CreateEmbeddingGenerator(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>!
+Prism.Gateway.Testing.ScriptedModelProvider.CreateReranker(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Prism.Gateway.IReranker!
+Prism.Gateway.Testing.ScriptedModelProvider.Creates.get -> int
+Prism.Gateway.Testing.ScriptedModelProvider.DescribeAsync(Prism.Gateway.Providers.ConnectionContext! connection, string! model, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ModelDescriptor?>
+Prism.Gateway.Testing.ScriptedModelProvider.DescribeCalls.get -> int
+Prism.Gateway.Testing.ScriptedModelProvider.DescribeKnownModels(string! connection) -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>!
+Prism.Gateway.Testing.ScriptedModelProvider.Id.get -> string!
+Prism.Gateway.Testing.ScriptedModelProvider.Kinds.get -> System.Collections.Generic.IReadOnlySet<Prism.Gateway.ModelKind>!
+Prism.Gateway.Testing.ScriptedModelProvider.ListModelsAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Prism.Gateway.Testing.ScriptedModelProvider.OwnDescriptions.get -> System.Collections.Concurrent.ConcurrentDictionary<string!, Prism.Gateway.ModelDescriptor!>!
+Prism.Gateway.Testing.ScriptedModelProvider.Schema.get -> Prism.Gateway.Providers.ConnectionSchema!
+Prism.Gateway.Testing.ScriptedModelProvider.Schema.set -> void
+Prism.Gateway.Testing.ScriptedModelProvider.ScriptedModelProvider(string! id = "scripted") -> void
+Prism.Gateway.Testing.ScriptedModelProvider.SetChatClient(string! model, Microsoft.Extensions.AI.IChatClient! client, Prism.Gateway.ModelCapabilities capabilities = Prism.Gateway.ModelCapabilities.Streaming | Prism.Gateway.ModelCapabilities.Tools) -> void
+Prism.Gateway.Testing.ScriptedModelProvider.Time.get -> System.TimeProvider?
+Prism.Gateway.Testing.ScriptedModelProvider.Time.set -> void
+Prism.Gateway.Testing.ScriptedRequest
+Prism.Gateway.Testing.ScriptedRequest.<Clone>$() -> Prism.Gateway.Testing.ScriptedRequest!
+Prism.Gateway.Testing.ScriptedRequest.Deconstruct(out System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.ChatMessage!>! Messages, out Microsoft.Extensions.AI.ChatOptions? Options, out bool Streaming) -> void
+Prism.Gateway.Testing.ScriptedRequest.Equals(Prism.Gateway.Testing.ScriptedRequest? other) -> bool
+Prism.Gateway.Testing.ScriptedRequest.LastUserText.get -> string!
+Prism.Gateway.Testing.ScriptedRequest.Messages.get -> System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.ChatMessage!>!
+Prism.Gateway.Testing.ScriptedRequest.Messages.init -> void
+Prism.Gateway.Testing.ScriptedRequest.Options.get -> Microsoft.Extensions.AI.ChatOptions?
+Prism.Gateway.Testing.ScriptedRequest.Options.init -> void
+Prism.Gateway.Testing.ScriptedRequest.ScriptedRequest(System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.ChatMessage!>! Messages, Microsoft.Extensions.AI.ChatOptions? Options, bool Streaming) -> void
+Prism.Gateway.Testing.ScriptedRequest.Streaming.get -> bool
+Prism.Gateway.Testing.ScriptedRequest.Streaming.init -> void
+Prism.Gateway.Testing.ScriptedReranker
+Prism.Gateway.Testing.ScriptedReranker.Calls.get -> int
+Prism.Gateway.Testing.ScriptedReranker.Failure.get -> System.Exception?
+Prism.Gateway.Testing.ScriptedReranker.Failure.set -> void
+Prism.Gateway.Testing.ScriptedReranker.RerankAsync(string! query, System.Collections.Generic.IReadOnlyList<string!>! documents, int? topN, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.RerankResponse!>
+Prism.Gateway.Testing.ScriptedReranker.ScriptedReranker(params System.Collections.Generic.IReadOnlyList<double>![]! scores) -> void
+Prism.Gateway.Testing.ScriptedResponse
+Prism.Gateway.Testing.ScriptedResponse.<Clone>$() -> Prism.Gateway.Testing.ScriptedResponse!
+Prism.Gateway.Testing.ScriptedResponse.BreakAfterUpdates.get -> int?
+Prism.Gateway.Testing.ScriptedResponse.BreakAfterUpdates.init -> void
+Prism.Gateway.Testing.ScriptedResponse.ChunkSize.get -> int
+Prism.Gateway.Testing.ScriptedResponse.ChunkSize.init -> void
+Prism.Gateway.Testing.ScriptedResponse.Delay.get -> System.TimeSpan
+Prism.Gateway.Testing.ScriptedResponse.Delay.init -> void
+Prism.Gateway.Testing.ScriptedResponse.Equals(Prism.Gateway.Testing.ScriptedResponse? other) -> bool
+Prism.Gateway.Testing.ScriptedResponse.FailAfterUpdates.get -> int
+Prism.Gateway.Testing.ScriptedResponse.FailAfterUpdates.init -> void
+Prism.Gateway.Testing.ScriptedResponse.Failure.get -> System.Exception?
+Prism.Gateway.Testing.ScriptedResponse.Failure.init -> void
+Prism.Gateway.Testing.ScriptedResponse.FinishReason.get -> Microsoft.Extensions.AI.ChatFinishReason?
+Prism.Gateway.Testing.ScriptedResponse.FinishReason.init -> void
+Prism.Gateway.Testing.ScriptedResponse.ModelId.get -> string?
+Prism.Gateway.Testing.ScriptedResponse.ModelId.init -> void
+Prism.Gateway.Testing.ScriptedResponse.Reasoning.get -> string?
+Prism.Gateway.Testing.ScriptedResponse.Reasoning.init -> void
+Prism.Gateway.Testing.ScriptedResponse.Repeat.get -> bool
+Prism.Gateway.Testing.ScriptedResponse.Repeat.init -> void
+Prism.Gateway.Testing.ScriptedResponse.ScriptedResponse() -> void
+Prism.Gateway.Testing.ScriptedResponse.StreamFailure.get -> System.Exception?
+Prism.Gateway.Testing.ScriptedResponse.StreamFailure.init -> void
+Prism.Gateway.Testing.ScriptedResponse.Text.get -> string?
+Prism.Gateway.Testing.ScriptedResponse.Text.init -> void
+Prism.Gateway.Testing.ScriptedResponse.ToolCalls.get -> System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.FunctionCallContent!>!
+Prism.Gateway.Testing.ScriptedResponse.ToolCalls.init -> void
+Prism.Gateway.Testing.ScriptedResponse.UpdateDelay.get -> System.TimeSpan
+Prism.Gateway.Testing.ScriptedResponse.UpdateDelay.init -> void
+Prism.Gateway.Testing.ScriptedResponse.Usage.get -> Microsoft.Extensions.AI.UsageDetails?
+Prism.Gateway.Testing.ScriptedResponse.Usage.init -> void
+Prism.Gateway.Testing.ScriptExhaustedException
+Prism.Gateway.Testing.ScriptExhaustedException.ScriptExhaustedException(string! message) -> void
+Prism.Gateway.Testing.UnreachableFailure
+Prism.Gateway.Testing.UnreachableFailure.Refused = 0 -> Prism.Gateway.Testing.UnreachableFailure
+Prism.Gateway.Testing.UnreachableFailure.Throttled = 3 -> Prism.Gateway.Testing.UnreachableFailure
+Prism.Gateway.Testing.UnreachableFailure.TimedOut = 1 -> Prism.Gateway.Testing.UnreachableFailure
+Prism.Gateway.Testing.UnreachableFailure.Unavailable = 2 -> Prism.Gateway.Testing.UnreachableFailure
+Prism.Gateway.Testing.UnreachableModelProvider
+Prism.Gateway.Testing.UnreachableModelProvider.Calls.get -> int
+Prism.Gateway.Testing.UnreachableModelProvider.CheckAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ConnectionCheck!>
+Prism.Gateway.Testing.UnreachableModelProvider.CreateChatClient(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IChatClient!
+Prism.Gateway.Testing.UnreachableModelProvider.CreateEmbeddingGenerator(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>!
+Prism.Gateway.Testing.UnreachableModelProvider.DescribeAsync(Prism.Gateway.Providers.ConnectionContext! connection, string! model, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ModelDescriptor?>
+Prism.Gateway.Testing.UnreachableModelProvider.DescribeKnownModels(string! connection) -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>!
+Prism.Gateway.Testing.UnreachableModelProvider.Exception(Prism.Gateway.ModelRef? model = null) -> Prism.Gateway.ModelException!
+Prism.Gateway.Testing.UnreachableModelProvider.Failure.get -> Prism.Gateway.Testing.UnreachableFailure
+Prism.Gateway.Testing.UnreachableModelProvider.Id.get -> string!
+Prism.Gateway.Testing.UnreachableModelProvider.Kinds.get -> System.Collections.Generic.IReadOnlySet<Prism.Gateway.ModelKind>!
+Prism.Gateway.Testing.UnreachableModelProvider.ListModelsAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Prism.Gateway.Testing.UnreachableModelProvider.RetryAfter.get -> System.TimeSpan
+Prism.Gateway.Testing.UnreachableModelProvider.Schema.get -> Prism.Gateway.Providers.ConnectionSchema!
+Prism.Gateway.Testing.UnreachableModelProvider.UnreachableModelProvider(Prism.Gateway.Testing.UnreachableFailure failure, System.TimeSpan? retryAfter = null, string! id = "unreachable") -> void
+static Prism.Gateway.Testing.Cassette.Describe(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options) -> string!
+static Prism.Gateway.Testing.Cassette.FromJson(string! json) -> Prism.Gateway.Testing.Cassette!
+static Prism.Gateway.Testing.Cassette.LoadAsync(string! path, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Prism.Gateway.Testing.Cassette!>!
+static Prism.Gateway.Testing.CassetteExchange.operator !=(Prism.Gateway.Testing.CassetteExchange? left, Prism.Gateway.Testing.CassetteExchange? right) -> bool
+static Prism.Gateway.Testing.CassetteExchange.operator ==(Prism.Gateway.Testing.CassetteExchange? left, Prism.Gateway.Testing.CassetteExchange? right) -> bool
+static Prism.Gateway.Testing.GatewayTestHost.Create() -> Prism.Gateway.Testing.GatewayTestHost.Builder!
+static Prism.Gateway.Testing.GatewayTestHost.Operator.get -> System.Security.Claims.ClaimsPrincipal!
+static Prism.Gateway.Testing.HashEmbeddingGenerator.Vector(string! text, int dimensions) -> float[]!
+static Prism.Gateway.Testing.RecordingChatClient.SecretPattern() -> System.Text.RegularExpressions.Regex!
+static Prism.Gateway.Testing.ScriptedJson.Arguments(object! value) -> System.Collections.Generic.Dictionary<string!, object?>!
+static Prism.Gateway.Testing.ScriptedRequest.operator !=(Prism.Gateway.Testing.ScriptedRequest? left, Prism.Gateway.Testing.ScriptedRequest? right) -> bool
+static Prism.Gateway.Testing.ScriptedRequest.operator ==(Prism.Gateway.Testing.ScriptedRequest? left, Prism.Gateway.Testing.ScriptedRequest? right) -> bool
+static Prism.Gateway.Testing.ScriptedResponse.Failing(System.Exception! failure) -> Prism.Gateway.Testing.ScriptedResponse!
+static Prism.Gateway.Testing.ScriptedResponse.operator !=(Prism.Gateway.Testing.ScriptedResponse? left, Prism.Gateway.Testing.ScriptedResponse? right) -> bool
+static Prism.Gateway.Testing.ScriptedResponse.operator ==(Prism.Gateway.Testing.ScriptedResponse? left, Prism.Gateway.Testing.ScriptedResponse? right) -> bool
+static Prism.Gateway.Testing.ScriptedResponse.WithText(string! text, long inputTokens = 10, long outputTokens = 5) -> Prism.Gateway.Testing.ScriptedResponse!
+static Prism.Gateway.Testing.ScriptedResponse.WithToolCall(string! name, System.Collections.Generic.IDictionary<string!, object?>? arguments = null, string? callId = null) -> Prism.Gateway.Testing.ScriptedResponse!

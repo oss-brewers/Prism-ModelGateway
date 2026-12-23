@@ -1,7 +1,10 @@
 <Solution>
   <Folder Name="/samples/">
+    <Project Path="samples/MultiTenant/MultiTenant.csproj" />
+    <Project Path="samples/OverHttp/OverHttp.csproj" />
     <Project Path="samples/QuickStart/QuickStart.csproj" />
     <Project Path="samples/ThirdPartyProvider/ThirdPartyProvider.csproj" />
+    <Project Path="samples/UsageReport/UsageReport.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Prism.Gateway.Abstractions/Prism.Gateway.Abstractions.csproj" />
@@ -20,9 +23,11 @@
   <Folder Name="/tests/">
     <Project Path="tests/Prism.Gateway.Abstractions.Tests/Prism.Gateway.Abstractions.Tests.csproj" />
     <Project Path="tests/Prism.Gateway.ArchitectureTests/Prism.Gateway.ArchitectureTests.csproj" />
+    <Project Path="tests/Prism.Gateway.Benchmarks/Prism.Gateway.Benchmarks.csproj" />
     <Project Path="tests/Prism.Gateway.Cli.Tests/Prism.Gateway.Cli.Tests.csproj" />
     <Project Path="tests/Prism.Gateway.Conformance.Tests/Prism.Gateway.Conformance.Tests.csproj" />
     <Project Path="tests/Prism.Gateway.IntegrationTests/Prism.Gateway.IntegrationTests.csproj" />
+    <Project Path="tests/Prism.Gateway.PerfTests/Prism.Gateway.PerfTests.csproj" />
     <Project Path="tests/Prism.Gateway.Probe/Prism.Gateway.Probe.csproj" />
     <Project Path="tests/Prism.Gateway.Providers.Anthropic.Tests/Prism.Gateway.Providers.Anthropic.Tests.csproj" />
     <Project Path="tests/Prism.Gateway.Providers.Ollama.Tests/Prism.Gateway.Providers.Ollama.Tests.csproj" />

@@ -254,6 +254,7 @@ internal sealed class UsageMeteringEmbeddingGenerator(ResolvedModel model, Reque
         var services = scope.Services;
         var start = services.Time.GetTimestamp();
         var context = new ModelCallContext { Tenant = scope.Tenant, Use = scope.Use, Model = model.Descriptor, Deadline = scope.Deadline };
+        using var logScope = scope.BeginLogScope(model);
         var previous = ModelCallContext.Current;
         ModelCallContext.Current = context;
         ModelClientCache.Lease<IEmbeddingGenerator<string, Embedding<float>>>? lease = null;
@@ -352,6 +353,7 @@ internal sealed class UsageMeteringReranker(ResolvedModel model, RequestScope sc
         var services = scope.Services;
         var start = services.Time.GetTimestamp();
         var context = new ModelCallContext { Tenant = scope.Tenant, Use = scope.Use, Model = model.Descriptor, Deadline = scope.Deadline };
+        using var logScope = scope.BeginLogScope(model);
         var previous = ModelCallContext.Current;
         ModelCallContext.Current = context;
         ModelClientCache.Lease<IReranker>? lease = null;

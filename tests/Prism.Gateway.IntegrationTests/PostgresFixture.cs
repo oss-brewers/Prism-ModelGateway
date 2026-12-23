@@ -12,7 +12,9 @@ namespace Prism.Gateway.IntegrationTests;
 public sealed class PostgresFixture : IAsyncLifetime
 {
     public const string AppPassword = "app-password-for-tests";
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder(Environment.GetEnvironmentVariable("PRISM_GATEWAY_POSTGRES_IMAGE") is { Length: > 0 } image ? image : "postgres:17-alpine")
+        .WithCommand("-c", "max_connections=500") // many hosts, each with its pool and a LISTEN connection, run in parallel
+        .Build();
 
     public string OwnerConnectionString { get; private set; } = string.Empty;
     public string AppConnectionString { get; private set; } = string.Empty;

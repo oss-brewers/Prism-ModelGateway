@@ -29,6 +29,9 @@ public sealed class PostgreSqlStoreOptions
 
     /// <summary>Check the schema version at start-up. On by default.</summary>
     public bool CheckSchemaAtStartup { get; set; } = true;
+
+    /// <summary>Read the sums of days that ended more than 24 hours ago from the daily roll-up (design 04, section 7). On by default.</summary>
+    public bool SumsFromRollup { get; set; } = true;
 }
 
 /// <summary>Validates the options at start-up, with the key and the fix (GW-EXT-5). TLS to the database is required unless allowed (design 06, section 8).</summary>
@@ -75,6 +78,9 @@ public sealed class GatewayDataSource(NpgsqlDataSource dataSource, IOptions<Post
 
     /// <summary>The command timeout, in seconds.</summary>
     public int CommandTimeoutSeconds { get; } = (int)Math.Ceiling((options?.Value.CommandTimeout ?? TimeSpan.FromSeconds(10)).TotalSeconds);
+
+    /// <summary>Whether sums read the daily roll-up for days that ended more than 24 hours ago.</summary>
+    public bool SumsFromRollup { get; } = options?.Value.SumsFromRollup ?? true;
 }
 
 /// <summary>Opens a connection, begins a transaction and sets <c>prism.tenant_id</c> and <c>prism.scope</c> for that transaction only. The only way a
@@ -339,6 +345,63 @@ public sealed partial class GatewayMigrator
         }
     }
 
+    /// <summary>The statements of a script that a minor release may not hold, because the release before still reads what they remove or rename
+    /// (expand and contract, design 05 section 6). Such a change belongs to the next major version.</summary>
+    /// <param name="script">The script.</param>
+    /// <returns>The destructive statements; empty when the script only adds.</returns>
+    public static IReadOnlyList<string> FindDestructive(MigrationScript script)
+    {
+        ArgumentNullException.ThrowIfNull(script);
+        var sql = LineComment().Replace(script.Sql, string.Empty);
+        return DestructiveStatement().Matches(sql).Select(m => Regex.Replace(m.Value.Trim(), @"\s+", " ")).ToList();
+    }
+
+    [GeneratedRegex(@"--[^\n]*")]
+    private static partial Regex LineComment();
+
+    [GeneratedRegex(@"\b(DROP\s+(TABLE|COLUMN|SCHEMA|VIEW|TYPE|FUNCTION|INDEX)\b[^;]*|RENAME\b[^;]*|ALTER\s+COLUMN\s+\w+\s+(SET\s+DATA\s+)?TYPE\b[^;]*|TRUNCATE\b[^;]*)", RegexOptions.IgnoreCase)]
+    private static partial Regex DestructiveStatement();
+
+    /// <summary>Drops the monthly partitions of <c>usage_records</c> that lie wholly before a month, as the owner (design 05, section 8). A dropped partition
+    /// leaves no dead rows behind. Safe to run again.</summary>
+    /// <param name="ownerConnectionString">The owner's connection string.</param>
+    /// <param name="keepFrom">A day in the first month to keep; partitions of earlier months are dropped.</param>
+    /// <param name="ct">Cancels the run.</param>
+    /// <returns>The partitions dropped.</returns>
+    public static async Task<IReadOnlyList<string>> DropExpiredPartitionsAsync(string ownerConnectionString, DateOnly keepFrom, CancellationToken ct)
+    {
+        await using var connection = new NpgsqlConnection(ownerConnectionString);
+        await connection.OpenAsync(ct);
+        var names = new List<string>();
+        await using (var list = new NpgsqlCommand("""
+            SELECT c.relname, pg_get_expr(c.relpartbound, c.oid) FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
+            WHERE i.inhparent = 'prism_gateway.usage_records'::regclass ORDER BY 1
+            """, connection))
+        {
+            await using var reader = await list.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                // FOR VALUES FROM ('2026-01-01 00:00:00+00') TO ('2026-02-01 00:00:00+00')
+                var bound = PartitionUpperBound().Match(reader.GetString(1));
+                if (bound.Success && DateOnly.ParseExact(bound.Groups["to"].Value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) <= new DateOnly(keepFrom.Year, keepFrom.Month, 1))
+                {
+                    names.Add(reader.GetString(0));
+                }
+            }
+        }
+
+        foreach (var name in names)
+        {
+            await using var drop = new NpgsqlCommand($"DROP TABLE prism_gateway.\"{name.Replace("\"", "\"\"", StringComparison.Ordinal)}\"", connection);
+            await drop.ExecuteNonQueryAsync(ct);
+        }
+
+        return names;
+    }
+
+    [GeneratedRegex(@"TO \('(?<to>\d{4}-\d{2}-\d{2})")]
+    private static partial Regex PartitionUpperBound();
+
     private static async Task<Dictionary<int, string>> AppliedAsync(NpgsqlConnection connection, NpgsqlTransaction? transaction, CancellationToken ct)
     {
         await using var exists = new NpgsqlCommand("SELECT to_regclass('prism_gateway.schema_history') IS NOT NULL", connection, transaction);
@@ -442,15 +505,18 @@ public sealed class SchemaGuard(GatewayDataSource source, IOptions<PostgreSqlSto
 public sealed class UsageRollupService(GatewayDataSource source, TimeProvider time, ILogger<UsageRollupService> logger) : BackgroundService
 {
     private const long LockKey = 0x7072_6973_6d72_6f6c; // "prismrol"
-    private DateTimeOffset? _lastRun;
 
-    /// <summary>Runs one roll-up: every tenant and day with records appended since the run before, less a minute.</summary>
-    /// <param name="lookback">How far a first run looks back.</param>
+    /// <summary>The time a record may take from its <c>recorded_at</c> to its commit; a run leaves that much to the next one.</summary>
+    internal static readonly TimeSpan CommitSlack = TimeSpan.FromMinutes(1);
+
+    /// <summary>Runs one roll-up: every tenant and day with records recorded since the span the roll-up already covers (<c>rollup_state</c>), or
+    /// since <paramref name="lookback"/> on the first run of a database. The covered span then moves to the start of this run, less a minute.</summary>
+    /// <param name="lookback">How far the first run of a database looks back.</param>
     /// <param name="ct">Cancels the run.</param>
     /// <returns>The days recomputed.</returns>
     public async Task<int> RunOnceAsync(TimeSpan lookback, CancellationToken ct)
     {
-        var since = (_lastRun ?? time.GetUtcNow() - lookback) - TimeSpan.FromMinutes(1);
+        var started = time.GetUtcNow();
         await using var connection = await source.DataSource.OpenConnectionAsync(ct);
         await using (var tryLock = new NpgsqlCommand("SELECT pg_try_advisory_lock($1)", connection))
         {
@@ -463,6 +529,8 @@ public sealed class UsageRollupService(GatewayDataSource source, TimeProvider ti
 
         try
         {
+            var state = await Db.RunScopeAsync(source, "system", async session => await ReadStateAsync(session, ct), ct);
+            var since = state?.CoveredUntil ?? started - lookback - CommitSlack;
             var pairs = await Db.RunScopeAsync(source, "system", async session =>
             {
                 var list = new List<(string Tenant, DateOnly Day)>();
@@ -499,7 +567,14 @@ public sealed class UsageRollupService(GatewayDataSource source, TimeProvider ti
                 }, ct);
             }
 
-            _lastRun = time.GetUtcNow();
+            await Db.RunScopeAsync(source, "system", async session =>
+            {
+                await using var command = session.Command("""
+                    INSERT INTO prism_gateway.rollup_state (id, first_since, covered_until) VALUES (1, $1, $2)
+                    ON CONFLICT (id) DO UPDATE SET covered_until = greatest(prism_gateway.rollup_state.covered_until, excluded.covered_until)
+                    """, since.UtcDateTime, (started - CommitSlack).UtcDateTime);
+                return await command.ExecuteNonQueryAsync(ct);
+            }, ct);
             return pairs.Count;
         }
         finally
@@ -533,6 +608,16 @@ public sealed class UsageRollupService(GatewayDataSource source, TimeProvider ti
                 return;
             }
         }
+    }
+
+    /// <summary>Reads the span the roll-up covers; null before the first run of a database.</summary>
+    internal static async Task<(DateTimeOffset FirstSince, DateTimeOffset CoveredUntil)?> ReadStateAsync(TenantSession session, CancellationToken ct)
+    {
+        await using var command = session.Command("SELECT first_since, covered_until FROM prism_gateway.rollup_state WHERE id = 1");
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        return await reader.ReadAsync(ct)
+            ? (new DateTimeOffset(reader.GetDateTime(0), TimeSpan.Zero), new DateTimeOffset(reader.GetDateTime(1), TimeSpan.Zero))
+            : null;
     }
 
     internal static DateTimeOffset Start(DateOnly day) => new(day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);

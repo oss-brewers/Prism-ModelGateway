@@ -3,6 +3,16 @@
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
   </ItemGroup>
+  <!-- The public-API baseline of every package (GW-EXT-2, WP-0.2): a public member that is not in PublicAPI.Shipped.txt or
+       PublicAPI.Unshipped.txt fails the build (RS0016), and so does a listed member that has gone (RS0017). -->
+  <ItemGroup Condition="'$(IsGatewaySource)' == 'true' and '$(IsPackable)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildProjectDirectory)/PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="$(MSBuildProjectDirectory)/PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(IsGatewaySource)' == 'true' and '$(IsPackable)' == 'true'">
+    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
+  </PropertyGroup>
   <ItemGroup Condition="'$(IsGatewaySource)' == 'true' and '$(IsPackable)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)..\LICENSE" Pack="true" PackagePath="" Visible="false" Condition="Exists('$(MSBuildThisFileDirectory)..\LICENSE')" />
     <None Include="$(MSBuildThisFileDirectory)NOTICE" Pack="true" PackagePath="" Visible="false" />

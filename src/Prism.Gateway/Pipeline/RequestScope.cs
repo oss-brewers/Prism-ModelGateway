@@ -65,6 +65,10 @@ internal sealed class RequestScope(ModelRequest request, EffectiveTenantSettings
         return activity;
     }
 
+    /// <summary>Opens the log scope of one model's call (design 07, section 4): every record written beneath it, by any logger of the host, carries the
+    /// tenant, the connection, the model, the feature, the run and the session where the request has them, and the trace of the current activity.</summary>
+    public IDisposable? BeginLogScope(ResolvedModel model) => services.Logger.BeginScope(new CallLogScope(Tenant, model.Reference.Connection, model.Reference.Model, Use));
+
     /// <summary>A call that starts after the deadline fails at once, and nothing beneath is entered.</summary>
     public void CheckDeadline()
     {

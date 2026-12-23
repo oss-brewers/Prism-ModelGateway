@@ -1,0 +1,113 @@
+#nullable enable
+const Prism.Gateway.Stores.PostgreSql.GatewayMigrator.SchemaMajor = 1 -> int
+const Prism.Gateway.Stores.PostgreSql.GatewayMigrator.SchemaVersion = "1.0" -> string!
+const Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.SectionName = "Prism:Gateway:Stores:PostgreSql" -> string!
+override Prism.Gateway.Stores.PostgreSql.MigrationResult.Equals(object? obj) -> bool
+override Prism.Gateway.Stores.PostgreSql.MigrationResult.GetHashCode() -> int
+override Prism.Gateway.Stores.PostgreSql.MigrationResult.ToString() -> string!
+override Prism.Gateway.Stores.PostgreSql.MigrationScript.Equals(object? obj) -> bool
+override Prism.Gateway.Stores.PostgreSql.MigrationScript.GetHashCode() -> int
+override Prism.Gateway.Stores.PostgreSql.MigrationScript.ToString() -> string!
+Prism.Gateway.PostgreSqlGatewayBuilderExtensions
+Prism.Gateway.Stores.PostgreSql.GatewayDataSource
+Prism.Gateway.Stores.PostgreSql.GatewayDataSource.CommandTimeoutSeconds.get -> int
+Prism.Gateway.Stores.PostgreSql.GatewayDataSource.DataSource.get -> Npgsql.NpgsqlDataSource!
+Prism.Gateway.Stores.PostgreSql.GatewayDataSource.GatewayDataSource(Npgsql.NpgsqlDataSource! dataSource, Microsoft.Extensions.Options.IOptions<Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions!>! options) -> void
+Prism.Gateway.Stores.PostgreSql.GatewayDataSource.SumsFromRollup.get -> bool
+Prism.Gateway.Stores.PostgreSql.GatewayMigrator
+Prism.Gateway.Stores.PostgreSql.GatewayMigrator.GatewayMigrator() -> void
+Prism.Gateway.Stores.PostgreSql.MigrationResult
+Prism.Gateway.Stores.PostgreSql.MigrationResult.<Clone>$() -> Prism.Gateway.Stores.PostgreSql.MigrationResult!
+Prism.Gateway.Stores.PostgreSql.MigrationResult.Applied.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Prism.Gateway.Stores.PostgreSql.MigrationResult.Applied.init -> void
+Prism.Gateway.Stores.PostgreSql.MigrationResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Applied, out int PartitionsCreated, out string! Version) -> void
+Prism.Gateway.Stores.PostgreSql.MigrationResult.Equals(Prism.Gateway.Stores.PostgreSql.MigrationResult? other) -> bool
+Prism.Gateway.Stores.PostgreSql.MigrationResult.MigrationResult(System.Collections.Generic.IReadOnlyList<string!>! Applied, int PartitionsCreated, string! Version) -> void
+Prism.Gateway.Stores.PostgreSql.MigrationResult.PartitionsCreated.get -> int
+Prism.Gateway.Stores.PostgreSql.MigrationResult.PartitionsCreated.init -> void
+Prism.Gateway.Stores.PostgreSql.MigrationResult.Version.get -> string!
+Prism.Gateway.Stores.PostgreSql.MigrationResult.Version.init -> void
+Prism.Gateway.Stores.PostgreSql.MigrationScript
+Prism.Gateway.Stores.PostgreSql.MigrationScript.<Clone>$() -> Prism.Gateway.Stores.PostgreSql.MigrationScript!
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Checksum.get -> string!
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Checksum.init -> void
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Deconstruct(out int Number, out string! Name, out string! Sql, out string! Checksum) -> void
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Equals(Prism.Gateway.Stores.PostgreSql.MigrationScript? other) -> bool
+Prism.Gateway.Stores.PostgreSql.MigrationScript.MigrationScript(int Number, string! Name, string! Sql, string! Checksum) -> void
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Name.get -> string!
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Name.init -> void
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Number.get -> int
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Number.init -> void
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Sql.get -> string!
+Prism.Gateway.Stores.PostgreSql.MigrationScript.Sql.init -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlGatewayManagementReader
+Prism.Gateway.Stores.PostgreSql.PostgreSqlGatewayManagementReader.PostgreSqlGatewayManagementReader(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source) -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlGatewayManagementReader.SumAsync(Prism.Gateway.Storage.GatewayManagementScope! scope, Prism.Gateway.Usage.UsageSumQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageSum!>!>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlQuotaStore
+Prism.Gateway.Stores.PostgreSql.PostgreSqlQuotaStore.GetLimitsAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.TenantQuotas?>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlQuotaStore.GetUsageAsync(string! tenant, System.DateTimeOffset at, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.QuotaSnapshot!>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlQuotaStore.MarkWarnedAsync(string! tenant, Prism.Gateway.QuotaKind kind, System.DateOnly periodStart, System.DateTimeOffset at, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlQuotaStore.PostgreSqlQuotaStore(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source, System.TimeProvider! time) -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlQuotaStore.SetLimitsAsync(string! tenant, Prism.Gateway.TenantQuotas! limits, string! changedBy, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreHealthProbe
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreHealthProbe.CheckAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.StoreHealth!>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreHealthProbe.PostgreSqlStoreHealthProbe(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source, System.TimeProvider! time) -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.AllowInsecureTransport.get -> bool
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.AllowInsecureTransport.set -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.CheckSchemaAtStartup.get -> bool
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.CheckSchemaAtStartup.set -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.CommandTimeout.get -> System.TimeSpan
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.CommandTimeout.set -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.ConnectionString.get -> string?
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.ConnectionString.set -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.PostgreSqlStoreOptions() -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.RefuseBypassRls.get -> bool
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.RefuseBypassRls.set -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.SumsFromRollup.get -> bool
+Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions.SumsFromRollup.set -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsChanges
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsChanges.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsChanges.PostgreSqlTenantSettingsChanges(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source) -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsChanges.Subscribe(System.Action<string!>! onTenantChanged) -> System.IDisposable!
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsStore
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsStore.DeleteAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<int>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsStore.GetAsync(string! tenant, int? version, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.TenantSettingsVersion?>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsStore.ListVersionsAsync(string! tenant, int limit, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Storage.TenantSettingsVersionInfo!>!>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsStore.PostgreSqlTenantSettingsStore(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source, System.TimeProvider! time) -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlTenantSettingsStore.UpdateAsync(string! tenant, Prism.Gateway.TenantModelSettings! settings, int expectedVersion, string! changedBy, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.TenantSettingsVersion!>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger.AppendAsync(string! tenant, System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageRecord!>! records, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.AppendResult>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger.DeleteTenantAsync(string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.UsageRemoval>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger.ExportTenantAsync(string! tenant, Prism.Gateway.Storage.TenantExportWriter! writer, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger.ListTenantsAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger.PostgreSqlUsageLedger(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source, System.TimeProvider! time) -> void
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger.PurgeAsync(string! tenant, System.DateTimeOffset recordsBefore, System.DateOnly dailyBefore, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Storage.UsageRemoval>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger.QueryAsync(string! tenant, Prism.Gateway.Usage.UsageQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Usage.UsagePage!>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger.RemoveTagsAsync(string! tenant, Prism.Gateway.Usage.UsageTagFilter! filter, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<long>
+Prism.Gateway.Stores.PostgreSql.PostgreSqlUsageLedger.SumAsync(string! tenant, Prism.Gateway.Usage.UsageSumQuery! query, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Usage.UsageSum!>!>
+Prism.Gateway.Stores.PostgreSql.SchemaGuard
+Prism.Gateway.Stores.PostgreSql.SchemaGuard.SchemaGuard(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source, Microsoft.Extensions.Options.IOptions<Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions!>! options) -> void
+Prism.Gateway.Stores.PostgreSql.SchemaGuard.StartAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Prism.Gateway.Stores.PostgreSql.SchemaGuard.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Prism.Gateway.Stores.PostgreSql.TenantSession
+Prism.Gateway.Stores.PostgreSql.TenantSession.Command(string! sql, params object?[]! parameters) -> Npgsql.NpgsqlCommand!
+Prism.Gateway.Stores.PostgreSql.TenantSession.CommitAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Prism.Gateway.Stores.PostgreSql.TenantSession.Connection.get -> Npgsql.NpgsqlConnection!
+Prism.Gateway.Stores.PostgreSql.TenantSession.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Prism.Gateway.Stores.PostgreSql.TenantSession.Transaction.get -> Npgsql.NpgsqlTransaction!
+Prism.Gateway.Stores.PostgreSql.UsageRollupService
+Prism.Gateway.Stores.PostgreSql.UsageRollupService.RunOnceAsync(System.TimeSpan lookback, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<int>!
+Prism.Gateway.Stores.PostgreSql.UsageRollupService.UsageRollupService(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<Prism.Gateway.Stores.PostgreSql.UsageRollupService!>! logger) -> void
+static Prism.Gateway.PostgreSqlGatewayBuilderExtensions.AddPostgreSqlStores(this Prism.Gateway.PrismGatewayBuilder! builder, Microsoft.Extensions.Configuration.IConfiguration? configuration = null, System.Action<Prism.Gateway.Stores.PostgreSql.PostgreSqlStoreOptions!>? configure = null) -> Prism.Gateway.PrismGatewayBuilder!
+static Prism.Gateway.Stores.PostgreSql.GatewayMigrator.DropExpiredPartitionsAsync(string! ownerConnectionString, System.DateOnly keepFrom, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+static Prism.Gateway.Stores.PostgreSql.GatewayMigrator.FindDestructive(Prism.Gateway.Stores.PostgreSql.MigrationScript! script) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Prism.Gateway.Stores.PostgreSql.GatewayMigrator.MigrateAsync(string! ownerConnectionString, System.DateTimeOffset now, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Prism.Gateway.Stores.PostgreSql.MigrationResult!>!
+static Prism.Gateway.Stores.PostgreSql.GatewayMigrator.PendingAsync(string! ownerConnectionString, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Prism.Gateway.Stores.PostgreSql.MigrationScript!>!>!
+static Prism.Gateway.Stores.PostgreSql.GatewayMigrator.Scripts() -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.Stores.PostgreSql.MigrationScript!>!
+static Prism.Gateway.Stores.PostgreSql.MigrationResult.operator !=(Prism.Gateway.Stores.PostgreSql.MigrationResult? left, Prism.Gateway.Stores.PostgreSql.MigrationResult? right) -> bool
+static Prism.Gateway.Stores.PostgreSql.MigrationResult.operator ==(Prism.Gateway.Stores.PostgreSql.MigrationResult? left, Prism.Gateway.Stores.PostgreSql.MigrationResult? right) -> bool
+static Prism.Gateway.Stores.PostgreSql.MigrationScript.operator !=(Prism.Gateway.Stores.PostgreSql.MigrationScript? left, Prism.Gateway.Stores.PostgreSql.MigrationScript? right) -> bool
+static Prism.Gateway.Stores.PostgreSql.MigrationScript.operator ==(Prism.Gateway.Stores.PostgreSql.MigrationScript? left, Prism.Gateway.Stores.PostgreSql.MigrationScript? right) -> bool
+static Prism.Gateway.Stores.PostgreSql.SchemaGuard.CheckAsync(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source, bool refuseBypassRls, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+static Prism.Gateway.Stores.PostgreSql.TenantSession.ForTenantAsync(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source, string! tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Stores.PostgreSql.TenantSession!>

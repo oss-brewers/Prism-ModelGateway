@@ -1,5 +1,7 @@
 # Phase 3 — Usage, cost and quotas
 
+> **Revised 2026-12-23:** WP-3.7, `QuotaChatClient` is present with no store too, and checks no quota there ([STATUS.md](STATUS.md), section 4). Also: WP-3.3, pending amounts are kept only while an enabled quota gate is registered; the in-memory ledger drops the ids of evicted records and keeps records in time order.
+
 **Goal.** Accounting. One usage record for each call that reached a provider, with its cost from a price table; the usage returned to the caller with each response; a recorder that never holds a call up; the store interfaces with their in-memory implementations; reads, sums and sinks; and quotas for a tenant's tokens and cost.
 
 **Milestone.** M3 — Every call is accounted for.
@@ -99,7 +101,7 @@ Extraction: starts from Prism-RAG's `UsageMeteringChatClient` and its embedding 
 | `ChannelUsageRecorder` | A bounded channel of `Capacity` (10,000). When it is full a call waits at most `MaxWait` (50 ms), and then the record is dropped and counted in `prism.gateway.usage.dropped` |
 | `UsageFlushService` | A hosted service: takes up to `BatchSize` (100) records, or flushes when the oldest is `FlushInterval` (2 s) old; groups by tenant; appends up to `FlushConcurrency` (4) tenants at a time; retries a failed append with backoff and then drops and counts |
 | Shutdown | On an ordered stop, the service drains the channel within `ShutdownTimeout` (10 s). Records still unwritten after it are counted with the reason `shutdown` |
-| `PendingUsage` | What this process has recorded and not yet flushed, for each tenant, which the quota check adds to the store's counters (WP-3.6) |
+| `PendingUsage` | What this process has recorded and not yet flushed, for each tenant, which the quota check adds to the store's counters (WP-3.6). Kept only while an enabled quota gate is registered; otherwise a record is dropped from it at commit, so that with quotas off it does not grow without bound |
 
 Extraction: starts from Prism-RAG's usage channel, with the same capacity, batch size and interval.
 
@@ -129,7 +131,7 @@ Extraction: starts from Prism-RAG's usage channel, with the same capacity, batch
 | `IQuotaStore` | `GetLimitsAsync`, `SetLimitsAsync`, `GetUsageAsync`, `MarkWarnedAsync`; `QuotaSnapshot`, `QuotaCounter` |
 | `ITenantSettingsStore`, `ITenantSettingsChanges` | Versioned settings with an expected-version update; `TenantSettingsVersion` |
 | `IGatewayManagementReader`, `GatewayManagementScope` | The one path that reads more than one tenant |
-| `InMemoryUsageLedger`, `InMemoryQuotaStore`, `InMemoryTenantSettingsStore` | Thread-safe, keyed by tenant first, bounded by `Prism:Gateway:Stores:InMemory:MaxRecordsPerTenant`. Registered by `AddPrismGateway`, so that the gateway works with no external service but a model provider (GW-DX-1) |
+| `InMemoryUsageLedger`, `InMemoryQuotaStore`, `InMemoryTenantSettingsStore` | Thread-safe, keyed by tenant first, bounded by `Prism:Gateway:Stores:InMemory:MaxRecordsPerTenant`. The ledger evicts the oldest records with their ids, so a long-running process holds a bounded set, and keeps its records in time order as they arrive, so that an append past the bound does not re-sort them. Registered by `AddPrismGateway`, so that the gateway works with no external service but a model provider (GW-DX-1) |
 | `StoreConformance` (`TCK-GATEWAY-STORE`) | The abstract test classes of design 10 §7.4, one for each interface |
 
 **Tests** — `src/Prism.Gateway.Conformance`, `tests/Prism.Gateway.Conformance.Tests`, `tests/Prism.Gateway.Tests`
@@ -218,7 +220,7 @@ Extraction: starts from Prism-RAG's usage channel, with the same capacity, batch
 
 | Test class | Tier | Cases |
 |---|---|---|
-| `NoStoreModeTests` | Component | calls work · the caller receives its usage · every record reaches the sinks · the pipeline holds no quota decorator · a usage read fails with a clear error · configuring a quota with no store fails start-up with the fix |
+| `NoStoreModeTests` | Component | calls work · the caller receives its usage · every record reaches the sinks · the quota decorator is present (design 02 §1) and checks no quota · a usage read fails with a clear error · configuring a quota with no store fails start-up with the fix |
 
 **Coverage:** core thresholds · **Verify:** `test-component`
 

@@ -1,0 +1,7 @@
+#nullable enable
+Prism.Gateway.Tokenizers.TiktokenCounterProvider
+Prism.Gateway.Tokenizers.TiktokenCounterProvider.GetCounter(string! tokenizerId) -> Prism.Gateway.ITokenCounter?
+Prism.Gateway.Tokenizers.TiktokenCounterProvider.TiktokenCounterProvider() -> void
+Prism.Gateway.Tokenizers.TokenizersGatewayBuilderExtensions
+static Prism.Gateway.Tokenizers.TiktokenCounterProvider.Identifiers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Prism.Gateway.Tokenizers.TokenizersGatewayBuilderExtensions.AddTokenizers(this Prism.Gateway.PrismGatewayBuilder! builder) -> Prism.Gateway.PrismGatewayBuilder!

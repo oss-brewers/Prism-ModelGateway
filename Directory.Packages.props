@@ -8,6 +8,8 @@
   <ItemGroup>
     <!-- Model abstractions (architecture document, section 9) -->
     <PackageVersion Include="Microsoft.Extensions.AI" Version="$(ExtensionsAiVersion)" />
+    <!-- Test only: the consumer test of WP-1.5, at the suite's pin of Agent Framework. -->
+    <PackageVersion Include="Microsoft.Agents.AI" Version="1.29.0" />
     <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="$(ExtensionsAiVersion)" />
     <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="$(ExtensionsAiVersion)" />
     <!-- Hosting -->
@@ -53,11 +55,13 @@
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="CsCheck" Version="5.0.1" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(MsExtVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" /><!-- test only: generates the committed OpenAPI document of the server routes -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" /><!-- 10.0.2, pulled by JwtBearer, has GHSA-jhxf-6qff-p2jg -->
   </ItemGroup>

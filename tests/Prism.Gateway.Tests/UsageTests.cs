@@ -282,6 +282,38 @@ public sealed class UsageRecorderTests
         await WaitUntil(async () => (await host.Ledger.QueryAsync("t1", Query(), default)).Records.Count == 4);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task No_pending_amount_outlives_its_commit_without_a_quota_gate_and_with_one_only_until_the_next_counter_read(bool quotas)
+    {
+        await using var host = await GatewayTestHost.Create().WithSetting("Quotas:Enabled", quotas ? "true" : "false")
+            .WithModel("chat-1", new ScriptedResponse { Text = "ok", Repeat = true }).BuildAsync();
+        var recorder = host.Services.GetRequiredService<ChannelUsageRecorder>();
+        for (var i = 0; i < 300; i++)
+        {
+            await recorder.RecordAsync(Record("direct", host.Time.GetUtcNow()), default); // a caller of IUsageRecorder outside any gateway call
+        }
+
+        var chat = await host.ChatAsync("chat-1");
+        for (var i = 0; i < 50; i++)
+        {
+            await chat.GetResponseAsync("x");
+        }
+
+        await host.FlushAsync();
+        if (quotas)
+        {
+            host.Time.Advance(TimeSpan.FromSeconds(10)); // past MaxStaleness: the next call reads the counters and acknowledges what was committed
+            await chat.GetResponseAsync("x");
+            await host.FlushAsync();
+            host.Time.Advance(TimeSpan.FromSeconds(10));
+            await chat.GetResponseAsync("x");
+        }
+
+        recorder.PendingCount.Should().BeLessThanOrEqualTo(quotas ? 1 : 0, "a committed record is not held for a gate that will never acknowledge it");
+    }
+
     [Fact]
     public async Task A_full_channel_delays_a_call_by_at_most_the_maximum_wait_then_drops_and_counts()
     {

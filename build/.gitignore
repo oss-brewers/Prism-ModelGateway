@@ -1,0 +1,5 @@
+# Outputs of build.ps1: pack-local and release-check write here.
+local-feed/
+release/*
+# Review records belong in the repository (WP-7.7).
+!release/records/

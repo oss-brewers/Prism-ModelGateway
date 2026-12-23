@@ -10,7 +10,7 @@ namespace Prism.Gateway.Diagnostics;
 /// <summary>The check <c>prism-gateway-store</c> (design 07, section 6). It reveals a status and a stable code, never a connection string.</summary>
 internal sealed class StoreHealthCheck(IUsageLedger ledger, ChannelUsageRecorder recorder, TimeProvider time, IStoreHealthProbe? probe = null) : IHealthCheck
 {
-    public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan Timeout = TimeoutInventory.Probe;
 
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {

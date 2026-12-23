@@ -1,5 +1,7 @@
 # 05 — Data Design
 
+> **Revised 2026-12-23:** section 1, the table `schema_history`; section 8, how the server package sends an export ([implementation/STATUS.md](../implementation/STATUS.md), section 4). Also: section 1, the eighth table `rollup_state`; section 6, destructive scripts are found by `GatewayMigrator.FindDestructive` and held off by `RollingUpgradeTests`, and a reader refuses a newer `format_version`; section 7, the in-memory ledger's eviction; section 8, `usage purge --connection` drops partitions.
+
 This document specifies what Prism Gateway stores, where, and under which rules: the store interfaces, the PostgreSQL schema `prism_gateway`, how tenants are kept apart in the database, migrations and upgrades, the in-memory implementations, and how data is retained, deleted, exported and backed up. It satisfies section 7.9 of the [requirements](../requirements/system-requirements.md), and the data side of GW-TEN-4, GW-TEN-6, GW-USE-4 and GW-USE-9.
 
 Code blocks are **contract sketches**: normative for names, shapes and semantics, not implementations. Every number in this document is a proposal, to be confirmed against a prototype.
@@ -19,7 +21,9 @@ The gateway keeps three things, each behind a store interface (GW-STO-1): the le
 | `quotas` | The limits that the operator has assigned to a tenant | yes | `IQuotaStore` |
 | `quota_usage` | A tenant's counters: tokens and cost used in a day and in a month | yes | `IUsageLedger` writes it, `IQuotaStore` reads it |
 | `tenant_settings` | Every version of a tenant's `TenantModelSettings` | yes | `ITenantSettingsStore` |
+| `rollup_state` | One row: the span the daily roll-up covers, `first_since` to `covered_until`. Sums read `usage_daily` only inside it ([04](04-usage-cost-and-quotas.md), section 7) | no | `UsageRollupService` writes it, the ledger's sums read it |
 | `schema_info` | The version of the schema | no | The migrator and the start-up check |
+| `schema_history` | Each applied script, with its checksum, so that a changed script stops the migrator | no | The migrator |
 
 There is no table of tenants. A tenant exists for the gateway from its first request, with the deployment's defaults, and the host owns the list of its tenants ([06](06-tenancy-and-security.md), section 4).
 
@@ -125,7 +129,7 @@ public abstract class TenantExportWriter                                        
 
 ## 4. The schema
 
-Every table but `schema_info` is tenant-owned and carries the policies of section 5.
+Every table but `rollup_state`, `schema_info` and `schema_history` is tenant-owned and carries the policies of section 5.
 
 ### 4.1 `usage_records`
 
@@ -320,6 +324,7 @@ The session setting is made by the store's own code. The database layer therefor
 | Rolling upgrade | A minor release only adds: columns with defaults, tables, indexes. The previous minor release therefore still runs against the new schema. A release also writes only formats that the previous minor release can read: a new `format_version` of a `jsonb` value is read from one minor release and written from the next. Instances of two consecutive minor versions can therefore share a database (GW-STO-4). Removal happens in the next major version |
 | Partitions | `migrate` creates the monthly partitions of `usage_records` for the next 24 months, and a default partition for anything beyond. It is safe to run again, and a deployment runs it at each upgrade. The store's health check reports degraded when fewer than two months remain ([07](07-hosting-observability-and-operations.md)) |
 | PostgreSQL versions | Every major version in community support when a release ships. The schema requires no extension: partitioning, row-level security, `jsonb`, the `uuid` type and block-range indexes are in core PostgreSQL, and identifiers are made by the application (GW-STO-2) |
+| Destructive scripts | `GatewayMigrator.FindDestructive` finds DROP, RENAME, a change of a column's type and TRUNCATE in a script. `RollingUpgradeTests` holds every script after a major version's baseline to it, so a destructive minor script fails the build rather than a deployment. A reader refuses a usage record whose `format_version` is newer than it can read |
 | Verification | An upgrade test applies the migrations to a database of the previous release that holds records, counters and settings, and then runs the previous and the new release against it side by side |
 
 The store connects with the data source that the host registers, or with `Prism:Gateway:Stores:PostgreSql:ConnectionString`. Every command has a timeout, `Prism:Gateway:Stores:PostgreSql:CommandTimeout`, 10 seconds by default.
@@ -334,7 +339,7 @@ The core package ships an in-memory implementation of every interface of section
 | Same guards | An append is idempotent by record id and moves the counters with the records. A settings write checks the expected version. The warning mark is set once |
 | Tenant first | Every structure is a dictionary by tenant, and no member can read without one |
 | Sums | Computed from the records on each call. There is no roll-up |
-| Bounded | At most `Prism:Gateway:Stores:InMemory:MaxRecordsPerTenant` records for a tenant, 100,000 by default. The oldest are evicted first. Their amounts stay in the counters, and leave the sums |
+| Bounded | At most `Prism:Gateway:Stores:InMemory:MaxRecordsPerTenant` records for a tenant, 100,000 by default. The oldest are evicted first. Their amounts stay in the counters, and leave the sums. The ids of evicted records go with them, so a process that runs for months holds a bounded set; an evicted record appended again is therefore taken again. Records are kept in time order as they arrive, so an append past the bound does not re-sort the list |
 | Not durable | Nothing survives the process |
 | Not shared | Each process has its own. Two instances with in-memory stores each apply a tenant's quota to their own calls, which the start-up log says in a warning when quotas are set |
 
@@ -346,7 +351,7 @@ With no store at all, `WithoutStores()`, none of these is registered (GW-STO-5).
 
 | Step | How |
 |---|---|
-| The deployment's period for records | It drops each monthly partition of `usage_records` that lies wholly before the period. Dropping a partition is one catalogue change, takes no time that grows with the rows, and leaves no dead rows behind |
+| The deployment's period for records | Given the owner role's connection (`usage purge --connection`, or `Prism:Gateway:Stores:PostgreSql:OwnerConnectionString`), it drops each monthly partition of `usage_records` that lies wholly before the period (`GatewayMigrator.DropExpiredPartitionsAsync`). Dropping a partition is one catalogue change, takes no time that grows with the rows, and leaves no dead rows behind |
 | A tenant's shorter period | In the `system` scope it reads the tenants whose current settings set `RetentionDays`. For each, in that tenant's scope, it calls `IUsageLedger.PurgeAsync`, which deletes the tenant's rows of `usage_records` before the tenant's cut-off, in batches of 10,000 rows, each in its own transaction |
 | The roll-up and the counters | The same call deletes the tenant's rows of `usage_daily` before the roll-up's period, and its rows of `quota_usage` for periods that ended before the records' cut-off |
 | Safe to repeat | Each step removes what is past its cut-off and nothing else. A run that is interrupted is run again |
@@ -371,7 +376,7 @@ With no store at all, `WithoutStores()`, none of these is registered (GW-STO-5).
 
 | Aspect | Design |
 |---|---|
-| Form | A ZIP archive, written as a stream, with bounded memory |
+| Form | A ZIP archive, written as a stream, with bounded memory. The server package's export route (and the `prism-gateway` tool) build the archive in memory before sending or saving it |
 | `manifest.json` | The format name `prism-gateway-tenant-export` and its version, 1; the tenant; when the export began and ended; the version of the gateway and of the schema; and for each file its name, its number of rows and its SHA-256 |
 | One file for each table | `tenant_settings.ndjson`, `quotas.ndjson`, `quota_usage.ndjson`, `usage_daily.ndjson` and `usage_records.ndjson`: newline-delimited JSON, one row a line, under the column names of section 4, oldest first |
 | Values | A time is ISO 8601 in UTC. A cost or a counter is a decimal string, so that no reader rounds it. An unknown cost is `null` |

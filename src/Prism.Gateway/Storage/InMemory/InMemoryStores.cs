@@ -77,7 +77,7 @@ public sealed class InMemoryUsageLedger : IUsageLedger, ITenantDirectory
                     continue;
                 }
 
-                data.Records.Add(record);
+                Insert(data.Records, record);
                 appended++;
                 foreach (var kind in Enum.GetValues<QuotaKind>())
                 {
@@ -94,13 +94,45 @@ public sealed class InMemoryUsageLedger : IUsageLedger, ITenantDirectory
             var excess = data.Records.Count - _maxRecords;
             if (excess > 0)
             {
-                // The oldest are evicted. Their amounts stay in the counters and leave the sums; their ids stay known.
-                data.Records.Sort((a, b) => a.OccurredAt.CompareTo(b.OccurredAt));
+                // The oldest are evicted: the list is kept in time order, so they are at its head. Their amounts stay in the counters and leave the
+                // sums. Their ids go too, so that a process that runs for months holds a bounded set; only a record older than every kept one could be
+                // counted twice, and the recorder never appends one again.
+                foreach (var evicted in data.Records.Take(excess))
+                {
+                    data.Ids.Remove(evicted.Id);
+                }
+
                 data.Records.RemoveRange(0, excess);
             }
         }
 
         return ValueTask.FromResult(new AppendResult(appended, present));
+    }
+
+    /// <summary>Inserts in time order: an append at the end for a record no older than the last, which is nearly every one; else after the last of its time.</summary>
+    private static void Insert(List<UsageRecord> records, UsageRecord record)
+    {
+        if (records.Count == 0 || records[^1].OccurredAt <= record.OccurredAt)
+        {
+            records.Add(record);
+            return;
+        }
+
+        int low = 0, high = records.Count;
+        while (low < high)
+        {
+            var middle = (low + high) >>> 1;
+            if (records[middle].OccurredAt <= record.OccurredAt)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+
+        records.Insert(low, record);
     }
 
     /// <inheritdoc />

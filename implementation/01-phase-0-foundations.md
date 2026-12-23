@@ -1,5 +1,7 @@
 # Phase 0 — Foundations and proofs
 
+> **Revised 2026-12-23:** WP-0.3 validates the options with one validator over every section ([STATUS.md](STATUS.md), section 4).
+
 **Goal.** A solution in which a pull request runs every gate; the contracts that the three products compile against; a testing package that lets a consumer be tested with no model; and two proofs before the work is sized for good: that `Microsoft.Extensions.AI` behaves as the design assumes, and that each part lifts out of Prism-RAG.
 
 **Milestone.** M0 — Contracts that others can compile against.
@@ -95,7 +97,7 @@
 | `IModelCatalogue`, `ModelDescriptor`, `ModelCapabilities`, `ResolvedRoute`, `ModelCallUsage`, `GatewayKeys`, `GetGatewayUsage()` | Declared here; implemented in phases 1 and 3 |
 | `ModelException` and its thirteen subclasses | The error model of design 01 §7, each with a stable `Code`, `Retryable`, `RetryAfter` and `Model`. `GatewayErrorCodes` holds the codes as constants (GW-EXT-3) |
 | `PrismGatewayBuilder`, `AddPrismGateway` | The composition entry point. Registers the core with `TryAdd`, so that a host's registration wins. A second call adds nothing and returns the same builder (GW-PLT-12). Builder methods that replace a host interface refuse a second, different registration |
-| `PrismGatewayOptions` and one options class for each section of design 07 §5 | Bound under `Prism:Gateway:`, each with an `IValidateOptions<T>`. A hosted service validates every section at start-up and reports every error at once, each with the key, the value found and the fix (GW-EXT-5, GW-PLT-6) |
+| `PrismGatewayOptions` and one options class for each section of design 07 §5 | Bound under `Prism:Gateway:`. One validator checks every section; at start-up it throws `GatewayConfigurationException` with every error at once, and a failed reload is logged and never fails a call. Each error names the key, the value found and the fix (GW-EXT-5, GW-PLT-6) |
 | `TenancyOptions.SingleTenant()` | The single-tenant mode with the tenant `default` |
 
 **Tests** — `tests/Prism.Gateway.Abstractions.Tests`, `tests/Prism.Gateway.Tests`

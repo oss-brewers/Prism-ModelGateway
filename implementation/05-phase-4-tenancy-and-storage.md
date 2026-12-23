@@ -1,5 +1,7 @@
 # Phase 4 — Tenancy and storage
 
+> **Revised 2026-12-23:** WP-4.2, a seventh table, `schema_history` ([STATUS.md](STATUS.md), section 4). Also: WP-4.3, sums read the roll-up only inside the span `rollup_state` covers, and the table `rollup_state`; WP-4.5, no retention service: `prism-gateway usage purge` does it, and with `--connection` drops partitions; WP-4.6, `GatewayMigrator.FindDestructive` and the `format_version` refusal.
+
 **Goal.** The tenant as a concept of the library, with settings that only narrow what the deployment allows; durable storage on PostgreSQL in a schema of its own, isolated by tenant in the database as well as in code; and the life of what is stored: retention, forgetting, deletion, export and upgrade.
 
 **Milestone.** M4 — Tenant-safe at rest.
@@ -66,7 +68,7 @@
 
 | Item | Responsibility |
 |---|---|
-| `Migrations/0001_*.sql` … | Embedded SQL scripts, numbered and immutable once released. The first set creates the schema `prism_gateway` and its six tables: `usage_records` (partitioned by month, append-only), `usage_daily`, `quotas`, `quota_usage`, `tenant_settings`, `schema_info`. No extension is required (GW-STO-2) |
+| `Migrations/0001_*.sql` … | Embedded SQL scripts, numbered and immutable once released. The first set creates the schema `prism_gateway` and its seven tables: `usage_records` (partitioned by month, append-only), `usage_daily`, `quotas`, `quota_usage`, `tenant_settings`, `schema_info`, and `schema_history`, which keeps the checksum of each applied script so that a changed script stops the migrator. No extension is required (GW-STO-2) |
 | Row-level security | Every table but `schema_info` has row-level security enabled and forced, with one policy for each command, under the transaction-local settings `prism.tenant_id` and `prism.scope`. The policies are in the same migration as the table |
 | Roles | `prism_gateway_owner` owns the schema and migrates. `prism_gateway_app` has data privileges only, cannot change the schema and cannot bypass a policy (GW-STO-3) |
 | `GatewayMigrator` | Applies pending scripts in order, each in a transaction, under an advisory lock, and records each in `schema_info` with its checksum. A changed script stops the run. It creates the monthly partitions of `usage_records` for the next 24 months and a default partition, and is safe to run again |
@@ -99,11 +101,11 @@ The migration set is an embedded resource of this package, so that the tool of w
 | Type | Responsibility |
 |---|---|
 | `TenantSession` | Opens a connection, begins a transaction and sets `prism.tenant_id` and `prism.scope` for that transaction. The only way a store reaches the database |
-| `PostgreSqlUsageLedger` | `AppendAsync` in one transaction for a tenant: inserts the batch with `ON CONFLICT DO NOTHING` on the key, and adds the amounts of the rows that were inserted to the four counters of `quota_usage`. Queries by keyset, newest first. Sums from `usage_daily` where the grouping allows, and from the records otherwise |
+| `PostgreSqlUsageLedger` | `AppendAsync` in one transaction for a tenant: inserts the batch with `ON CONFLICT DO NOTHING` on the key, and adds the amounts of the rows that were inserted to the four counters of `quota_usage`. Queries by keyset, newest first. Sums from `usage_daily` where the grouping allows, inside the span that `rollup_state` says the roll-up covers and only when no record of those days was recorded after it last ran (`PostgreSqlStoreOptions.SumsFromRollup`, on by default); from the records otherwise |
 | `PostgreSqlQuotaStore` | Limits in `quotas`; counters from `quota_usage`; `MarkWarnedAsync` as one conditional update |
 | `PostgreSqlTenantSettingsStore` | Versions in `tenant_settings`; an update is an insert of the next version that fails on a stale expected version; changes are announced with `LISTEN` and `NOTIFY`, with the cache expiry as the fallback |
 | `PostgreSqlGatewayManagementReader` | Sums across tenants under the management scope, on a session of its own |
-| `UsageRollupService` | Every hour, on one instance at a time (an advisory lock): recomputes the rows of `usage_daily` for each tenant and day with new records |
+| `UsageRollupService` | Every hour, on one instance at a time (an advisory lock): recomputes the rows of `usage_daily` for each tenant and day with new records, and moves the covered span in `rollup_state` (an eighth table) forward |
 | `AddPostgreSqlStores` | The builder method; replaces the in-memory stores |
 | SQL | Hand-written, with parameters, no object-relational mapper. `WHERE tenant_id = …` is always written, with row-level security as the second layer (GW-TEN-4) |
 
@@ -160,7 +162,7 @@ This part is rewritten, not moved: Prism-RAG's persistence uses an object-relati
 
 | Type | Responsibility |
 |---|---|
-| `UsageRetentionService` | Purges records older than `Prism:Gateway:Usage:RetentionMonths`, or a tenant's shorter `RetentionDays`, and daily rows older than `DailyRetentionMonths`. On PostgreSQL a whole month that is past retention for every tenant is dropped as a partition; otherwise rows are deleted in batches. One instance at a time |
+| Retention, by `prism-gateway usage purge` | No service runs it by itself: the operator's scheduler runs the command (design 04 §11, design 05 §8). Given the owner's connection (`--connection`), it first drops the monthly partitions wholly past the deployment's period (`GatewayMigrator.DropExpiredPartitionsAsync`); then it purges tenant by tenant. It purges records older than `Prism:Gateway:Usage:RetentionMonths`, or a tenant's shorter `RetentionDays`, and daily rows older than `DailyRetentionMonths`. On PostgreSQL a whole month that is past retention for every tenant is dropped as a partition; otherwise rows are deleted in batches. One instance at a time |
 | Forgetting | `IUsageLedger.RemoveTagsAsync(tenant, UsageTagFilter)` clears the user, session and run tags of matching records. Counts, costs and sums are unchanged. Prism-Agents calls it when a session, a run or a user's data is deleted |
 | `TenantDeletion` | `DeleteTenantAsync` on each store: records, daily rows, counters, limits and every version of the settings. The cached clients, buckets and settings of the tenant are dropped in the process. Returns what was removed |
 | `TenantExportWriter`, `ExportTenantAsync` | One file for each table, in a documented format, into a stream that the caller supplies |
@@ -187,8 +189,8 @@ This part is rewritten, not moved: Prism-RAG's persistence uses an object-relati
 
 | Item | Responsibility |
 |---|---|
-| The expand-and-contract rule | A migration of a minor release only adds. A removal comes one minor release after the code stopped using what is removed. A check in the pipeline fails a script that drops or renames what the previous minor version reads |
-| The format version | Usage records and stored settings carry a format version; a reader ignores fields it does not know and refuses a version it cannot read |
+| The expand-and-contract rule | A migration of a minor release only adds. A removal comes one minor release after the code stopped using what is removed. `GatewayMigrator.FindDestructive` finds DROP, RENAME, a change of a column's type and TRUNCATE, and `RollingUpgradeTests` holds every script after a major version's baseline to it, so a destructive script fails the build rather than a deployment |
+| The format version | Usage records and stored settings carry a format version; a reader ignores fields it does not know and refuses a version it cannot read. A usage record whose `format_version` is newer than the reader's is refused |
 | The upgrade harness | Runs the previous released build and the candidate against one database. Before the first release, "previous" is a frozen build from the end of this phase with a deliberately older format |
 
 **Tests** — `tests/Prism.Gateway.IntegrationTests`

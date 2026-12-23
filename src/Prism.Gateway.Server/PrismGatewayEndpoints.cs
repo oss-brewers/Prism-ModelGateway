@@ -31,9 +31,16 @@ public static class PrismGatewayEndpoints
         configure?.Invoke(options);
         var server = new ModelRoutes(options);
         var group = endpoints.MapGroup("/v1");
-        group.MapPost("/chat/completions", server.ChatAsync);
-        group.MapPost("/embeddings", server.EmbeddingsAsync);
-        group.MapGet("/models", server.ModelsAsync);
+        // Mapped as delegates, not request delegates, so that the endpoints carry the metadata the published OpenAPI document is made from.
+        group.MapPost("/chat/completions", (Func<HttpContext, Task>)server.ChatAsync)
+            .WithName("CreateChatCompletion").WithSummary("A chat completion, streamed as server-sent events when the request asks for it.")
+            .Accepts<JsonElement>("application/json").Produces<JsonElement>(StatusCodes.Status200OK, "application/json", "text/event-stream");
+        group.MapPost("/embeddings", (Func<HttpContext, Task>)server.EmbeddingsAsync)
+            .WithName("CreateEmbeddings").WithSummary("Embeddings of one input or a list of inputs.")
+            .Accepts<JsonElement>("application/json").Produces<JsonElement>(StatusCodes.Status200OK, "application/json");
+        group.MapGet("/models", (Func<HttpContext, Task>)server.ModelsAsync)
+            .WithName("ListModels").WithSummary("The models the caller's tenant may use.")
+            .Produces<JsonElement>(StatusCodes.Status200OK, "application/json");
         return group;
     }
 

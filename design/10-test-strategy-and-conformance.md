@@ -1,5 +1,7 @@
 # 10 — Test Strategy and Conformance
 
+> **Revised 2026-12-23:** the scripted endpoint and the architecture rules are built without WireMock.Net and NetArchTest ([implementation/STATUS.md](../implementation/STATUS.md), section 4).
+
 This document specifies how Prism Gateway is tested: the tiers, the tooling, the testing package that consumers also use, what each area must prove and in which test class, the probe that pins the behaviour of `Microsoft.Extensions.AI`, the conformance suites case by case, performance tests and the reference deployment, security tests, the gates of the pipeline, and the release criteria. It satisfies GW-TST-1 to GW-TST-3, GW-EXT-4, GW-TEN-5, GW-PLT-5, GW-PLT-11, GW-NFR-MNT-1, GW-NFR-SEC-1, GW-NFR-SEC-2, section 8.1 and section 10 of the [requirements](../requirements/system-requirements.md).
 
 Nothing is built, and no test named here has been run. Test class names are normative: the [traceability matrix](11-requirements-traceability.md) cites them, and the release check looks for them in the compiled test assemblies. Numbers are proposals.
@@ -40,8 +42,8 @@ Every test carries the trait `Category`.
 | Assertions, substitutes, snapshots | AwesomeAssertions, NSubstitute, Verify |
 | Property tests | CsCheck: token buckets, batching plans, quota arithmetic, the narrowing rule |
 | Containers | Testcontainers: PostgreSQL 15 to 18, Ollama |
-| A scripted HTTP endpoint | WireMock.Net: each provider's error table, streams that break, retry-after headers |
-| Architecture rules | NetArchTest and reflection over the built assemblies |
+| A scripted HTTP endpoint | `ConformanceEndpoint`, an `HttpMessageHandler` given to the provider as its transport: each provider's error table, streams that break, retry-after headers. It needs no socket and proves that the transport is used |
+| Architecture rules | Reflection over the built assemblies, and inspection of the sources |
 | Benchmarks | BenchmarkDotNet; a load driver built on the scripted provider |
 | Coverage and mutation | The coverage extension of `Microsoft.Testing.Platform`, ReportGenerator, Stryker |
 

@@ -204,7 +204,7 @@ internal static class SettingsNarrowing
 /// <summary>Caches each tenant's effective settings, and evicts them on a change (GW-TEN-7).</summary>
 internal sealed class TenantSettingsProvider : IDisposable
 {
-    private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan ReadTimeout = TimeoutInventory.Check;
     private readonly ITenantSettingsStore? _store;
     private readonly IOptionsMonitor<PrismGatewayOptions> _options;
     private readonly TimeProvider _time;

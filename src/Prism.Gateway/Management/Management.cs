@@ -26,7 +26,7 @@ internal sealed class AuthorizationGate(IGatewayAuthorizer authorizer, GatewayAu
         ArgumentNullException.ThrowIfNull(caller);
         bool granted;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(2));
+        timeout.CancelAfter(Diagnostics.TimeoutInventory.Check);
         try
         {
             granted = await authorizer.IsGrantedAsync(caller, tenant, permission, resource, timeout.Token);
@@ -207,7 +207,7 @@ internal sealed class TenantSettingsValidator(DeploymentConnections deployment, 
 /// <summary>Runs a connection check as the tenant: its connection, credential, transport and guard. Ten seconds, no retry (GW-PRV-8).</summary>
 internal sealed class ConnectionChecker(TenantSettingsProvider settings, ConnectionResolver connections, ConnectionContextFactory contexts, TimeProvider time)
 {
-    public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan Timeout = Diagnostics.TimeoutInventory.ConnectionCheck;
 
     public async ValueTask<ConnectionCheck> CheckAsync(string tenant, string connection, CancellationToken ct)
     {

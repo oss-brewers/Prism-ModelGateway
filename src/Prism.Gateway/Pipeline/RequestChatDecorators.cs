@@ -277,6 +277,7 @@ internal sealed class UsageMeteringChatClient(ResolvedModel model, RequestScope 
         var services = scope.Services;
         var start = services.Time.GetTimestamp();
         var context = NewContext();
+        using var logScope = scope.BeginLogScope(model);
         var previous = ModelCallContext.Current;
         ModelCallContext.Current = context;
         ModelClientCache.Lease<IChatClient>? lease = null;
@@ -315,6 +316,7 @@ internal sealed class UsageMeteringChatClient(ResolvedModel model, RequestScope 
         var services = scope.Services;
         var start = services.Time.GetTimestamp();
         var context = NewContext();
+        using var logScope = scope.BeginLogScope(model);
         var previous = ModelCallContext.Current;
         ModelClientCache.Lease<IChatClient>? lease = null;
         IAsyncEnumerator<ChatResponseUpdate>? enumerator = null;

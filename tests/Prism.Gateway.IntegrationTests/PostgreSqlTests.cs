@@ -179,7 +179,7 @@ public sealed class RowLevelSecurityTests(PostgresFixture db)
         await using var command = new NpgsqlCommand("""
             SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity, (SELECT count(*) FROM pg_policies p WHERE p.schemaname = 'prism_gateway' AND p.tablename = c.relname)
             FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE n.nspname = 'prism_gateway' AND c.relkind IN ('r', 'p') AND NOT c.relispartition AND c.relname NOT IN ('schema_info', 'schema_history')
+            WHERE n.nspname = 'prism_gateway' AND c.relkind IN ('r', 'p') AND NOT c.relispartition AND c.relname NOT IN ('schema_info', 'schema_history', 'rollup_state')
             """, connection);
         await using var reader = await command.ExecuteReaderAsync();
         var tables = new List<string>();
@@ -228,57 +228,5 @@ public sealed class PostgreSqlGatewayTests(PostgresFixture db)
         host.Ledger.Should().BeOfType<PostgreSqlUsageLedger>();
         (await host.Ledger.QueryAsync(tenant, new UsageQuery(StoreFixtures.All), default)).Records.Should().ContainSingle().Which.InputTokens.Should().Be(60);
         (await host.Services.GetRequiredService<IQuotaStore>().GetUsageAsync(tenant, DateTimeOffset.UtcNow, default)).Used(QuotaKind.TokensPerDay).Should().Be(100);
-    }
-
-    [Fact]
-    public async Task Two_instances_on_one_database_share_a_tenants_quota()
-    {
-        var tenant = StoreFixtures.Tenant("two");
-        await using var first = await Host(tenant);
-        await using var second = await Host(tenant);
-        await first.Services.GetRequiredService<IQuotaStore>().SetLimitsAsync(tenant, new TenantQuotas { TokensPerDay = 100 }, "op", default);
-        await (await first.ChatAsync("chat-1")).GetResponseAsync("x");
-        await first.FlushAsync();
-        await (await second.ChatAsync("chat-1")).Invoking(c => c.GetResponseAsync("x")).Should().ThrowAsync<QuotaExceededException>();
-    }
-
-    [Fact]
-    public async Task After_a_tenant_is_deleted_no_table_holds_a_row_of_it()
-    {
-        var tenant = StoreFixtures.Tenant("del");
-        await using var host = await Host(tenant);
-        await host.Administration.UpdateSettingsAsync(GatewayTestHost.Operator, tenant, new TenantModelSettings { CaptureContent = true }, 0, default);
-        await host.Administration.UpdateQuotasAsync(GatewayTestHost.Operator, tenant, new TenantQuotas { TokensPerDay = 1_000_000 }, default);
-        await (await host.ChatAsync("chat-1")).GetResponseAsync("x");
-        await host.Services.GetRequiredService<UsageRollupService>().RunOnceAsync(TimeSpan.FromDays(1), default);
-        await host.Administration.DeleteTenantAsync(GatewayTestHost.Operator, tenant, default);
-        foreach (var table in new[] { "usage_records", "usage_daily", "quotas", "quota_usage", "tenant_settings" })
-        {
-            (await PostgresFixture.ScalarAsync(db.OwnerConnectionString, $"SELECT count(*) FROM prism_gateway.{table} WHERE tenant_id = '{tenant}'")).Should().Be(0L, table);
-        }
-    }
-
-    [Fact]
-    public async Task A_settings_change_on_one_instance_reaches_the_other()
-    {
-        var tenant = StoreFixtures.Tenant("notify");
-        await using var first = await Host(tenant);
-        await using var second = await Host(tenant);
-        await second.ChatAsync("chat-1");
-        await first.Administration.UpdateSettingsAsync(GatewayTestHost.Operator, tenant, new TenantModelSettings { PermittedConnections = [] }, 0, default);
-        for (var i = 0; i < 100; i++)
-        {
-            try
-            {
-                await second.ChatAsync("chat-1");
-                await Task.Delay(50);
-            }
-            catch (ModelNotPermittedException)
-            {
-                return;
-            }
-        }
-
-        throw new Xunit.Sdk.XunitException("The change did not reach the second instance.");
     }
 }

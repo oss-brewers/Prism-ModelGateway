@@ -1,0 +1,48 @@
+#nullable enable
+const Prism.Gateway.Providers.OpenAI.OpenAICompatibleModelProvider.ProviderId = "openai-compatible" -> string!
+const Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.ProviderId = "openai" -> string!
+override Prism.Gateway.Providers.OpenAI.OpenAICompatibleModelProvider.DescribeKnownModels(string! connection) -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>!
+override Prism.Gateway.Providers.OpenAI.Quirks.Equals(object? obj) -> bool
+override Prism.Gateway.Providers.OpenAI.Quirks.GetHashCode() -> int
+override Prism.Gateway.Providers.OpenAI.Quirks.ToString() -> string!
+override Prism.Gateway.Providers.OpenAI.QuirksChatClient.GetResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Microsoft.Extensions.AI.ChatResponse!>!
+override Prism.Gateway.Providers.OpenAI.QuirksChatClient.GetStreamingResponseAsync(System.Collections.Generic.IEnumerable<Microsoft.Extensions.AI.ChatMessage!>! messages, Microsoft.Extensions.AI.ChatOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Microsoft.Extensions.AI.ChatResponseUpdate!>!
+Prism.Gateway.OpenAIGatewayBuilderExtensions
+Prism.Gateway.Providers.OpenAI.OpenAICompatibleModelProvider
+Prism.Gateway.Providers.OpenAI.OpenAICompatibleModelProvider.OpenAICompatibleModelProvider() -> void
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.CheckAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ConnectionCheck!>
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.CreateChatClient(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IChatClient!
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.CreateEmbeddingGenerator(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>!
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.DescribeAsync(Prism.Gateway.Providers.ConnectionContext! connection, string! model, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ModelDescriptor?>
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.ErrorMap.get -> Prism.Gateway.Providers.ProviderErrorMap!
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.Id.get -> string!
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.Kinds.get -> System.Collections.Generic.IReadOnlySet<Prism.Gateway.ModelKind>!
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.Limit(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! settings, Prism.Gateway.ModelCapabilities capabilities) -> Prism.Gateway.ModelCapabilities
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.ListModelsAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.Map(System.Exception! exception, Prism.Gateway.ModelRef? model) -> Prism.Gateway.ModelException!
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.OpenAIModelProvider() -> void
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.OpenAIModelProvider(string! id, bool credentialRequired, System.Uri? defaultEndpoint) -> void
+Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.Schema.get -> Prism.Gateway.Providers.ConnectionSchema!
+Prism.Gateway.Providers.OpenAI.Quirks
+Prism.Gateway.Providers.OpenAI.Quirks.<Clone>$() -> Prism.Gateway.Providers.OpenAI.Quirks!
+Prism.Gateway.Providers.OpenAI.Quirks.Any.get -> bool
+Prism.Gateway.Providers.OpenAI.Quirks.Deconstruct(out bool NoTools, out bool NoJsonSchema, out bool NoUsageInStream, out string? ReasoningTag) -> void
+Prism.Gateway.Providers.OpenAI.Quirks.Equals(Prism.Gateway.Providers.OpenAI.Quirks? other) -> bool
+Prism.Gateway.Providers.OpenAI.Quirks.NoJsonSchema.get -> bool
+Prism.Gateway.Providers.OpenAI.Quirks.NoJsonSchema.init -> void
+Prism.Gateway.Providers.OpenAI.Quirks.NoTools.get -> bool
+Prism.Gateway.Providers.OpenAI.Quirks.NoTools.init -> void
+Prism.Gateway.Providers.OpenAI.Quirks.NoUsageInStream.get -> bool
+Prism.Gateway.Providers.OpenAI.Quirks.NoUsageInStream.init -> void
+Prism.Gateway.Providers.OpenAI.Quirks.Quirks(bool NoTools, bool NoJsonSchema, bool NoUsageInStream, string? ReasoningTag) -> void
+Prism.Gateway.Providers.OpenAI.Quirks.ReasoningTag.get -> string?
+Prism.Gateway.Providers.OpenAI.Quirks.ReasoningTag.init -> void
+Prism.Gateway.Providers.OpenAI.QuirksChatClient
+Prism.Gateway.Providers.OpenAI.QuirksChatClient.QuirksChatClient(Microsoft.Extensions.AI.IChatClient! inner, Prism.Gateway.Providers.OpenAI.Quirks! quirks) -> void
+static Prism.Gateway.OpenAIGatewayBuilderExtensions.AddOpenAI(this Prism.Gateway.PrismGatewayBuilder! builder, string! connection = "openai") -> Prism.Gateway.PrismGatewayBuilder!
+static Prism.Gateway.OpenAIGatewayBuilderExtensions.AddOpenAICompatible(this Prism.Gateway.PrismGatewayBuilder! builder, string! connection) -> Prism.Gateway.PrismGatewayBuilder!
+static Prism.Gateway.Providers.OpenAI.Quirks.From(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! settings) -> Prism.Gateway.Providers.OpenAI.Quirks!
+static Prism.Gateway.Providers.OpenAI.Quirks.operator !=(Prism.Gateway.Providers.OpenAI.Quirks? left, Prism.Gateway.Providers.OpenAI.Quirks? right) -> bool
+static Prism.Gateway.Providers.OpenAI.Quirks.operator ==(Prism.Gateway.Providers.OpenAI.Quirks? left, Prism.Gateway.Providers.OpenAI.Quirks? right) -> bool
+virtual Prism.Gateway.Providers.OpenAI.OpenAIModelProvider.DescribeKnownModels(string! connection) -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>!

@@ -204,12 +204,26 @@ public static class CliHost
                 await output.WriteLineAsync(text);
                 return Success;
             }));
-            var purge = new Command("purge", "Remove usage records, daily rows and counters past their retention.");
+            var ownerConnection = new Option<string?>("--connection")
+            {
+                Description = "The owner role's connection string, to drop the monthly partitions past the deployment's retention; otherwise Prism:Gateway:Stores:PostgreSql:OwnerConnectionString. Without it, rows are deleted tenant by tenant.",
+            };
+            var purge = new Command("purge", "Remove usage records, daily rows and counters past their retention.") { ownerConnection };
             purge.SetAction((parse, ct) => WithGateway(parse, async (services, _) =>
             {
+                IReadOnlyList<string> dropped = [];
+                var owner = parse.GetValue(ownerConnection) ?? BuildConfiguration(parse)["Prism:Gateway:Stores:PostgreSql:OwnerConnectionString"];
+                if (!parse.GetValue(_inMemory) && !string.IsNullOrWhiteSpace(owner))
+                {
+                    // Whole months past the deployment's period go first, as one catalogue change each (design 05, section 8).
+                    var months = services.GetRequiredService<IOptions<PrismGatewayOptions>>().Value.Usage.RetentionMonths;
+                    var now = services.GetService<TimeProvider>()?.GetUtcNow() ?? TimeProvider.System.GetUtcNow();
+                    dropped = await GatewayMigrator.DropExpiredPartitionsAsync(owner, DateOnly.FromDateTime(now.AddMonths(-months).UtcDateTime), ct);
+                }
+
                 var (tenants, removed) = await PurgeAsync(services, ct);
-                await WriteAsync(parse, new { tenants, records = removed.Records, dailyRows = removed.DailyRows, counters = removed.Counters },
-                    $"Purged {tenants} tenant(s): {removed.Records} record(s), {removed.DailyRows} daily row(s), {removed.Counters} counter(s).");
+                await WriteAsync(parse, new { partitionsDropped = dropped, tenants, records = removed.Records, dailyRows = removed.DailyRows, counters = removed.Counters },
+                    $"Dropped {dropped.Count} partition(s). Purged {tenants} tenant(s): {removed.Records} record(s), {removed.DailyRows} daily row(s), {removed.Counters} counter(s).");
                 return Success;
             }));
             return new Command("usage", "Usage.") { report, purge };

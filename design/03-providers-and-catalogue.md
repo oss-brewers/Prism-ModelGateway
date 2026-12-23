@@ -1,5 +1,7 @@
 # 03 — Providers and Catalogue
 
+> **Revised 2026-12-23:** section 1, where the error-mapping helpers live and where a broken stream is detected; section 9, what the Anthropic SDK can send ([implementation/STATUS.md](../implementation/STATUS.md), section 4). Also: section 9, `AddOpenAICompatible(name)` registers the connection, and a configured connection that names no provider takes the provider of a registration of the same name.
+
 This document specifies how a provider plugs into Prism Gateway, what a connection is and where it comes from, how a request becomes a client, how credentials and provider clients are held, what the catalogue knows about a model, how routes and defaults are resolved, how tokens are counted, the three provider packages of version 1.0, how a provider's failures become the gateway's errors, and the check of a connection. It satisfies sections 7.2 and 7.3 of the [requirements](../requirements/system-requirements.md), and GW-API-1, GW-API-10, GW-API-11, GW-SEC-2 and GW-SEC-4.
 
 Code blocks are **contract sketches**: normative for names, shapes and semantics, not implementations.
@@ -54,7 +56,7 @@ public sealed record ConnectionSchema(IReadOnlyList<ConnectionSetting> Settings,
 public sealed record ConnectionSetting(string Name, string Description, bool Required, string? Default);
 ```
 
-A provider is registered with `AddModelProvider<T>()`, or with the builder method of its package (`AddAnthropic`, `AddOpenAI`, `AddOllama`). Only `ModelClientCache` calls a `Create…` method (rule 8 of [01](01-solution-structure-and-contracts.md), section 3).
+A provider is registered with `AddModelProvider<T>()`, or with the builder method of its package (`AddAnthropic`, `AddOpenAI`, `AddOpenAICompatible(name)`, `AddOllama`). A builder method also registers a default connection under its name (`AddDefaultConnection`). A connection in configuration that names no `Provider` takes the provider of a connection that a builder method registered under the same name, and otherwise the provider whose identifier is the connection's name. Only `ModelClientCache` calls a `Create…` method (rule 8 of [01](01-solution-structure-and-contracts.md), section 3).
 
 **What every provider package must do.** The conformance suites check each row ([10](10-test-strategy-and-conformance.md), section 7).
 
@@ -66,7 +68,7 @@ A provider is registered with `AddModelProvider<T>()`, or with the builder metho
 | Use the transport it is given | Every HTTP request goes through `ConnectionContext.Transport`. A provider creates no handler and no socket of its own |
 | Hold no state of a call | A client is shared by every call of one tenant on one connection and one model. It is safe for concurrent use |
 | Report usage in one form | `InputTokens` holds every input token, with the cache counts as parts of it. `OutputTokens` holds every output token, with reasoning as a part of it ([04](04-usage-cost-and-quotas.md), section 3). In a stream the usage arrives as `UsageContent` |
-| Report a broken stream | A stream that ends without a finish reason after its first update raises `ModelResponseException` (GW-RES-7) |
+| Report a broken stream | A stream that ends without a finish reason after its first update raises `ModelResponseException` (GW-RES-7). `ErrorMappingChatClientBase` does this for every package that derives it, because an SDK can complete a truncated stream silently (the OpenAI SDK does). `ProviderErrorMap`, `ErrorMappingChatClientBase` and `FailedResponseObserver` (for SDKs that hide the response's headers) are in the abstractions, namespace `Prism.Gateway.Providers`, since a provider package may reference only the abstractions and its SDK |
 | Honour cancellation | A cancelled token ends the request and releases the connection. The `OperationCanceledException` passes through and is not mapped |
 | Name itself | `ChatClientMetadata` carries the provider's identifier, the endpoint and the model |
 | Keep the credential out of sight | The credential is revealed only where the request is signed. It appears in no exception message, log record or metadata (GW-SEC-1) |
@@ -316,12 +318,13 @@ Version 1.0 supports Anthropic, OpenAI, endpoints that speak OpenAI's protocol, 
 
 | | `PrismAI.Gateway.Providers.Anthropic` | `PrismAI.Gateway.Providers.OpenAI` | `PrismAI.Gateway.Providers.Ollama` |
 |---|---|---|---|
-| Builder method | `AddAnthropic` | `AddOpenAI`, and `AddOpenAICompatible(name)` for another endpoint | `AddOllama` |
+| Builder method | `AddAnthropic` | `AddOpenAI`, and `AddOpenAICompatible(name)` for another endpoint. Each registers a default connection under its name; a compatible connection still names its endpoint in configuration | `AddOllama` |
 | Provider identifier | `anthropic` | `openai`, `openai-compatible` | `ollama` |
 | Kinds | Chat | Chat, embeddings | Chat, embeddings |
 | Built on | The vendor's SDK and its `IChatClient` | The vendor's SDK with `Microsoft.Extensions.AI.OpenAI` | `OllamaSharp`, whose client is an `IChatClient` and an embedding generator |
 | Default endpoint | The vendor's | The vendor's. A compatible connection must name its endpoint | `http://localhost:11434`, which needs `AllowInsecureTransport` |
-| Credential | An API key, required | An API key, required. Optional for a compatible endpoint | None by default |
+| Credential | An API key, required. The SDK (13.13.0) sends it as `Authorization: Bearer`, not `x-api-key` | An API key, required. Optional for a compatible endpoint | None by default |
+| Parameters the SDK cannot send | Temperature and seed (SDK 13.13.0). The chat suite's parameter case is narrowed per provider with `ParametersOnTheWire` | — | — |
 | Descriptors | The shipped table | The shipped table. A compatible endpoint has none: the operator's catalogue describes its models | The server's own description of each model: its capabilities, its context length and its embedding size |
 | Prompt caching | Reported: tokens read from and written to the cache (GW-RES-8) | Reported: cached input tokens | Not offered |
 | Settings | `Version` (the API version header), `Beta` (a list of beta flags) | `Organization`, `Project`, `Quirks:*` | `KeepAlive`, `NumCtx` |

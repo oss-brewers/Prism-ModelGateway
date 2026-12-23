@@ -133,6 +133,15 @@ CREATE TABLE prism_gateway.tenant_settings (
 SELECT prism_gateway.enable_tenant_policies('tenant_settings');
 GRANT SELECT, INSERT, DELETE ON prism_gateway.tenant_settings TO prism_gateway_app;
 
+-- How far the daily roll-up reaches: every record recorded from first_since to covered_until is in usage_daily. A sum reads the roll-up only
+-- inside that span. One row; it holds no tenant's data, so it has no tenant policies.
+CREATE TABLE prism_gateway.rollup_state (
+    id            smallint PRIMARY KEY CHECK (id = 1),
+    first_since   timestamptz NOT NULL,
+    covered_until timestamptz NOT NULL
+);
+GRANT SELECT, INSERT, UPDATE ON prism_gateway.rollup_state TO prism_gateway_app;
+
 CREATE TABLE prism_gateway.schema_info (
     component  text PRIMARY KEY,
     version    text NOT NULL,

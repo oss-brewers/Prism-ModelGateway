@@ -1,4 +1,10 @@
 {
   "comment": "Licences a dependency of Prism Gateway may carry (GW-NFR-LIC-2). build.ps1 licences fails on any other.",
-  "licences": ["Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "ISC", "PostgreSQL"]
+  "licences": ["Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "ISC", "PostgreSQL"],
+  "testOnly": [
+    {
+      "id": "Microsoft.Testing.Extensions.CodeCoverage",
+      "reason": "Microsoft Software License Terms. The line-coverage collector of Microsoft.Testing.Platform, used by the coverage gate; referenced by test projects only and never shipped in a package. Approved by the owner on 2026-12-23."
+    }
+  ]
 }

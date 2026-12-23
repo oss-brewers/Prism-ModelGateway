@@ -30,7 +30,7 @@ public sealed class ServerFixture : IAsyncDisposable
     public HttpClient Client { get; }
 
     public static async Task<ServerFixture> StartAsync(Action<ScriptedModelProvider>? models = null, Action<PrismGatewayServerOptions>? server = null,
-        bool mapManagement = true, HashSet<string>? grants = null, Action<IServiceCollection>? services = null)
+        bool mapManagement = true, HashSet<string>? grants = null, Action<IServiceCollection>? services = null, Action<WebApplication>? map = null)
     {
         var provider = new ScriptedModelProvider();
         models?.Invoke(provider);
@@ -52,6 +52,7 @@ public sealed class ServerFixture : IAsyncDisposable
             app.MapPrismGatewayManagement();
         }
 
+        map?.Invoke(app);
         await app.StartAsync();
         return new ServerFixture(app, provider);
     }

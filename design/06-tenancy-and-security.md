@@ -1,5 +1,7 @@
 # 06 — Tenancy and Security
 
+> **Revised 2026-12-23:** section 9, when a client captures content with a redactor registered ([implementation/STATUS.md](../implementation/STATUS.md), section 4). Also: section 11, every bound is stated once in `TimeoutInventory`.
+
 Prism Gateway is multi-tenant by design (decision G6): every call, connection, usage record and quota belongs to one tenant, and a request always says whose it is. This document specifies the tenancy model, a tenant's settings and the rule that keeps them within the deployment's, the layers that keep tenants apart, authorisation, secrets, the guard on a tenant's endpoints, content, audit, and the threat model. It satisfies sections 7.7, 7.8 and 9 of the [requirements](../requirements/system-requirements.md), and GW-API-2.
 
 Code blocks are **contract sketches**: normative for names, shapes and semantics, not implementations. Every number in this document is a proposal.
@@ -326,7 +328,7 @@ public enum RedactionPurpose { ModelCall, Telemetry }
 | Purpose | When it runs | Default |
 |---|---|---|
 | `ModelCall` | `RedactionChatClient` rewrites the text of outbound messages before they are sent. It sits above the telemetry decorator, so a span that records content records what was sent ([02](02-call-pipeline.md)) | Off. `Prism:Gateway:Redaction:Outbound` turns it on. Masking what a model is sent changes what the model can do, so it is a decision and not a default |
-| `Telemetry` | Before captured content is put on a span | On whenever a redactor is registered and content is captured. A client whose captured content cannot be passed through the redactor captures none |
+| `Telemetry` | Before captured content is put on a span | On whenever a redactor is registered and content is captured. A client captures content only when no redactor is registered, or when outbound redaction is on, so that what is captured is what was redacted. Otherwise it captures none |
 
 | Rule | Detail |
 |---|---|
@@ -385,7 +387,7 @@ public sealed record GatewayAuditRecord
 
 ## 11. Failing closed
 
-When a tenant check, a policy or a quota cannot be evaluated, because of an error or a timeout, the call is refused (GW-SEC-9).
+When a tenant check, a policy or a quota cannot be evaluated, because of an error or a timeout, the call is refused (GW-SEC-9). Each check's timeout is stated once, in `TimeoutInventory` (public, in `Prism.Gateway.Diagnostics`), which the call sites read; `TimeoutCoverageTests` holds each default equal to its option's, every I/O interface of the abstractions to a row, and the source free of literal timeouts. The documentation publishes it ([inventories](../docs/reference/inventories.md)).
 
 | Check | When it cannot be evaluated |
 |---|---|

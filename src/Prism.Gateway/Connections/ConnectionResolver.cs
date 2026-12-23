@@ -42,12 +42,13 @@ internal sealed class DeploymentConnections(IOptionsMonitor<PrismGatewayOptions>
     public ConnectionDefinition? Find(string name)
     {
         var current = options.CurrentValue;
+        var registration = defaults.LastOrDefault(d => string.Equals(d.Name, name, StringComparison.Ordinal));
         if (current.Connections.TryGetValue(name, out var configured))
         {
-            return FromOptions(name, configured);
+            // Configuration wins; a connection that a builder method registered takes its provider from the registration when configuration names none.
+            return FromOptions(name, configured, registration?.Provider);
         }
 
-        var registration = defaults.LastOrDefault(d => string.Equals(d.Name, name, StringComparison.Ordinal));
         return registration is null ? null : FromOptions(name, new ConnectionOptions { Provider = registration.Provider, Endpoint = registration.Endpoint?.ToString() });
     }
 
@@ -56,9 +57,9 @@ internal sealed class DeploymentConnections(IOptionsMonitor<PrismGatewayOptions>
 
     public ConnectionOptions? GetOptions(string name) => options.CurrentValue.Connections.GetValueOrDefault(name);
 
-    private ConnectionDefinition FromOptions(string name, ConnectionOptions o)
+    private ConnectionDefinition FromOptions(string name, ConnectionOptions o, string? registeredProvider = null)
     {
-        var providerId = o.Provider ?? name;
+        var providerId = o.Provider ?? registeredProvider ?? name;
         var provider = FindProvider(providerId);
         SecretReference? credential = o.Credential is not null ? new SecretReference(o.Credential)
             : provider?.Schema.CredentialRequired == false ? null : new SecretReference(name);
@@ -119,7 +120,7 @@ internal static class ParameterConversion
 /// <summary>Caches a host source's answers for the settings expiry. A source that throws refuses the request (GW-SEC-9).</summary>
 internal sealed class HostSourceCache(IOptionsMonitor<PrismGatewayOptions> options, TimeProvider time, IConnectionSource? source = null)
 {
-    private static readonly TimeSpan SourceTimeout = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan SourceTimeout = Diagnostics.TimeoutInventory.Check;
     private readonly ConcurrentDictionary<string, (object? Value, DateTimeOffset At)> _cache = new(StringComparer.Ordinal);
 
     public bool HasSource => source is not null;

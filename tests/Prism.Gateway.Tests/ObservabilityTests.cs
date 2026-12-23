@@ -120,6 +120,7 @@ public sealed class LogScopeTests
             .WithServices(s => s.AddLogging(l => l.AddProvider(logs))).BuildAsync();
         await (await host.ChatAsync("chat-1")).Invoking(c => c.GetResponseAsync("x")).Should().ThrowAsync<ModelRequestException>();
         logs.Messages.Count(m => m.StartsWith("Model call failed", StringComparison.Ordinal)).Should().Be(1);
+        logs.Messages.Should().NotContain(m => m.Contains("gen_ai.client.operation.exception", StringComparison.Ordinal), "the instrumentation beneath does not log the failure again");
         var ids = typeof(GatewayTelemetry).Assembly.GetType("Prism.Gateway.Diagnostics.Log")!.GetMethods()
             .Select(m => m.GetCustomAttributes(typeof(LoggerMessageAttribute), false).OfType<LoggerMessageAttribute>().SingleOrDefault()?.EventId).Where(i => i is not null);
         ids.Should().OnlyHaveUniqueItems();

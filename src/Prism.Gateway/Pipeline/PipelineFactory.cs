@@ -1,5 +1,6 @@
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Prism.Gateway.Configuration;
 using Prism.Gateway.Diagnostics;
@@ -46,7 +47,8 @@ internal sealed class PipelineFactory(
         }
 
         client = new ModelMetadataChatClient(client, context.Tenant, model.Connection.Provider.Id, model.Connection.Endpoint, model.Descriptor, time);
-        client = new OpenTelemetryChatClient(client, loggers.CreateLogger("Prism.Gateway.Pipeline"), GatewayTelemetryNames.SourceName)
+        // No logger: the metering decorator logs a failed call once (design 07, section 4), and no log record carries content.
+        client = new OpenTelemetryChatClient(client, NullLogger.Instance, GatewayTelemetryNames.SourceName)
         {
             EnableSensitiveData = capture,
         };
@@ -75,7 +77,7 @@ internal sealed class PipelineFactory(
         }
 
         generator = new ModelMetadataEmbeddingGenerator(generator, model.Connection.Provider.Id, model.Connection.Endpoint, model.Descriptor, time);
-        generator = new OpenTelemetryEmbeddingGenerator<string, Embedding<float>>(generator, loggers.CreateLogger("Prism.Gateway.Pipeline"), GatewayTelemetryNames.SourceName)
+        generator = new OpenTelemetryEmbeddingGenerator<string, Embedding<float>>(generator, NullLogger.Instance, GatewayTelemetryNames.SourceName)
         {
             EnableSensitiveData = capture,
         };

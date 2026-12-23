@@ -1,0 +1,18 @@
+#nullable enable
+const Prism.Gateway.Providers.Ollama.OllamaModelProvider.ProviderId = "ollama" -> string!
+Prism.Gateway.OllamaGatewayBuilderExtensions
+Prism.Gateway.Providers.Ollama.OllamaModelProvider
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.CheckAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ConnectionCheck!>
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.CreateChatClient(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IChatClient!
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.CreateEmbeddingGenerator(Prism.Gateway.Providers.ConnectionContext! connection, Prism.Gateway.ModelDescriptor! model) -> Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>!
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.DescribeAsync(Prism.Gateway.Providers.ConnectionContext! connection, string! model, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.ModelDescriptor?>
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.DescribeKnownModels(string! connection) -> System.Collections.Generic.IReadOnlyList<Prism.Gateway.ModelDescriptor!>!
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.ErrorMap.get -> Prism.Gateway.Providers.ProviderErrorMap!
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.Id.get -> string!
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.Kinds.get -> System.Collections.Generic.IReadOnlySet<Prism.Gateway.ModelKind>!
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.ListModelsAsync(Prism.Gateway.Providers.ConnectionContext! connection, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.Map(System.Exception! exception, Prism.Gateway.ModelRef? model) -> Prism.Gateway.ModelException!
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.OllamaModelProvider() -> void
+Prism.Gateway.Providers.Ollama.OllamaModelProvider.Schema.get -> Prism.Gateway.Providers.ConnectionSchema!
+static Prism.Gateway.OllamaGatewayBuilderExtensions.AddOllama(this Prism.Gateway.PrismGatewayBuilder! builder, string! connection = "ollama") -> Prism.Gateway.PrismGatewayBuilder!
+static Prism.Gateway.Providers.Ollama.OllamaModelProvider.ToDescriptor(Prism.Gateway.ModelRef reference, System.Text.Json.JsonElement show) -> Prism.Gateway.ModelDescriptor!

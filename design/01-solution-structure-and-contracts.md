@@ -1,5 +1,7 @@
 # 01 — Solution Structure and Contracts
 
+> **Revised 2026-12-23:** section 6 (one validator for every section) and section 7 (`ProviderRequestId` and `Detail` on `ModelException`), to match the built component ([implementation/STATUS.md](../implementation/STATUS.md), section 4).
+
 This document specifies how Prism Gateway is divided into packages, what each may depend on, how a host composes them, and the contracts that every other document builds on: how a consumer asks for a model, how a provider plugs in, the error model, and the conventions for configuration and versions. It satisfies section 6 of the [requirements](../requirements/system-requirements.md), and sections 7.1, 7.11 and 7.13 in part.
 
 The system view is in the [architecture document](../architecture/prism-gateway-architecture.md). Code blocks are **contract sketches**: normative for names, shapes and semantics, not implementations.
@@ -204,7 +206,7 @@ Console.WriteLine(await chat.GetResponseAsync("Say hello in three words."));
 | Rule | Detail |
 |---|---|
 | One root | Every key is under `Prism:Gateway:`. [07](07-hosting-observability-and-operations.md), section 5 lists the sections |
-| Options | Each section binds to an options class with a validator, checked when the host starts |
+| Options | Each section binds to an options class. One validator checks every section: at start-up it throws `GatewayConfigurationException` with every error, so whichever service reads the options first reports them. A reload at run time that fails validation is logged and never fails a call, and the price table keeps the table in effect ([04](04-usage-cost-and-quotas.md), section 4) |
 | Errors name the setting and the fix (GW-EXT-5) | A failed validation says which key, what value it found, and what would be valid: "`Prism:Gateway:Connections:local:Endpoint` is `http://localhost:11434`, which is plain text. Use an `https` endpoint, or set `Prism:Gateway:Connections:local:AllowInsecureTransport` to true." |
 | Never during a call | A setting that is wrong is found when the host starts, or when a tenant's settings are written. A call does not fail on a malformed setting |
 | Changes at run time | The price table, the catalogue's corrections, routes and a tenant's settings take effect without a restart. Everything else is read at start-up |
@@ -222,6 +224,8 @@ public abstract class ModelException : Exception
     public bool Retryable { get; }
     public TimeSpan? RetryAfter { get; }
     public ModelRef? Model { get; }
+    public string? ProviderRequestId { get; set; }   // settable, so that a provider's error map can stamp an exception it made
+    public string? Detail { get; set; }              // safe to show
 }
 ```
 

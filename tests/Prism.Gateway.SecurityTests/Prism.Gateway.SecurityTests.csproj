@@ -4,6 +4,7 @@
     <ProjectReference Include="..\..\src\Prism.Gateway.Testing\Prism.Gateway.Testing.csproj" />
     <ProjectReference Include="..\..\src\Prism.Gateway.Providers.OpenAI\Prism.Gateway.Providers.OpenAI.csproj" />
     <ProjectReference Include="..\..\src\Prism.Gateway.Conformance\Prism.Gateway.Conformance.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Stores.PostgreSql\Prism.Gateway.Stores.PostgreSql.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />

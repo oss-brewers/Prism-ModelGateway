@@ -1,5 +1,7 @@
 # Phase 5 — Security and management
 
+> **Revised 2026-12-23:** WP-5.5, the timeouts are stated once in `TimeoutInventory`, which the call sites read and `TimeoutCoverageTests` holds ([STATUS.md](STATUS.md), section 4).
+
 **Goal.** The controls around a call and around the gateway's own administration: credentials that are seen nowhere, a guard on endpoints that a tenant supplies, redaction and the two consents for content, authorised and audited management operations, and the rule that a check which cannot be evaluated refuses.
 
 **Milestone.** M5 — Governed.
@@ -143,7 +145,7 @@ Extraction: starts from Prism-RAG's `RedactionChatClient`.
 |---|---|
 | The fail-closed inventory | Every check in the gateway, as a committed table: the tenant's settings, the connection source, the policy, the capability check, the quota read, the endpoint guard, the redactor, the authoriser, the audit write of a management change. Each maps a thrown exception and a timeout to a refusal: `GatewayUnavailableException` for a call, a failed operation for management |
 | Timeouts on checks | Each check has a timeout of its own: settings and the connection source 2 s, the quota read 2 s, a secret 5 s, the guard 2 s, the redactor 2 s, the authoriser 2 s |
-| `TimeoutInventory` | Every network call the gateway makes, with its default timeout: an attempt, all attempts, a connect, a connection check, a store command, a counter read, a secret read (GW-NFR-REL-2) |
+| `TimeoutInventory` | Public, in `Prism.Gateway.Diagnostics`: states every bound once, and the call sites read it rather than a literal of their own. `TimeoutCoverageTests` holds each default equal to its option's, every I/O interface of the abstractions to a row, and the source free of literal timeouts. Every network call the gateway makes, with its default timeout: an attempt, all attempts, a connect, a connection check, a store command, a counter read, a secret read (GW-NFR-REL-2) |
 | The egress inventory | The gateway connects to the providers that the operator and the tenant configured, to its store, and to nothing else. It has no telemetry of its own, no update check and no call to its authors (GW-SEC-10) |
 
 **Tests** — `tests/Prism.Gateway.SecurityTests`, `tests/Prism.Gateway.ArchitectureTests`

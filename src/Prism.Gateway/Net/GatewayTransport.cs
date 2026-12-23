@@ -25,7 +25,7 @@ public sealed class SocketsTransportFactory : IGatewayTransportFactory
         var handler = new SocketsHttpHandler
         {
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-            ConnectTimeout = TimeSpan.FromSeconds(10),
+            ConnectTimeout = Diagnostics.TimeoutInventory.Connect,
             MaxConnectionsPerServer = int.MaxValue,
             AllowAutoRedirect = false,
             UseCookies = false,

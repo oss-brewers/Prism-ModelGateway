@@ -73,18 +73,6 @@ public sealed class AnthropicProviderTests
     }
 
     [Fact]
-    public async Task Probe_P9_the_sdk_accepts_a_transport_and_zero_retries_and_the_key_is_sent()
-    {
-        var (client, endpoint) = Fixture.Create(settings: new Dictionary<string, string> { ["Beta"] = "prompt-caching-2024-07-31" });
-        endpoint.EnqueueFailure(new ConformanceFailure(529));
-        (await client.Invoking(c => c.GetResponseAsync("x")).Should().ThrowAsync<ModelThrottledException>("the vendor's overloaded answer is throttled")).Which.Retryable.Should().BeTrue();
-        endpoint.Requests.Should().ContainSingle();
-        var auth = endpoint.Requests[0].Headers.TryGetValue("x-api-key", out var key) ? key : endpoint.Requests[0].Headers["Authorization"];
-        auth.Should().EndWith("sk-ant-test-000000000000", "the SDK signs the request with the key (as a bearer token in the pinned version)");
-        endpoint.Requests[0].Headers["anthropic-beta"].Should().Be("prompt-caching-2024-07-31");
-    }
-
-    [Fact]
     public async Task A_missing_key_fails_validation_and_the_connection_check_reports_a_refused_key()
     {
         var provider = new AnthropicModelProvider();
@@ -96,5 +84,42 @@ public sealed class AnthropicProviderTests
             Credential = new SecretValue("sk-ant-test-000000000000"), Transport = endpoint, Time = TimeProvider.System,
         };
         (await provider.CheckAsync(context, default)).ModelsFound.Should().Be(1);
+    }
+}
+
+/// <summary>GW-PRV-7: the vendor's SDK does not retry; the gateway's retry decorator is the only one. One failed request is one request received.</summary>
+[Trait("Category", "Conformance")]
+public sealed class SdkRetryDisabledTests
+{
+    [Fact]
+    public async Task Probe_P9_the_sdk_accepts_a_transport_and_zero_retries_and_the_key_is_sent()
+    {
+        var (client, endpoint) = Fixture.Create(settings: new Dictionary<string, string> { ["Beta"] = "prompt-caching-2024-07-31" });
+        endpoint.EnqueueFailure(new ConformanceFailure(529));
+        (await client.Invoking(c => c.GetResponseAsync("x")).Should().ThrowAsync<ModelThrottledException>("the vendor's overloaded answer is throttled")).Which.Retryable.Should().BeTrue();
+        endpoint.Requests.Should().ContainSingle();
+        var auth = endpoint.Requests[0].Headers.TryGetValue("x-api-key", out var key) ? key : endpoint.Requests[0].Headers["Authorization"];
+        auth.Should().EndWith("sk-ant-test-000000000000", "the SDK signs the request with the key (as a bearer token in the pinned version)");
+        endpoint.Requests[0].Headers["anthropic-beta"].Should().Be("prompt-caching-2024-07-31");
+    }
+
+    [Theory]
+    [InlineData(429, false)]
+    [InlineData(429, true)]
+    [InlineData(500, false)]
+    [InlineData(503, true)]
+    [InlineData(529, false)]
+    [InlineData(529, true)]
+    public async Task One_failed_request_is_one_request_received(int status, bool streaming)
+    {
+        var (client, endpoint) = Fixture.Create();
+        endpoint.EnqueueFailure(new ConformanceFailure(status, RetryAfterSeconds: 1));
+
+        var call = streaming
+            ? async () => { await foreach (var _ in client.GetStreamingResponseAsync("x")) { } }
+            : (Func<Task>)(() => client.GetResponseAsync("x"));
+        (await call.Should().ThrowAsync<ModelException>()).Which.Retryable.Should().BeTrue();
+
+        endpoint.Requests.Should().ContainSingle("the SDK's own retries are off, even for a retryable status with a retry-after header");
     }
 }

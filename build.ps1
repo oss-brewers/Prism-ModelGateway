@@ -11,17 +11,22 @@
 param(
     [Parameter(Position = 0)]
     [ValidateSet('restore', 'build', 'format', 'test-unit', 'test-component', 'test-samples', 'test-conformance', 'test-integration', 'test-security',
-        'test-parity', 'bench', 'probe', 'architecture', 'api-baseline', 'licences', 'coverage-gate', 'mutation', 'verify', 'pack-local', 'release-check', 'status', 'test-all')]
+        'test-parity', 'bench', 'probe', 'architecture', 'api-baseline', 'licences', 'coverage-gate', 'vulnerability', 'mutation', 'verify', 'pack-local', 'release-check', 'status', 'test-all')]
     [string] $Target = 'verify',
     [string] $Project,
     [string[]] $Projects,
     [switch] $Integration,
-    [string] $Configuration = 'Debug'
+    [string] $Configuration = 'Debug',
+    # coverage-gate: also hold the lines this branch changed since its merge base with this ref to 90%.
+    [string] $ChangedSince,
+    # api-baseline: first add every new public member to the project's PublicAPI.Unshipped.txt.
+    [switch] $Update
 )
 
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $solution = 'Prism.Gateway.slnx'
+Import-Module (Join-Path $PSScriptRoot 'build/scripts/Gates.psm1') -Force
 
 function Invoke-Step([string] $Name, [scriptblock] $Body) {
     Write-Host "==> $Name" -ForegroundColor Cyan
@@ -33,15 +38,20 @@ function Get-TestProjects([string] $Pattern = '*') {
     Get-ChildItem tests -Directory | Where-Object { $_.Name -like $Pattern -and (Test-Path (Join-Path $_.FullName "$($_.Name).csproj")) } | ForEach-Object { $_.Name }
 }
 
+# The test executable of a project: the apphost has no extension outside Windows.
+function Get-TestExecutable([string] $Name) {
+    Join-Path "tests/$Name/bin/$Configuration/net10.0" ($IsWindows ? "$Name.exe" : $Name)
+}
+
 # Runs one test project's executable, filtered by the trait Category (design 10, section 2).
 function Invoke-Tier([string[]] $Categories, [string[]] $Names) {
     $failed = @()
     foreach ($name in $Names) {
-        $exe = Join-Path "tests/$name/bin/$Configuration/net10.0" "$name.exe"
+        $exe = Get-TestExecutable $name
         if (-not (Test-Path $exe)) { dotnet build "tests/$name" -c $Configuration -v q --nologo | Out-Host; if ($LASTEXITCODE -ne 0) { throw "build of $name failed" } }
         $filters = $Categories | ForEach-Object { '--filter-trait'; "Category=$_" }
         Write-Host "--- $name ($($Categories -join ', '))"
-        & $exe @filters --no-progress
+        & $exe @filters --progress off
         if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 8) { $failed += $name }  # 8: no test matched the filter
     }
     if ($failed.Count -gt 0) { throw "Tests failed in: $($failed -join ', ')" }
@@ -71,34 +81,121 @@ switch ($Target) {
     'bench' { throw 'bench is not yet available: the Perf tier and the reference deployment are WP-7.4.' }
     'probe' { Invoke-Tier @('Unit') @('Prism.Gateway.Probe') }
     'architecture' { Invoke-Tier @('Unit') @('Prism.Gateway.ArchitectureTests') }
-    'api-baseline' { throw 'api-baseline is not yet available: the public-API analyzer baselines are WP-0.2 (see implementation/STATUS.md, section 4).' }
+    'api-baseline' {
+        # The public-API baseline of every package (GW-EXT-2): PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt beside each project,
+        # checked by Microsoft.CodeAnalysis.PublicApiAnalyzers with RS0016 (a member missing) and RS0017 (a member gone) as errors.
+        # -Update adds new members to Unshipped (the analyzer's code fix, applied by dotnet format); moving them to Shipped is a release step.
+        $packable = Get-ChildItem src -Directory | Where-Object { Test-Path "src/$($_.Name)/PublicAPI.Shipped.txt" } | ForEach-Object Name
+        if ($Update) {
+            foreach ($name in $packable) {
+                Write-Host "--- $name (updating PublicAPI.Unshipped.txt)"
+                # The fix-all of dotnet format can stop short; a second pass picks up what the first left.
+                foreach ($pass in 1..2) { dotnet format analyzers "src/$name/$name.csproj" --diagnostics RS0016 --severity info | Out-Null }
+            }
+        }
+        $failed = @()
+        foreach ($name in $packable) {
+            $output = dotnet build "src/$name/$name.csproj" -c $Configuration --nologo -v q -warnaserror 2>&1
+            $api = @($output | Select-String -Pattern 'RS00(16|17|26|27|36|37|41)' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique)
+            if ($api.Count -gt 0) { $failed += $name; Write-Host "--- ${name}: $($api.Count) public-API diagnostic(s)" -ForegroundColor Red; $api | Select-Object -First 20 | Out-Host }
+            elseif ($LASTEXITCODE -ne 0) { throw "build of $name failed for a reason other than the public API:`n$($output -join "`n")" }
+            else { Write-Host "--- ${name}: public API matches the baseline" }
+        }
+        if ($failed.Count -gt 0) { throw "The public API differs from the baseline in: $($failed -join ', '). Run ./build.ps1 api-baseline -Update for a new member, and review the change." }
+    }
     'licences' {
         Invoke-Step 'licences' {
-            $allowed = (Get-Content build/licences.allow.json -Raw | ConvertFrom-Json).licences
-            $packages = dotnet list $solution package --include-transitive --format json | ConvertFrom-Json
-            $root = Join-Path ($env:NUGET_PACKAGES ?? (Join-Path $HOME '.nuget/packages')) ''
-            $seen = @{}; $bad = @(); $notices = New-Object System.Text.StringBuilder
-            foreach ($p in $packages.projects) { foreach ($f in $p.frameworks) { foreach ($pkg in @($f.topLevelPackages) + @($f.transitivePackages)) {
-                if (-not $pkg -or $seen.ContainsKey($pkg.id)) { continue }
-                $seen[$pkg.id] = $true
-                $nuspec = Get-ChildItem (Join-Path $root "$($pkg.id.ToLowerInvariant())/$($pkg.resolvedVersion)") -Filter *.nuspec -ErrorAction SilentlyContinue | Select-Object -First 1
-                $licence = if ($nuspec) { ([xml](Get-Content $nuspec.FullName)).package.metadata.license.'#text' } else { $null }
-                if (-not $licence -and $pkg.id -match '^(Microsoft|System|runtime)\.') { $licence = 'MIT' }
-                if ($licence -notin $allowed) { $bad += "$($pkg.id) $($pkg.resolvedVersion): $licence" }
-                [void]$notices.AppendLine("$($pkg.id) $($pkg.resolvedVersion) - $licence")
-            } } }
-            Set-Content THIRD-PARTY-NOTICES.txt ("Third-party packages of Prism Gateway, generated by build.ps1 licences.`n`n" + $notices.ToString())
-            if ($bad.Count -gt 0) { Write-Error ("Packages whose licence is not on the allow-list:`n" + ($bad -join "`n")); exit 1 }
+            $policy = Get-Content build/licences.allow.json -Raw | ConvertFrom-Json
+            $allowed = @($policy.licences)
+            $testOnly = @($policy.PSObject.Properties['testOnly'] ? ($policy.testOnly | ForEach-Object id) : @())
+            $listing = dotnet list $solution package --include-transitive --format json
+            if ($LASTEXITCODE -ne 0) { throw 'dotnet list package failed' }
+            $root = $env:NUGET_PACKAGES ?? (Join-Path $HOME '.nuget/packages')
+            $seen = @{}
+            foreach ($p in ($listing | ConvertFrom-Json).projects) {
+                foreach ($f in @($p.PSObject.Properties['frameworks'] ? $p.frameworks : @())) {
+                    $all = @(); if ($f.PSObject.Properties['topLevelPackages']) { $all += $f.topLevelPackages }; if ($f.PSObject.Properties['transitivePackages']) { $all += $f.transitivePackages }
+                    foreach ($pkg in $all) {
+                        $key = "$($pkg.id)/$($pkg.resolvedVersion)"
+                        if (-not $seen.ContainsKey($key)) {
+                            $seen[$key] = [pscustomobject]@{ Id = $pkg.id; Version = $pkg.resolvedVersion; Licence = (Get-PackageLicence -Id $pkg.id -Version $pkg.resolvedVersion -PackagesRoot $root); Projects = [System.Collections.Generic.List[string]]::new() }
+                        }
+                        $seen[$key].Projects.Add([System.IO.Path]::GetRelativePath($PSScriptRoot, $p.path))
+                    }
+                }
+            }
+            $packages = @($seen.Values | Sort-Object Id, Version)
+            $lines = @('Third-party packages of Prism Gateway', 'Generated by build.ps1 licences from the restored packages of Prism.Gateway.slnx (direct and transitive, every project including tests).', '')
+            $lines += $packages | ForEach-Object {
+                $scope = if (-not ($_.Projects | Where-Object { $_ -notmatch '^tests[\\/]' })) { ' (tests only, not shipped)' } else { '' }
+                '{0} {1} - {2}{3}' -f $_.Id, $_.Version, ($_.Licence ?? 'UNKNOWN'), $scope
+            }
+            Set-Content THIRD-PARTY-NOTICES.txt $lines -Encoding utf8
+            Write-Host "$($packages.Count) packages written to THIRD-PARTY-NOTICES.txt"
+            $bad = @(Test-Licences -Packages $packages -Allowed $allowed -TestOnly $testOnly)
+            if ($bad.Count -gt 0) { Write-Host ("Packages whose licence is not on the allow-list (build/licences.allow.json):`n  " + ($bad -join "`n  ")) -ForegroundColor Red; $global:LASTEXITCODE = 1; return }
             $global:LASTEXITCODE = 0
         }
     }
     'coverage-gate' {
-        Invoke-Step 'coverage' {
-            foreach ($name in (Select-Projects @('Prism.Gateway.Tests', 'Prism.Gateway.Abstractions.Tests', 'Prism.Gateway.Conformance.Tests'))) {
-                $exe = Join-Path "tests/$name/bin/$Configuration/net10.0" "$name.exe"
-                & $exe --coverage --coverage-output-format cobertura --coverage-output "$PSScriptRoot/TestResults/$name.cobertura.xml"
+        # Line coverage of every product project, merged over the test projects that are not integration tests (document 00, section 8).
+        # The PostgreSQL store is exercised by the integration tier only: with -Integration (Docker) it is measured and held to its threshold, without it it is reported as not measured.
+        $excluded = @('Prism.Gateway.Probe', 'Prism.Gateway.ArchitectureTests', 'Prism.Gateway.Benchmarks', 'Prism.Gateway.PerfTests') + @(if (-not $Integration) { 'Prism.Gateway.IntegrationTests' })
+        $names = Select-Projects (Get-TestProjects | Where-Object { $_ -notin $excluded })
+        $traitFilters = @('--filter-not-trait', 'Category=Perf') + @(if (-not $Integration) { '--filter-not-trait', 'Category=Integration' })
+        $out = Join-Path $PSScriptRoot 'TestResults/coverage'
+        Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
+        $failedRuns = @()
+        foreach ($name in $names) {
+            $exe = Get-TestExecutable $name
+            if (-not (Test-Path $exe)) { dotnet build "tests/$name" -c $Configuration -v q --nologo | Out-Host; if ($LASTEXITCODE -ne 0) { throw "build of $name failed" } }
+            Write-Host "--- $name (coverage)"
+            & $exe --coverage --coverage-output-format cobertura --coverage-output "$name.cobertura.xml" --results-directory $out --progress off @traitFilters --timeout 15m
+            if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 8) { $failedRuns += $name }
+        }
+        if ($failedRuns.Count -gt 0) { throw "Tests failed in: $($failedRuns -join ', ')" }
+        $reports = @(Get-ChildItem $out -Recurse -Filter '*.cobertura.xml' | ForEach-Object FullName)
+        $merged = Merge-Coverage -Reports $reports
+        $thresholds = Get-CoverageThresholds
+        if (-not $Integration) { Write-Host 'Prism.Gateway.Stores.PostgreSql is measured by the integration tier: run coverage-gate -Integration (Docker) to hold it to its threshold.' -ForegroundColor Yellow; $thresholds.Remove('Prism.Gateway.Stores.PostgreSql') }
+        $summary = @(Get-CoverageSummary -Merged $merged | Where-Object { $thresholds.ContainsKey($_.Package) })
+        $summary | Format-Table Package, Covered, Valid, @{ n = 'Lines'; e = { '{0:P1}' -f $_.Rate } }, @{ n = 'Threshold'; e = { '{0:P0}' -f $thresholds[$_.Package] } } -AutoSize | Out-Host
+        $summary | ForEach-Object { '| {0} | {1} / {2} | {3:P1} | {4:P0} |' -f $_.Package, $_.Covered, $_.Valid, $_.Rate, $thresholds[$_.Package] } |
+            Set-Content (Join-Path $out 'summary.md')
+        $problems = @(Test-CoverageThresholds -Summary $summary -Thresholds $thresholds)
+        $missingProjects = @($thresholds.Keys | Where-Object { $_ -notin $summary.Package } | Sort-Object)
+        $problems += $missingProjects | ForEach-Object { "${_}: no coverage was recorded" }
+        if ($ChangedSince) {
+            $base = git merge-base $ChangedSince HEAD
+            if ($LASTEXITCODE -ne 0) { throw "No merge base with $ChangedSince" }
+            $top = (git rev-parse --show-toplevel).Trim()
+            $diff = git diff -U0 $base -- . ':(exclude)tests' ':(exclude)samples'
+            $changed = Get-ChangedLines -Diff $diff -Root $top
+            $result = Test-ChangedLineCoverage -Merged $merged -Changed $changed
+            Write-Host ('Changed lines since {0}: {1} of {2} coverable lines covered ({3:P1})' -f $base.Substring(0, 8), $result.Covered, $result.Valid, $result.Rate)
+            if (-not $result.Passed) { $problems += 'Changed lines: {0:P1} covered, below 90%. Uncovered: {1}' -f $result.Rate, (($result.Missed | Select-Object -First 20) -join ', ') }
+        }
+        if ($problems.Count -gt 0) { throw ("Coverage gate failed:`n  " + ($problems -join "`n  ")) }
+        Write-Host 'Coverage gate passed.' -ForegroundColor Green
+    }
+    'vulnerability' {
+        # Known vulnerabilities in direct and transitive packages; High and Critical fail (GW-NFR-SEC-1).
+        $listing = dotnet list $solution package --vulnerable --include-transitive --format json
+        if ($LASTEXITCODE -ne 0) { throw 'dotnet list package --vulnerable failed' }
+        $found = @()
+        foreach ($p in ($listing | ConvertFrom-Json).projects) {
+            if (-not $p.PSObject.Properties['frameworks']) { continue }
+            foreach ($f in $p.frameworks) {
+                foreach ($kind in 'topLevelPackages', 'transitivePackages') {
+                    if (-not $f.PSObject.Properties[$kind]) { continue }
+                    foreach ($pkg in $f.$kind) { foreach ($v in @($pkg.vulnerabilities)) { if ($v) { $found += [pscustomobject]@{ Project = (Split-Path $p.path -Leaf); Package = "$($pkg.id) $($pkg.resolvedVersion)"; Severity = $v.severity; Advisory = $v.advisoryurl } } } }
+                }
             }
         }
+        $found = @($found | Sort-Object Package, Advisory -Unique)
+        if ($found.Count -gt 0) { $found | Format-Table -AutoSize | Out-Host } else { Write-Host 'No known vulnerable packages.' }
+        $blocking = @($found | Where-Object { $_.Severity -in 'High', 'Critical' })
+        if ($blocking.Count -gt 0) { throw "$($blocking.Count) package(s) with a High or Critical vulnerability" }
     }
     'mutation' { throw 'mutation is not yet available: Stryker is installed by the tool manifest of WP-0.2 (see implementation/STATUS.md).' }
     'verify' {
@@ -107,6 +204,18 @@ switch ($Target) {
         & $PSCommandPath probe -Configuration $Configuration
     }
     'pack-local' { Invoke-Step 'pack' { dotnet pack $solution -c Release -o build/local-feed --nologo } }
-    'release-check' { throw 'release-check is not yet available: it is WP-7.8.' }
-    'status' { Invoke-Step 'status' { python tools/prism-gateway-plan.py } }
+    'release-check' {
+        # The release criteria that a script can check (WP-7.8): proving tests, matrix and status rows, licences, notices, security policy, slipped requirements.
+        $failures = @(Invoke-ReleaseCheck -Root $PSScriptRoot -Configuration $Configuration)
+        Write-Host "Report written to build/release/release-report.md"
+        if ($failures.Count -gt 0) { throw ("Release check failed:`n  " + ($failures -join "`n  ")) }
+        Write-Host 'Release check passed.' -ForegroundColor Green
+    }
+    'status' {
+        Invoke-Step 'plan' { python tools/prism-gateway-plan.py --check }
+        $problems = @(Test-StatusRows -StatusPath implementation/STATUS.md -ImplementationDirectory implementation) +
+            @(Test-MatrixRows -RequirementsPath requirements/system-requirements.md -MatrixPath implementation/09-traceability-matrix.md)
+        if ($problems.Count -gt 0) { throw ("Status check failed:`n  " + ($problems -join "`n  ")) }
+        Write-Host 'Every work package has a status row and every requirement a matrix row.' -ForegroundColor Green
+    }
 }

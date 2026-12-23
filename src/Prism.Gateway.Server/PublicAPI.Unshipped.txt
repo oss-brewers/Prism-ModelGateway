@@ -1,0 +1,76 @@
+#nullable enable
+const Prism.Gateway.Server.ClaimTenantFromPrincipal.DefaultClaim = "prism_tenant" -> string!
+const Prism.Gateway.Server.PrismGatewayServerOptions.SectionName = "Prism:Gateway:Server" -> string!
+override Prism.Gateway.Server.WireChatRequest.Equals(object? obj) -> bool
+override Prism.Gateway.Server.WireChatRequest.GetHashCode() -> int
+override Prism.Gateway.Server.WireChatRequest.ToString() -> string!
+override Prism.Gateway.Server.WireEmbeddingRequest.Equals(object? obj) -> bool
+override Prism.Gateway.Server.WireEmbeddingRequest.GetHashCode() -> int
+override Prism.Gateway.Server.WireEmbeddingRequest.ToString() -> string!
+Prism.Gateway.Server.ClaimTenantFromPrincipal
+Prism.Gateway.Server.ClaimTenantFromPrincipal.ClaimTenantFromPrincipal(string! claimType = "prism_tenant") -> void
+Prism.Gateway.Server.ClaimTenantFromPrincipal.GetTenant(System.Security.Claims.ClaimsPrincipal! caller) -> string?
+Prism.Gateway.Server.GatewayHttpErrors
+Prism.Gateway.Server.ITenantFromPrincipal
+Prism.Gateway.Server.ITenantFromPrincipal.GetTenant(System.Security.Claims.ClaimsPrincipal! caller) -> string?
+Prism.Gateway.Server.OpenAiWireMapper
+Prism.Gateway.Server.PrismGatewayEndpoints
+Prism.Gateway.Server.PrismGatewayManagementEndpoints
+Prism.Gateway.Server.PrismGatewayServerOptions
+Prism.Gateway.Server.PrismGatewayServerOptions.AllowFeatureHeader.get -> bool
+Prism.Gateway.Server.PrismGatewayServerOptions.AllowFeatureHeader.set -> void
+Prism.Gateway.Server.PrismGatewayServerOptions.DefaultFeature.get -> string!
+Prism.Gateway.Server.PrismGatewayServerOptions.DefaultFeature.set -> void
+Prism.Gateway.Server.PrismGatewayServerOptions.MaxConcurrentStreamsPerCaller.get -> int
+Prism.Gateway.Server.PrismGatewayServerOptions.MaxConcurrentStreamsPerCaller.set -> void
+Prism.Gateway.Server.PrismGatewayServerOptions.MaxRequestBytes.get -> long
+Prism.Gateway.Server.PrismGatewayServerOptions.MaxRequestBytes.set -> void
+Prism.Gateway.Server.PrismGatewayServerOptions.MaxTimeout.get -> System.TimeSpan
+Prism.Gateway.Server.PrismGatewayServerOptions.MaxTimeout.set -> void
+Prism.Gateway.Server.PrismGatewayServerOptions.ModelAliases.get -> System.Collections.Generic.Dictionary<string!, string!>!
+Prism.Gateway.Server.PrismGatewayServerOptions.ModelAliases.set -> void
+Prism.Gateway.Server.PrismGatewayServerOptions.PrismGatewayServerOptions() -> void
+Prism.Gateway.Server.WireChatRequest
+Prism.Gateway.Server.WireChatRequest.<Clone>$() -> Prism.Gateway.Server.WireChatRequest!
+Prism.Gateway.Server.WireChatRequest.Deconstruct(out string! Model, out System.Collections.Generic.IList<Microsoft.Extensions.AI.ChatMessage!>! Messages, out Microsoft.Extensions.AI.ChatOptions! Options, out bool Stream) -> void
+Prism.Gateway.Server.WireChatRequest.Equals(Prism.Gateway.Server.WireChatRequest? other) -> bool
+Prism.Gateway.Server.WireChatRequest.Messages.get -> System.Collections.Generic.IList<Microsoft.Extensions.AI.ChatMessage!>!
+Prism.Gateway.Server.WireChatRequest.Messages.init -> void
+Prism.Gateway.Server.WireChatRequest.Model.get -> string!
+Prism.Gateway.Server.WireChatRequest.Model.init -> void
+Prism.Gateway.Server.WireChatRequest.Options.get -> Microsoft.Extensions.AI.ChatOptions!
+Prism.Gateway.Server.WireChatRequest.Options.init -> void
+Prism.Gateway.Server.WireChatRequest.Stream.get -> bool
+Prism.Gateway.Server.WireChatRequest.Stream.init -> void
+Prism.Gateway.Server.WireChatRequest.WireChatRequest(string! Model, System.Collections.Generic.IList<Microsoft.Extensions.AI.ChatMessage!>! Messages, Microsoft.Extensions.AI.ChatOptions! Options, bool Stream) -> void
+Prism.Gateway.Server.WireEmbeddingRequest
+Prism.Gateway.Server.WireEmbeddingRequest.<Clone>$() -> Prism.Gateway.Server.WireEmbeddingRequest!
+Prism.Gateway.Server.WireEmbeddingRequest.Base64.get -> bool
+Prism.Gateway.Server.WireEmbeddingRequest.Base64.init -> void
+Prism.Gateway.Server.WireEmbeddingRequest.Deconstruct(out string! Model, out System.Collections.Generic.IReadOnlyList<string!>! Inputs, out bool Base64, out int? Dimensions) -> void
+Prism.Gateway.Server.WireEmbeddingRequest.Dimensions.get -> int?
+Prism.Gateway.Server.WireEmbeddingRequest.Dimensions.init -> void
+Prism.Gateway.Server.WireEmbeddingRequest.Equals(Prism.Gateway.Server.WireEmbeddingRequest? other) -> bool
+Prism.Gateway.Server.WireEmbeddingRequest.Inputs.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Prism.Gateway.Server.WireEmbeddingRequest.Inputs.init -> void
+Prism.Gateway.Server.WireEmbeddingRequest.Model.get -> string!
+Prism.Gateway.Server.WireEmbeddingRequest.Model.init -> void
+Prism.Gateway.Server.WireEmbeddingRequest.WireEmbeddingRequest(string! Model, System.Collections.Generic.IReadOnlyList<string!>! Inputs, bool Base64, int? Dimensions) -> void
+Prism.Gateway.Server.WireFormatException
+Prism.Gateway.Server.WireFormatException.WireFormatException(string! message) -> void
+static Prism.Gateway.Server.GatewayHttpErrors.Body(string! code, string! message, bool retryable) -> System.Text.Json.Nodes.JsonObject!
+static Prism.Gateway.Server.GatewayHttpErrors.StatusOf(string! code) -> int
+static Prism.Gateway.Server.GatewayHttpErrors.TryWriteAsync(Microsoft.AspNetCore.Http.HttpContext! context, System.Exception! exception) -> System.Threading.Tasks.Task<bool>!
+static Prism.Gateway.Server.GatewayHttpErrors.WriteAsync(Microsoft.AspNetCore.Http.HttpContext! context, int status, string! code, string! message, bool retryable, System.TimeSpan? retryAfter = null) -> System.Threading.Tasks.Task!
+static Prism.Gateway.Server.OpenAiWireMapper.ReadChat(System.Text.Json.JsonElement body) -> Prism.Gateway.Server.WireChatRequest!
+static Prism.Gateway.Server.OpenAiWireMapper.ReadEmbeddings(System.Text.Json.JsonElement body) -> Prism.Gateway.Server.WireEmbeddingRequest!
+static Prism.Gateway.Server.OpenAiWireMapper.Usage(Microsoft.Extensions.AI.UsageDetails? usage) -> System.Text.Json.Nodes.JsonObject?
+static Prism.Gateway.Server.OpenAiWireMapper.WriteChat(Microsoft.Extensions.AI.ChatResponse! response, string! model, long created) -> System.Text.Json.Nodes.JsonObject!
+static Prism.Gateway.Server.OpenAiWireMapper.WriteChunk(Microsoft.Extensions.AI.ChatResponseUpdate! update, string! id, string! model, long created, ref int toolIndex) -> System.Text.Json.Nodes.JsonObject?
+static Prism.Gateway.Server.OpenAiWireMapper.WriteEmbeddings(Microsoft.Extensions.AI.GeneratedEmbeddings<Microsoft.Extensions.AI.Embedding<float>!>! embeddings, string! model, bool base64) -> System.Text.Json.Nodes.JsonObject!
+static Prism.Gateway.Server.PrismGatewayEndpoints.MapPrismGateway(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, System.Action<Prism.Gateway.Server.PrismGatewayServerOptions!>? configure = null) -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+static Prism.Gateway.Server.PrismGatewayManagementEndpoints.MapPrismGatewayManagement(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints) -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
+static Prism.Gateway.Server.WireChatRequest.operator !=(Prism.Gateway.Server.WireChatRequest? left, Prism.Gateway.Server.WireChatRequest? right) -> bool
+static Prism.Gateway.Server.WireChatRequest.operator ==(Prism.Gateway.Server.WireChatRequest? left, Prism.Gateway.Server.WireChatRequest? right) -> bool
+static Prism.Gateway.Server.WireEmbeddingRequest.operator !=(Prism.Gateway.Server.WireEmbeddingRequest? left, Prism.Gateway.Server.WireEmbeddingRequest? right) -> bool
+static Prism.Gateway.Server.WireEmbeddingRequest.operator ==(Prism.Gateway.Server.WireEmbeddingRequest? left, Prism.Gateway.Server.WireEmbeddingRequest? right) -> bool

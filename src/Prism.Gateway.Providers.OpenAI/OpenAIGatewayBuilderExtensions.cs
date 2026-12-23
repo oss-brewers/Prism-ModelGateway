@@ -15,13 +15,15 @@ public static class OpenAIGatewayBuilderExtensions
         return builder.AddModelProvider<OpenAIModelProvider>().AddDefaultConnection(new DefaultConnectionRegistration(connection, OpenAIModelProvider.ProviderId));
     }
 
-    /// <summary>Adds the provider of endpoints that speak OpenAI's protocol. The connection must name its endpoint in configuration.</summary>
+    /// <summary>Adds the provider of endpoints that speak OpenAI's protocol, and a connection of that name on it. The connection's endpoint is set in
+    /// configuration, <c>Prism:Gateway:Connections:&lt;connection&gt;:Endpoint</c>, with its credential if the endpoint needs one.</summary>
     /// <param name="builder">The gateway's builder.</param>
     /// <param name="connection">The connection's name.</param>
     /// <returns>The builder.</returns>
     public static PrismGatewayBuilder AddOpenAICompatible(this PrismGatewayBuilder builder, string connection)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        return builder.AddModelProvider<OpenAICompatibleModelProvider>();
+        ArgumentException.ThrowIfNullOrWhiteSpace(connection);
+        return builder.AddModelProvider<OpenAICompatibleModelProvider>().AddDefaultConnection(new DefaultConnectionRegistration(connection, OpenAICompatibleModelProvider.ProviderId));
     }
 }

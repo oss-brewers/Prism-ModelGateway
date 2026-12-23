@@ -43,7 +43,7 @@ internal sealed class GatewayAuditWriter(IGatewayAuditSink sink, TimeProvider ti
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(TimeSpan.FromSeconds(2));
+            timeout.CancelAfter(TimeoutInventory.Check);
             await sink.WriteAsync(record, timeout.Token);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)

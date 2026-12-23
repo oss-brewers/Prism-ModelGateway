@@ -1,5 +1,7 @@
 # 00 — Solution Structure and Bootstrap
 
+> **Revised 2026-12-23** for the deviations of work package 0.1 ([STATUS.md](STATUS.md), section 4): the SDK roll-forward, the package versions, the analysis level, types per file, and the test tooling. Also: the coverage collector and its licence exception (WP-0.2); Agent Framework 1.29.0 as a test-only reference (WP-1.5).
+
 This document fixes what every work package relies on: where the code lives, which projects exist and what each may reference, the build files, the commands, the test tiers, the coverage gates and the pipeline. Work package 0.1 creates what sections 2 to 5 describe, and work package 0.2 creates what sections 6 to 9 describe.
 
 Sources: [design 01](../design/01-solution-structure-and-contracts.md) (names, packages, dependency rules, conventions), [design 10](../design/10-test-strategy-and-conformance.md) (tiers, tooling, gates, the pipeline) and the [architecture document](../architecture/prism-gateway-architecture.md), section 9 (the pinned stack).
@@ -8,7 +10,7 @@ Sources: [design 01](../design/01-solution-structure-and-contracts.md) (names, p
 
 | Item | Version | Needed for |
 |---|---|---|
-| .NET SDK | 10.0.400, pinned by `global.json` | Everything |
+| .NET SDK | 10.0.400, pinned by `global.json` with `rollForward: latestPatch` | Everything |
 | PowerShell | 7.4 or later | `build.ps1`, on Windows, Linux and macOS |
 | A container engine | Docker Engine 27 or later, or Podman 5 or later | The integration, security and conformance tiers on PostgreSQL and Ollama |
 | PostgreSQL | 15, 16, 17 and 18, as containers | The store suites. No local installation is needed |
@@ -60,12 +62,12 @@ A project may reference only what its row allows. Work package 0.4 turns this ta
 | `Prism.Gateway.Stores.PostgreSql` | WP-4.2 | Abstractions; `Npgsql` |
 | `Prism.Gateway.Tokenizers` | WP-1.13 | Abstractions; `Microsoft.ML.Tokenizers` |
 | `Prism.Gateway.Testing` | WP-0.6 | Abstractions, the core; `Microsoft.Extensions.TimeProvider.Testing` |
-| `Prism.Gateway.Conformance` | WP-2.1 | Abstractions, `Prism.Gateway.Testing`; `xunit.v3.extensibility.core`, `AwesomeAssertions`, `WireMock.Net` |
+| `Prism.Gateway.Conformance` | WP-2.1 | Abstractions, `Prism.Gateway.Testing`; `xunit.v3.extensibility.core`, `AwesomeAssertions`. The scripted endpoint is an `HttpMessageHandler` of its own, not WireMock.Net |
 | `Prism.Gateway.Cli` | WP-6.3 | Abstractions, the core, `Prism.Gateway.Stores.PostgreSql`, the three provider packages |
 | `Prism.Gateway.Server` | WP-6.4 | Abstractions, the core; ASP.NET Core |
 | `Prism.Gateway.Host` (the reference host; an application, not a package) | WP-6.5 | Everything above |
 
-No source project references Microsoft Agent Framework, an object-relational mapper, an HTTP resilience library or a package of a Prism product (GW-PLT-3).
+A test project may reference Microsoft Agent Framework (1.29.0, the suite's pin) to prove the clients work in an agent. No source project references Microsoft Agent Framework, an object-relational mapper, an HTTP resilience library or a package of a Prism product (GW-PLT-3).
 
 ### 3.2 Test projects
 
@@ -74,7 +76,7 @@ No source project references Microsoft Agent Framework, an object-relational map
 | `Prism.Gateway.Abstractions.Tests`, `Prism.Gateway.Tests` | Unit, Component | The component tier uses `GatewayTestHost` |
 | `<provider>.Tests`, `Prism.Gateway.Stores.PostgreSql.Tests`, `Prism.Gateway.Server.Tests`, `Prism.Gateway.Cli.Tests`, `Prism.Gateway.Testing.Tests`, `Prism.Gateway.Tokenizers.Tests` | Unit, Component, Conformance | A provider's test project derives the conformance classes for its provider |
 | `Prism.Gateway.Conformance.Tests` | Conformance | Every suite on the in-memory implementations and the scripted provider; the kit's self-tests |
-| `Prism.Gateway.ArchitectureTests` | Unit | NetArchTest and reflection over the built assemblies |
+| `Prism.Gateway.ArchitectureTests` | Unit | Reflection over the built assemblies, and inspection of the sources |
 | `Prism.Gateway.Probe` | Unit | References `Microsoft.Extensions.AI` and nothing of the gateway |
 | `Prism.Gateway.ParityTests` | Unit, Conformance | The kits and tests of Prism-RAG, frozen at the commit of its release 1.0 |
 | `Prism.Gateway.IntegrationTests` | Integration, Conformance | PostgreSQL, a scripted HTTP endpoint, Ollama, through Testcontainers |
@@ -86,8 +88,8 @@ No source project references Microsoft Agent Framework, an object-relational map
 
 | File | Content |
 |---|---|
-| `global.json` | SDK 10.0.400; `Microsoft.Testing.Platform` as the test runner |
-| `Directory.Build.props` | `TargetFramework` `net10.0`; nullable on; `TreatWarningsAsErrors`; `AnalysisLevel` latest-all; `GenerateDocumentationFile` with a missing comment as an error under `src/`; deterministic builds; `PackageLicenseExpression` `Apache-2.0`; Source Link; `InternalsVisibleTo` for each project's test project only |
+| `global.json` | SDK 10.0.400 with `rollForward: latestPatch`; `Microsoft.Testing.Platform` as the test runner |
+| `Directory.Build.props` | `TargetFramework` `net10.0`; nullable on; `TreatWarningsAsErrors`; `AnalysisLevel` latest-recommended, with each suppression and its reason in `.editorconfig`; `GenerateDocumentationFile` with a missing comment as an error under `src/`; deterministic builds; `PackageLicenseExpression` `Apache-2.0`; Source Link; `InternalsVisibleTo` for each project's test project only |
 | `Directory.Build.targets` | `Microsoft.CodeAnalysis.BannedApiAnalyzers`, `Microsoft.CodeAnalysis.PublicApiAnalyzers` under `src/`; the notices target |
 | `Directory.Packages.props` | Central package management with transitive pinning; the versions of the architecture document, section 9 |
 | `BannedSymbols.txt` | `new HttpClient()`, `new SocketsHttpHandler()` and `new Socket()` outside the transport; `DateTime.Now`, `DateTime.UtcNow`, `Stopwatch.GetTimestamp` outside the clock; `Console.*`; `Task.Result`, `Task.Wait`, `Thread.Sleep`; `Environment.GetEnvironmentVariable` outside composition (rule 7 of design 01, section 3) |
@@ -139,6 +141,8 @@ Every test carries the trait `Category`. The tiers, what each needs and when eac
 
 ## 8. Coverage and mutation
 
+Coverage is collected by `Microsoft.Testing.Extensions.CodeCoverage`, which is under Microsoft's proprietary licence terms. The licence gate allows it in test projects only and fails if a shipped project uses it. The owner approved this exception on 2026-12-23.
+
 | Scope | Lines | Mutation score |
 |---|---|---|
 | `Prism.Gateway.Abstractions`, `Prism.Gateway` ("core thresholds") | At least 80%, counted over the unit, component and in-memory conformance tiers (GW-NFR-MNT-1). The plan aims at 90% | At least 70% for retry, fallback, the rate limiter, quota arithmetic, cost and the narrowing rule |
@@ -156,7 +160,7 @@ Every test carries the trait `Category`. The tiers, what each needs and when eac
 
 ## 10. Conventions
 
-- One public type per file. Namespaces follow folders under `Prism.Gateway.*`.
+- One public type per file, except closely related types that are read together (the error model, the store contracts, the options), which share one. Namespaces follow folders under `Prism.Gateway.*`.
 - Every asynchronous method takes a `CancellationToken` as its last parameter. Time comes from `TimeProvider`.
 - The tenant is the first argument of every store operation and a member of every request. No code reads a tenant from an ambient place.
 - Options are bound under `Prism:Gateway:` and validated at start-up. An invalid option fails start-up with a `GatewayConfigurationException` that names the key and the fix.

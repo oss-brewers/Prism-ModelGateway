@@ -31,7 +31,17 @@ internal sealed class ChannelUsageRecorder : IUsageRecorder, IPendingUsageTracke
     private readonly TimeProvider _time;
     private readonly GatewayTelemetry _telemetry;
     private readonly ILogger _logger;
-    private readonly ConcurrentDictionary<string, List<PendingEntry>> _pending = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Dictionary<string, PendingEntry>> _pending = new(StringComparer.Ordinal);
+    private Func<bool>? _pendingWanted;
+
+    /// <summary>Called by the quota gate: pending amounts are kept only while it answers true, since only its counter reads acknowledge them. Without it a
+    /// committed record is forgotten at once, so a deployment with a ledger and no quotas keeps nothing per record.</summary>
+    internal void TrackPendingWhile(Func<bool> wanted) => Volatile.Write(ref _pendingWanted, wanted);
+
+    /// <summary>The pending entries held, for tests.</summary>
+    internal int PendingCount => _pending.Values.Sum(e => { lock (e) { return e.Count; } });
+
+    private bool PendingWanted => Volatile.Read(ref _pendingWanted)?.Invoke() == true;
     private readonly ConcurrentDictionary<string, Task> _tenantChains = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _appendGate;
     private readonly SemaphoreSlim _flushLock = new(1, 1);
@@ -75,6 +85,12 @@ internal sealed class ChannelUsageRecorder : IUsageRecorder, IPendingUsageTracke
     {
         try
         {
+            if (record?.Tenant is null)
+            {
+                Drop(1, "invalid");
+                return false; // refused here, before the channel, so that a flush never meets it
+            }
+
             if (Volatile.Read(ref _stopped) == 1)
             {
                 Drop(1, "shutdown");
@@ -133,7 +149,7 @@ internal sealed class ChannelUsageRecorder : IUsageRecorder, IPendingUsageTracke
         decimal costToday = 0, costMonth = 0;
         lock (entries)
         {
-            foreach (var e in entries)
+            foreach (var e in entries.Values)
             {
                 if (e.Day.Year != day.Year || e.Day.Month != day.Month)
                 {
@@ -159,7 +175,10 @@ internal sealed class ChannelUsageRecorder : IUsageRecorder, IPendingUsageTracke
         {
             lock (entries)
             {
-                entries.RemoveAll(e => e.CommittedAt != 0 && e.CommittedAt <= sequence);
+                foreach (var id in entries.Values.Where(e => e.CommittedAt != 0 && e.CommittedAt <= sequence).Select(e => e.Id).ToList())
+                {
+                    entries.Remove(id);
+                }
             }
         }
     }
@@ -326,10 +345,15 @@ internal sealed class ChannelUsageRecorder : IUsageRecorder, IPendingUsageTracke
 
     private void AddPending(UsageRecord record)
     {
-        var entries = _pending.GetOrAdd(record.Tenant, _ => []);
+        if (!PendingWanted)
+        {
+            return;
+        }
+
+        var entries = _pending.GetOrAdd(record.Tenant, _ => new Dictionary<string, PendingEntry>(StringComparer.Ordinal));
         lock (entries)
         {
-            entries.Add(new PendingEntry(record.Id, DateOnly.FromDateTime(record.OccurredAt.UtcDateTime), record.QuotaTokens, record.Cost ?? 0m));
+            entries[record.Id] = new PendingEntry(record.Id, DateOnly.FromDateTime(record.OccurredAt.UtcDateTime), record.QuotaTokens, record.Cost ?? 0m);
         }
     }
 
@@ -341,12 +365,19 @@ internal sealed class ChannelUsageRecorder : IUsageRecorder, IPendingUsageTracke
             return;
         }
 
-        var ids = records.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+        var keep = PendingWanted; // with no gate to acknowledge them, committed records are forgotten here
         lock (entries)
         {
-            foreach (var e in entries.Where(e => ids.Contains(e.Id)))
+            foreach (var record in records)
             {
-                e.CommittedAt = sequence;
+                if (!keep)
+                {
+                    entries.Remove(record.Id);
+                }
+                else if (entries.TryGetValue(record.Id, out var e))
+                {
+                    e.CommittedAt = sequence;
+                }
             }
         }
     }
@@ -357,10 +388,12 @@ internal sealed class ChannelUsageRecorder : IUsageRecorder, IPendingUsageTracke
         {
             if (_pending.TryGetValue(group.Key, out var entries))
             {
-                var ids = group.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
                 lock (entries)
                 {
-                    entries.RemoveAll(e => ids.Contains(e.Id));
+                    foreach (var record in group)
+                    {
+                        entries.Remove(record.Id);
+                    }
                 }
             }
         }
@@ -605,7 +638,7 @@ internal sealed class UsageSinkDispatcher : IAsyncDisposable, IDisposable
         public async ValueTask DisposeAsync()
         {
             _queue.Writer.TryComplete();
-            await _task.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            await _task.WaitAsync(TimeoutInventory.SinkDrain).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 }

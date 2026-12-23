@@ -14,7 +14,7 @@ public sealed class PostgreSqlUsageLedger(GatewayDataSource source, TimeProvider
 {
     private const string Columns = "tenant_id, occurred_at, id, kind, connection, provider, model, input_tokens, output_tokens, cached_input_tokens, cache_write_tokens, " +
         "reasoning_tokens, units, cost, currency, price_version, outcome, error_code, attempts, duration_ms, feature, lane, run_id, session_id, user_id, agent, step, " +
-        "resource_id, tags, trace_id";
+        "resource_id, tags, trace_id, format_version";
 
     /// <inheritdoc />
     public async ValueTask<AppendResult> AppendAsync(string tenant, IReadOnlyList<UsageRecord> records, CancellationToken ct)
@@ -133,8 +133,144 @@ public sealed class PostgreSqlUsageLedger(GatewayDataSource source, TimeProvider
     {
         UsageAggregation.Validate(query, acrossTenants: false);
         GatewayTenants.Validate(tenant);
-        return await Db.RunAsync(source, tenant, session => SumAsync(session, tenant, query, ct), ct);
+        return await Db.RunAsync(source, tenant, session => source.SumsFromRollup ? HybridSumAsync(session, tenant, query, ct) : SumAsync(session, tenant, query, ct), ct);
     }
+
+    private static readonly HashSet<UsageDimension> RollupDimensions =
+        [UsageDimension.Tenant, UsageDimension.Day, UsageDimension.Kind, UsageDimension.Connection, UsageDimension.Model, UsageDimension.Feature, UsageDimension.Outcome];
+
+    /// <summary>Sums whole days that ended more than 24 hours ago from <c>usage_daily</c> and the rest from <c>usage_records</c>, then adds the parts
+    /// (design 04, section 7). The roll-up is read only for days inside the span it covers (<c>rollup_state</c>), and not at all when a record of those
+    /// days was recorded after it last ran; a sum that filters or groups by a tag reads the records alone, since the roll-up has no tags.</summary>
+    private async ValueTask<IReadOnlyList<UsageSum>> HybridSumAsync(TenantSession session, string tenant, UsageSumQuery query, CancellationToken ct)
+    {
+        var filter = query.Filter;
+        var tags = filter.Tags;
+        var tagged = tags.RunId is not null || tags.SessionId is not null || tags.UserId is not null || tags.Agent is not null || tags.ResourceId is not null
+            || tags.Step is not null || tags.Extra.Count > 0;
+        if (tagged || !query.GroupBy.All(RollupDimensions.Contains) || await UsageRollupService.ReadStateAsync(session, ct) is not { } state)
+        {
+            return await SumAsync(session, tenant, query, ct);
+        }
+
+        // The first whole day after both the start of the filter and the start of the covered span.
+        var from = filter.From > state.FirstSince ? filter.From.UtcDateTime : state.FirstSince.UtcDateTime;
+        var firstDay = DateOnly.FromDateTime(from);
+        if (from.TimeOfDay != TimeSpan.Zero)
+        {
+            firstDay = firstDay.AddDays(1);
+        }
+
+        // Exclusive: the day that holds the end of the filter, of the covered span, or of the last 24 hours, is read from the records.
+        var to = new[] { filter.To.UtcDateTime, state.CoveredUntil.UtcDateTime, time.GetUtcNow().UtcDateTime.AddHours(-24) }.Min();
+        var endDay = DateOnly.FromDateTime(to);
+        if (firstDay >= endDay)
+        {
+            return await SumAsync(session, tenant, query, ct);
+        }
+
+        var rollupFrom = UsageRollupService.Start(firstDay);
+        var rollupTo = UsageRollupService.Start(endDay);
+        await using (var late = session.Command("""
+            SELECT EXISTS (SELECT 1 FROM prism_gateway.usage_records WHERE tenant_id = $1 AND recorded_at >= $2 AND occurred_at >= $3 AND occurred_at < $4)
+            """, tenant, state.CoveredUntil.UtcDateTime, rollupFrom.UtcDateTime, rollupTo.UtcDateTime))
+        {
+            if (await late.ExecuteScalarAsync(ct) is true)
+            {
+                return await SumAsync(session, tenant, query, ct); // the roll-up has not seen a record of those days yet
+            }
+        }
+
+        var parts = new List<UsageSum>();
+        if (filter.From < rollupFrom)
+        {
+            parts.AddRange(await SumAsync(session, tenant, query with { Filter = filter with { To = rollupFrom } }, ct));
+        }
+
+        parts.AddRange(await RollupSumAsync(session, tenant, query, firstDay, endDay, ct));
+        if (filter.To > rollupTo)
+        {
+            parts.AddRange(await SumAsync(session, tenant, query with { Filter = filter with { From = rollupTo } }, ct));
+        }
+
+        return Merge(parts, query.GroupBy);
+    }
+
+    private static async ValueTask<IReadOnlyList<UsageSum>> RollupSumAsync(TenantSession session, string tenant, UsageSumQuery query, DateOnly firstDay, DateOnly endDay, CancellationToken ct)
+    {
+        var filter = query.Filter;
+        var where = new StringBuilder("tenant_id = $1 AND day >= $2 AND day < $3");
+        var parameters = new List<object?> { tenant, firstDay, endDay };
+        void Add(string column, string? value)
+        {
+            if (value is not null)
+            {
+                parameters.Add(value);
+                where.Append(CultureInfo.InvariantCulture, $" AND {column} = ${parameters.Count}");
+            }
+        }
+
+        Add("kind", filter.Kind is { } kind ? WireNames.Kind(kind) : null);
+        Add("connection", filter.Connection);
+        Add("model", filter.Model);
+        Add("feature", filter.Feature);
+        Add("outcome", filter.Outcome is { } outcome ? WireNames.Outcome(outcome) : null);
+        var dimensions = query.GroupBy.Select(d => d == UsageDimension.Day ? "to_char(day, 'YYYY-MM-DD')" : Expression(d)).ToList();
+        var select = string.Concat(dimensions.Select((d, i) => $"{d} AS d{i}, "));
+        var groupBy = string.Join(", ", dimensions.Append("currency"));
+        await using var command = session.Command($"""
+            SELECT {select} currency, sum(calls), sum(attempts), sum(input_tokens), sum(output_tokens), sum(cached_input_tokens), sum(cache_write_tokens),
+                sum(reasoning_tokens), sum(units), sum(cost), coalesce(sum(calls) FILTER (WHERE currency = ''), 0), sum(duration_ms)
+            FROM prism_gateway.usage_daily WHERE {where} GROUP BY {groupBy}
+            """, [.. parameters]);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var sums = new List<UsageSum>();
+        while (await reader.ReadAsync(ct))
+        {
+            var n = dimensions.Count;
+            var currency = reader.GetString(n);
+            sums.Add(new UsageSum
+            {
+                Group = query.GroupBy.Select((d, i) => (d, Value: reader.IsDBNull(i) ? string.Empty : reader.GetString(i))).ToDictionary(x => x.d, x => x.Value),
+                Calls = (long)reader.GetDecimal(n + 1),
+                Attempts = (long)reader.GetDecimal(n + 2),
+                InputTokens = (long)reader.GetDecimal(n + 3),
+                OutputTokens = (long)reader.GetDecimal(n + 4),
+                CachedInputTokens = (long)reader.GetDecimal(n + 5),
+                CacheWriteTokens = (long)reader.GetDecimal(n + 6),
+                ReasoningTokens = (long)reader.GetDecimal(n + 7),
+                Units = (long)reader.GetDecimal(n + 8),
+                Cost = reader.IsDBNull(n + 9) ? null : reader.GetDecimal(n + 9),
+                Currency = currency.Length == 0 ? null : currency,
+                UnpricedCalls = (long)reader.GetDecimal(n + 10),
+                Duration = TimeSpan.FromMilliseconds((double)reader.GetDecimal(n + 11)),
+            });
+        }
+
+        return sums;
+    }
+
+    /// <summary>Adds the sums of the same group and currency, in the order of the records path; an unknown cost stays unknown.</summary>
+    internal static IReadOnlyList<UsageSum> Merge(IEnumerable<UsageSum> parts, IReadOnlyList<UsageDimension> groupBy) =>
+        parts.GroupBy(s => string.Join('\u001f', groupBy.Select(d => s.Group.GetValueOrDefault(d) ?? string.Empty).Append(s.Currency ?? string.Empty)), StringComparer.Ordinal)
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => new UsageSum
+            {
+                Group = g.First().Group,
+                Calls = g.Sum(s => s.Calls),
+                Attempts = g.Sum(s => s.Attempts),
+                InputTokens = g.Sum(s => s.InputTokens),
+                OutputTokens = g.Sum(s => s.OutputTokens),
+                CachedInputTokens = g.Sum(s => s.CachedInputTokens),
+                CacheWriteTokens = g.Sum(s => s.CacheWriteTokens),
+                ReasoningTokens = g.Sum(s => s.ReasoningTokens),
+                Units = g.Sum(s => s.Units),
+                Cost = g.Any(s => s.Cost is not null) ? g.Sum(s => s.Cost ?? 0m) : null,
+                Currency = g.First().Currency,
+                UnpricedCalls = g.Sum(s => s.UnpricedCalls),
+                Duration = TimeSpan.FromTicks(g.Sum(s => s.Duration.Ticks)),
+            })
+            .ToList();
 
     /// <summary>Sums in SQL, grouped by the dimensions and the currency; an unknown cost is left out and counted.</summary>
     internal static async ValueTask<IReadOnlyList<UsageSum>> SumAsync(TenantSession session, string? tenant, UsageSumQuery query, CancellationToken ct)
@@ -371,6 +507,11 @@ public sealed class PostgreSqlUsageLedger(GatewayDataSource source, TimeProvider
                     ? ModelCallTags.None : tags,
                 TraceId = S(29),
             });
+            if (reader.GetInt16(30) > UsageRecord.CurrentFormatVersion)
+            {
+                // A reader ignores fields it does not know and refuses a format it cannot read (rolling upgrade, design 05 section 6).
+                throw new GatewayUnavailableException($"A usage record is in format {reader.GetInt16(30)}, newer than this release reads ({UsageRecord.CurrentFormatVersion}). Upgrade the host.");
+            }
         }
 
         return records;

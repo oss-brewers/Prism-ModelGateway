@@ -1,5 +1,7 @@
 # Phase 1 — Asking for a model
 
+> **Revised 2026-12-23:** WP-1.8, what is retried ([STATUS.md](STATUS.md), section 4).
+
 **Goal.** The engine, complete against scripted providers: a request is resolved to a client through connections, the catalogue and routes; the chat, embedding and reranking pipelines are built and cached; a call streams, takes its parameters, is retried at one level, falls back over a route, honours its deadline and its rate limits. Usage is counted in phase 3 and real providers arrive in phase 2: this phase leaves a seam for each.
 
 **Milestone.** M1 — A call through the pipeline.
@@ -241,7 +243,7 @@ Extraction: starts from Prism-RAG's pipeline builders, selector and `ModelMetada
 | Type | Responsibility |
 |---|---|
 | `ModelRetryPolicy` | `MaxAttempts` 4, `BaseDelay` 1 s, `MaxDelay` 30 s, `AttemptTimeout` 120 s, `TotalTimeout` 180 s; from `Prism:Gateway:Retry`, or a connection's own |
-| `RetryChatClient` | Retries an exception whose `Retryable` is true, with exponential backoff and full jitter, honouring `RetryAfter`. Times one attempt out by cancellation and turns that into `ModelTimeoutException`. A stream is retried only before its first update. Never goes beyond the total timeout or the deadline |
+| `RetryChatClient` | Retries `ModelThrottledException`, `ModelTimeoutException` and `ModelUnavailableException` only, as design 02 §5.1 lists; a gateway refusal or a quota says `Retryable` to the consumer, not to this decorator. It retries with exponential backoff and full jitter, honouring `RetryAfter`. Times one attempt out by cancellation and turns that into `ModelTimeoutException`. A stream is retried only before its first update. Never goes beyond the total timeout or the deadline |
 | `RetryEmbeddingGenerator`, `RetryReranker` | The same policy for the other kinds |
 | One level | The only code in the gateway that retries a model call. Provider packages switch their SDK's retries off (WP-2.1) |
 | Telemetry | Counts `prism.gateway.model.retries` and `prism.gateway.model.errors`, and adds a retry event to the span |

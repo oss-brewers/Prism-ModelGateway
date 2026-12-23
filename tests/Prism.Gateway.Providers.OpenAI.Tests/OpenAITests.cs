@@ -139,6 +139,56 @@ public sealed class OpenAIProviderTests
     }
 
     [Fact]
+    public async Task The_connection_check_lists_the_models_and_a_refused_key_is_a_result()
+    {
+        var endpoint = new ConformanceEndpoint(new OpenAiWire());
+        var context = new ConnectionContext
+        {
+            Tenant = "t", Name = "c", Endpoint = new Uri("https://api.openai.invalid/v1/"), Settings = new Dictionary<string, string>(),
+            Credential = new SecretValue("sk-test-0000000000000000"), Transport = endpoint, Time = TimeProvider.System,
+        };
+        var check = await new OpenAIModelProvider().CheckAsync(context, default);
+        (check.Reachable, check.Authenticated, check.ModelsFound).Should().Be((true, true, 1));
+    }
+}
+
+[Trait("Category", "Component")]
+public sealed class OpenAICompatibleRegistrationTests
+{
+    [Fact]
+    public async Task AddOpenAICompatible_registers_its_connection_and_configuration_gives_it_the_endpoint()
+    {
+        var endpoint = new ConformanceEndpoint(new OpenAiWire());
+        await using var host = await GatewayTestHost.Create()
+            .WithGateway(g => g.AddOpenAICompatible("local"))
+            .WithSetting("Connections:local:Endpoint", "https://local.example/v1/")
+            .WithSetting("Catalogue:local/my-model:Kind", "Chat")
+            .WithServices(s => Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton<Net.IGatewayTransportFactory>(s, new OneHandler(endpoint)))
+            .BuildAsync();
+
+        var chat = await host.Gateway.GetChatClientAsync(host.Request("x") with { Target = new ModelRef("local", "my-model") }, default);
+        await chat.GetResponseAsync("hello");
+
+        endpoint.Requests.Should().ContainSingle().Which.Path.Should().Be("/v1/chat/completions");
+    }
+
+    private sealed class OneHandler(HttpMessageHandler handler) : Net.IGatewayTransportFactory
+    {
+        public HttpMessageHandler Create(Uri endpoint, Func<System.Net.Http.SocketsHttpConnectionContext, CancellationToken, ValueTask<Stream>>? connectCallback) => handler;
+    }
+}
+
+/// <summary>GW-PRV-7: the vendor's SDK does not retry; the gateway's retry decorator is the only one. One failed request is one request received.</summary>
+[Trait("Category", "Conformance")]
+public sealed class SdkRetryDisabledTests
+{
+    private static ConnectionContext Context(HttpMessageHandler transport) => new()
+    {
+        Tenant = "t", Name = "c", Endpoint = new Uri("https://api.openai.invalid/v1/"), Settings = new Dictionary<string, string>(),
+        Credential = new SecretValue("sk-test-0000000000000000"), Transport = transport, Time = TimeProvider.System,
+    };
+
+    [Fact]
     public async Task Probe_P9_the_sdk_accepts_a_transport_and_zero_retries()
     {
         var endpoint = new ConformanceEndpoint(new OpenAiWire());
@@ -154,16 +204,39 @@ public sealed class OpenAIProviderTests
         endpoint.Requests[0].Headers["Authorization"].Should().Be("Bearer sk-test-0000000000000000");
     }
 
-    [Fact]
-    public async Task The_connection_check_lists_the_models_and_a_refused_key_is_a_result()
+    [Theory]
+    [InlineData(429, false)]
+    [InlineData(429, true)]
+    [InlineData(500, false)]
+    [InlineData(502, false)]
+    [InlineData(503, true)]
+    [InlineData(504, false)]
+    public async Task One_failed_chat_request_is_one_request_received(int status, bool streaming)
     {
         var endpoint = new ConformanceEndpoint(new OpenAiWire());
-        var context = new ConnectionContext
-        {
-            Tenant = "t", Name = "c", Endpoint = new Uri("https://api.openai.invalid/v1/"), Settings = new Dictionary<string, string>(),
-            Credential = new SecretValue("sk-test-0000000000000000"), Transport = endpoint, Time = TimeProvider.System,
-        };
-        var check = await new OpenAIModelProvider().CheckAsync(context, default);
-        (check.Reachable, check.Authenticated, check.ModelsFound).Should().Be((true, true, 1));
+        endpoint.EnqueueFailure(new ConformanceFailure(status, RetryAfterSeconds: 1));
+        var client = new OpenAIModelProvider().CreateChatClient(Context(endpoint), new ModelDescriptor(new ModelRef("c", "gpt-4o"), ModelKind.Chat, ModelCapabilities.Streaming));
+
+        var call = streaming
+            ? async () => { await foreach (var _ in client.GetStreamingResponseAsync("x")) { } }
+            : (Func<Task>)(() => client.GetResponseAsync("x"));
+        (await call.Should().ThrowAsync<ModelException>()).Which.Retryable.Should().BeTrue();
+
+        endpoint.Requests.Should().ContainSingle("the SDK's own retries are off, even for a retryable status with a retry-after header");
+    }
+
+    [Theory]
+    [InlineData(429)]
+    [InlineData(503)]
+    public async Task One_failed_embedding_request_is_one_request_received(int status)
+    {
+        var endpoint = new ConformanceEndpoint(new OpenAiWire());
+        endpoint.EnqueueFailure(new ConformanceFailure(status, RetryAfterSeconds: 1));
+        var generator = new OpenAIModelProvider().CreateEmbeddingGenerator(Context(endpoint),
+            new ModelDescriptor(new ModelRef("c", "text-embedding-3-small"), ModelKind.Embedding, ModelCapabilities.None) { EmbeddingDimensions = 1536 });
+
+        await generator.Invoking(g => g.GenerateAsync(["x"])).Should().ThrowAsync<ModelException>();
+
+        endpoint.Requests.Should().ContainSingle();
     }
 }

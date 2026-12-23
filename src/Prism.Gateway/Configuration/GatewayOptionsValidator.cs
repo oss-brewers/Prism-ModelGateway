@@ -76,7 +76,8 @@ internal sealed class GatewayOptionsValidator(IEnumerable<IModelProvider> provid
         foreach (var (connectionName, connection) in options.Connections)
         {
             connectionNames.Add(connectionName);
-            ValidateConnection(connectionName, connection, options, providerMap, errors);
+            var registered = defaultConnections.LastOrDefault(d => string.Equals(d.Name, connectionName, StringComparison.Ordinal))?.Provider;
+            ValidateConnection(connectionName, connection, registered, options, providerMap, errors);
         }
 
         ValidateCatalogue(options, connectionNames, errors);
@@ -133,7 +134,7 @@ internal sealed class GatewayOptionsValidator(IEnumerable<IModelProvider> provid
         }
     }
 
-    private static void ValidateConnection(string name, ConnectionOptions connection, PrismGatewayOptions options, Dictionary<string, IModelProvider> providerMap, List<string> errors)
+    private static void ValidateConnection(string name, ConnectionOptions connection, string? registeredProvider, PrismGatewayOptions options, Dictionary<string, IModelProvider> providerMap, List<string> errors)
     {
         var key = $"{Root}:Connections:{name}";
         if (!IsConnectionName(name))
@@ -141,7 +142,7 @@ internal sealed class GatewayOptionsValidator(IEnumerable<IModelProvider> provid
             errors.Add($"`{key}` has an invalid name. Use lower-case letters, digits and hyphens.");
         }
 
-        var providerId = connection.Provider ?? name;
+        var providerId = connection.Provider ?? registeredProvider ?? name; // configuration may complete a connection that a builder method registered
         if (!providerMap.TryGetValue(providerId, out var provider))
         {
             errors.Add($"`{key}:Provider` is '{providerId}', which is not a registered provider. Register it (for example with AddAnthropic(), AddOpenAI() or AddOllama()), or set the provider to one of: {string.Join(", ", providerMap.Keys.Order(StringComparer.Ordinal))}.");
