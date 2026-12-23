@@ -28,6 +28,18 @@ BEGIN
 END
 $fn$;
 
+-- Sets the tenant and the scope for the current transaction only. Every batch of a store begins with it, so the setting travels with the statements
+-- in one round trip (design 05, section 9). A procedure, so that it returns no result set before the statements' own.
+CREATE OR REPLACE PROCEDURE prism_gateway.enter_session(tenant text, scope text)
+LANGUAGE plpgsql AS $fn$
+BEGIN
+    PERFORM set_config('prism.tenant_id', tenant, true);
+    PERFORM set_config('prism.scope', scope, true);
+END
+$fn$;
+REVOKE ALL ON PROCEDURE prism_gateway.enter_session(text, text) FROM PUBLIC;
+GRANT EXECUTE ON PROCEDURE prism_gateway.enter_session(text, text) TO prism_gateway_app;
+
 CREATE TABLE prism_gateway.usage_records (
     tenant_id           text COLLATE "C" NOT NULL CHECK (tenant_id <> ''),
     occurred_at         timestamptz NOT NULL,

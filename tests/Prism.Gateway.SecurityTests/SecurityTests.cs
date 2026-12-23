@@ -87,7 +87,7 @@ public sealed class SecretCaptureTests
     private const string Secret = "sk-proj-SECRETMARKER0123456789abcdef";
 
     [Fact]
-    public async Task A_known_credential_used_by_calls_failures_and_a_check_appears_in_no_log_span_record_audit_record_or_exception()
+    public async Task A_known_credential_used_by_calls_failures_and_a_check_appears_in_no_log_span_record_audit_record_export_or_exception()
     {
         var logs = new Support.Logs();
         var audit = new List<GatewayAuditRecord>();
@@ -113,10 +113,12 @@ public sealed class SecretCaptureTests
         var failed = await Record.ExceptionAsync(async () => await (await host.Gateway.GetChatClientAsync(host.Request("vendor/gpt-4o"), default)).GetResponseAsync("x"));
         var check = await host.Administration.CheckConnectionAsync(GatewayTestHost.Operator, "secret-tenant", "vendor", default);
         var records = await RecordsAsync(host);
+        var export = await ExportTextAsync(host, "secret-tenant");
 
+        export.Should().Contain("usage_records", "the export holds the tenant's data (finding F-4)");
         endpoint.Requests.Should().Contain(r => r.Headers["Authorization"].Contains(Secret), "the credential was really used");
         var everything = string.Join("\n", logs.Lines) + spans.TextFor("secret-tenant") + JsonSerializer.Serialize(records) + JsonSerializer.Serialize(audit)
-            + refused + failed + JsonSerializer.Serialize(check);
+            + refused + failed + JsonSerializer.Serialize(check) + export;
         everything.Should().NotContain("SECRETMARKER");
     }
 
@@ -128,6 +130,23 @@ public sealed class SecretCaptureTests
         JsonSerializer.Serialize(value).Should().NotContain("SECRETMARKER");
         typeof(TenantConnection).GetProperty(nameof(TenantConnection.Credential))!.PropertyType.Should().Be<SecretReference>();
         typeof(ConnectionDefinition).GetProperty(nameof(ConnectionDefinition.Credential))!.PropertyType.Should().Be<SecretReference>();
+    }
+
+    // Every file of the tenant's export ZIP, with its name, as text.
+    private static async Task<string> ExportTextAsync(GatewayTestHost host, string tenant)
+    {
+        using var zip = new MemoryStream();
+        await host.Administration.ExportTenantAsync(GatewayTestHost.Operator, tenant, zip, default);
+        zip.Position = 0;
+        using var archive = new System.IO.Compression.ZipArchive(zip, System.IO.Compression.ZipArchiveMode.Read);
+        var text = new System.Text.StringBuilder();
+        foreach (var entry in archive.Entries)
+        {
+            using var reader = new StreamReader(entry.Open());
+            text.Append(entry.FullName).Append('\n').Append(await reader.ReadToEndAsync());
+        }
+
+        return text.ToString();
     }
 
     private static async Task<IReadOnlyList<UsageRecord>> RecordsAsync(GatewayTestHost host)
@@ -415,7 +434,7 @@ public sealed class FailClosedTests
 }
 
 [Trait("Category", "Security")]
-public sealed class EgressInventoryTests
+public sealed partial class EgressInventoryTests
 {
     [Fact]
     public async Task The_hosts_connected_to_are_exactly_the_configured_providers()

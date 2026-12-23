@@ -12,4 +12,15 @@ A third party adds a model provider without changing the gateway (GW-PRV-2). Thi
 3. **Register it** with `builder.Services.AddPrismGateway().AddModelProvider<EchoModelProvider>()`, and name it in a connection's `Provider`.
 4. **Prove it with the conformance suite:** derive one class from `ChatModelConformance` (package `PrismAI.Gateway.Conformance`). It runs the suite against a scripted endpoint that you describe with a `ConformanceWire`. See `tests/Prism.Gateway.SampleTests/ThirdPartyProviderSampleTests.cs`.
 
-Against published packages, replace the project reference with `<PackageReference Include="PrismAI.Gateway.Abstractions" />`.
+## Against packages
+
+A provider of your own references the published package, not the gateway's projects:
+
+```xml
+<PackageReference Include="PrismAI.Gateway.Abstractions" Version="1.0.0-alpha.1" />
+```
+
+and its conformance test references `PrismAI.Gateway.Conformance`. In this repository the sample uses a project reference, and
+`./build.ps1 test-sample-packages` proves the packaged form: it packs the gateway's packages to `build/local-feed`, then builds this project
+against `PrismAI.Gateway.Abstractions` from that feed and runs the same conformance test from `samples/ThirdPartyProvider.PackageCheck`, which
+references the packages `PrismAI.Gateway.Conformance` and `PrismAI.Gateway.Testing` and nothing from the solution.

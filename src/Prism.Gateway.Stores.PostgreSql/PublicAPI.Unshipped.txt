@@ -91,11 +91,13 @@ Prism.Gateway.Stores.PostgreSql.SchemaGuard.SchemaGuard(Prism.Gateway.Stores.Pos
 Prism.Gateway.Stores.PostgreSql.SchemaGuard.StartAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Prism.Gateway.Stores.PostgreSql.SchemaGuard.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Prism.Gateway.Stores.PostgreSql.TenantSession
-Prism.Gateway.Stores.PostgreSql.TenantSession.Command(string! sql, params object?[]! parameters) -> Npgsql.NpgsqlCommand!
+Prism.Gateway.Stores.PostgreSql.TenantSession.Command(string! sql, params object?[]! parameters) -> Npgsql.NpgsqlBatch!
+Prism.Gateway.Stores.PostgreSql.TenantSession.Batch(params (string! Sql, object?[]! Parameters)[]! statements) -> Npgsql.NpgsqlBatch!
+Prism.Gateway.Stores.PostgreSql.TenantSession.BeginAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
 Prism.Gateway.Stores.PostgreSql.TenantSession.CommitAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
 Prism.Gateway.Stores.PostgreSql.TenantSession.Connection.get -> Npgsql.NpgsqlConnection!
 Prism.Gateway.Stores.PostgreSql.TenantSession.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Prism.Gateway.Stores.PostgreSql.TenantSession.Transaction.get -> Npgsql.NpgsqlTransaction!
+Prism.Gateway.Stores.PostgreSql.TenantSession.Transaction.get -> Npgsql.NpgsqlTransaction?
 Prism.Gateway.Stores.PostgreSql.UsageRollupService
 Prism.Gateway.Stores.PostgreSql.UsageRollupService.RunOnceAsync(System.TimeSpan lookback, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<int>!
 Prism.Gateway.Stores.PostgreSql.UsageRollupService.UsageRollupService(Prism.Gateway.Stores.PostgreSql.GatewayDataSource! source, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<Prism.Gateway.Stores.PostgreSql.UsageRollupService!>! logger) -> void

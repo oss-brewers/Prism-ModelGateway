@@ -1,0 +1,15 @@
+{
+  "comment": "What `build.ps1 mutation` mutates (implementation/00, section 8; design 10, section 7): retry, fallback, the rate limiter, quota arithmetic, cost and the narrowing rule, at a mutation score of at least 70%. A row names a whole file, or one top-level type in it; build.ps1 turns a type into the character span Stryker takes, so the scope survives edits to the rest of the file.",
+  "project": "src/Prism.Gateway/Prism.Gateway.csproj",
+  "testProjects": ["tests/Prism.Gateway.Tests/Prism.Gateway.Tests.csproj", "tests/Prism.Gateway.Conformance.Tests/Prism.Gateway.Conformance.Tests.csproj"],
+  "break": 70,
+  "scope": [
+    { "area": "retry", "file": "src/Prism.Gateway/Pipeline/RetryChatClient.cs" },
+    { "area": "fallback", "file": "src/Prism.Gateway/Pipeline/RequestChatDecorators.cs", "type": "FallbackChatClient" },
+    { "area": "rate limiter", "file": "src/Prism.Gateway/RateLimiting/TokenBucket.cs" },
+    { "area": "rate limiter", "file": "src/Prism.Gateway/Pipeline/CachedChatDecorators.cs", "type": "RateLimitAdmission" },
+    { "area": "quota arithmetic", "file": "src/Prism.Gateway/Quotas/QuotaGate.cs" },
+    { "area": "cost", "file": "src/Prism.Gateway/Usage/PriceTable.cs", "type": "CostCalculator" },
+    { "area": "narrowing rule", "file": "src/Prism.Gateway/Tenancy/TenantSettings.cs", "type": "SettingsNarrowing" }
+  ]
+}

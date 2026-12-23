@@ -30,7 +30,7 @@ public static class PrismGatewayEndpoints
         endpoints.ServiceProvider.GetService<IConfiguration>()?.GetSection(PrismGatewayServerOptions.SectionName).Bind(options);
         configure?.Invoke(options);
         var server = new ModelRoutes(options);
-        var group = endpoints.MapGroup("/v1");
+        var group = endpoints.MapGroup("/v1").WithTags("Models");
         // Mapped as delegates, not request delegates, so that the endpoints carry the metadata the published OpenAPI document is made from.
         group.MapPost("/chat/completions", (Func<HttpContext, Task>)server.ChatAsync)
             .WithName("CreateChatCompletion").WithSummary("A chat completion, streamed as server-sent events when the request asks for it.")

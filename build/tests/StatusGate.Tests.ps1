@@ -25,13 +25,17 @@ Describe 'Test-MatrixRows' {
         @(Test-MatrixRows -RequirementsPath "$TestDrive/req.md" -MatrixPath "$TestDrive/matrix.md") | Should Be 'GW-API-2 has no row in the traceability matrix'
     }
 
-    It 'finds every requirement of the repository in the matrix' {
-        $root = Join-Path $PSScriptRoot '../..'
+    # The plan is in the suite's docs folder (docs/Prism-Gateway); a copy of Prism-Gateway published on its own has none, and skips these two.
+    $plan = Join-Path $PSScriptRoot '../../../docs/Prism-Gateway'
+    $noPlan = -not (Test-Path (Join-Path $plan 'implementation/STATUS.md'))
+
+    It 'finds every requirement of the repository in the matrix' -Skip:$noPlan {
+        $root = Join-Path $PSScriptRoot '../../../docs/Prism-Gateway'
         @(Test-MatrixRows -RequirementsPath "$root/requirements/system-requirements.md" -MatrixPath "$root/implementation/09-traceability-matrix.md").Count | Should Be 0
     }
 
-    It 'finds a status row for every work package of the repository' {
-        $root = Join-Path $PSScriptRoot '../..'
+    It 'finds a status row for every work package of the repository' -Skip:$noPlan {
+        $root = Join-Path $PSScriptRoot '../../../docs/Prism-Gateway'
         @(Test-StatusRows -StatusPath "$root/implementation/STATUS.md" -ImplementationDirectory "$root/implementation").Count | Should Be 0
     }
 }

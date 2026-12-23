@@ -1,0 +1,115 @@
+# Prism Gateway on one machine: PostgreSQL, the schema migration and the reference host with the operator console.
+#
+#   ./deploy.ps1 init     writes .env (passwords, the signing key) and the PostgreSQL certificates, once
+#   ./deploy.ps1 up       starts the stack and waits until the gateway is ready
+#
+# Every secret comes from .env or secrets.env at run time; none is in the image. See README.md.
+
+name: prism-gateway
+
+x-gateway-image: &gateway-image ${PRISM_GATEWAY_IMAGE:-ghcr.io/oss-brewers/prism-modelgateway:latest}
+
+services:
+  # ---------------------------------------------------------------- the store
+  postgres:
+    image: ${PRISM_POSTGRES_IMAGE:-postgres:17-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: prism
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./deploy.ps1 init first}
+      # Read once, by postgres/initdb/10-prism-roles.sh, when the volume is first initialised.
+      PRISM_OWNER_PASSWORD: ${PRISM_OWNER_PASSWORD:?run ./deploy.ps1 init first}
+      PRISM_APP_PASSWORD: ${PRISM_APP_PASSWORD:?run ./deploy.ps1 init first}
+    # TLS with a certificate of the deployment's own CA, so the gateway connects with SSL Mode=VerifyFull (postgres/start.sh).
+    entrypoint: ["/bin/sh", "/prism/start.sh"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/start.sh:/prism/start.sh:ro
+      - ./postgres/pg_hba.conf:/prism/pg_hba.conf:ro
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+      - ./certs/server.crt:/prism/certs/server.crt:ro
+      - ./certs/server.key:/prism/certs/server.key:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d prism -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    networks: [backend]
+
+  # ---------------------------------------------------------------- the schema, applied before the gateway starts
+  migrate:
+    image: *gateway-image
+    entrypoint: ["prism-gateway"]
+    command: ["migrate"]
+    restart: "no"
+    environment:
+      Prism__Gateway__Stores__PostgreSql__OwnerConnectionString: >-
+        Host=postgres;Database=prism;Username=gateway_owner;Password=${PRISM_OWNER_PASSWORD};SSL Mode=VerifyFull;Root Certificate=/prism/certs/ca.crt
+    volumes:
+      - ./certs/ca.crt:/prism/certs/ca.crt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+
+  # ---------------------------------------------------------------- the gateway and its console
+  gateway:
+    image: *gateway-image
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # The application role: row-level security applies to it, and it cannot change the schema.
+      Prism__Gateway__Stores__PostgreSql__ConnectionString: >-
+        Host=postgres;Database=prism;Username=gateway_app;Password=${PRISM_APP_PASSWORD};SSL Mode=VerifyFull;Root Certificate=/prism/certs/ca.crt
+      Prism__Gateway__Host__MapManagement: "${PRISM_MAP_MANAGEMENT:-true}"
+      Prism__Gateway__Host__WebUI: "${PRISM_WEBUI:-true}"
+      # Bearer tokens: the audience here; who issues them comes from one of two overlays, which deploy.ps1 picks:
+      #   auth-local.yaml  a key of this machine's own signs them (./deploy.ps1 token); for one machine
+      #   auth-oidc.yaml   an identity provider (PRISM_JWT_AUTHORITY); for production
+      Authentication__Schemes__Bearer__ValidAudiences__0: "${PRISM_JWT_AUDIENCE:-prism-gateway}"
+    # Provider keys and other secrets, as Prism__Gateway__Secrets__<name>=<value> lines (secrets.env.example). Optional.
+    env_file:
+      - path: ./secrets.env
+        required: false
+    volumes:
+      - ./certs/ca.crt:/prism/certs/ca.crt:ro
+      # Connections, catalogue, prices, quotas: the deployment's configuration, without secrets.
+      - ./config/appsettings.Production.json:/app/appsettings.Production.json:ro
+    ports:
+      # Plain HTTP on the loopback by default: put a reverse proxy with TLS in front of it, or set PRISM_GATEWAY_BIND (README.md).
+      - "${PRISM_GATEWAY_BIND:-127.0.0.1}:${PRISM_GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # The image has no curl: bash's /dev/tcp asks /health/ready, which checks the store.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks: [backend, frontend]
+
+  # ---------------------------------------------------------------- optional: local models (docker compose --profile ollama, or PRISM_PROFILES=ollama)
+  ollama:
+    image: ${PRISM_OLLAMA_IMAGE:-ollama/ollama:0.40.21}
+    profiles: [ollama]
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+    # The back network for the gateway; the front one so that `ollama pull` can fetch models. No port is published.
+    networks: [backend, frontend]
+
+volumes:
+  postgres-data:
+  ollama-models:
+
+networks:
+  # PostgreSQL and Ollama are reachable from the gateway only.
+  backend:
+    internal: true
+  frontend:

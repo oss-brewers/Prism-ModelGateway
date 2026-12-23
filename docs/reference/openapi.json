@@ -9,7 +9,7 @@
     "/v1/chat/completions": {
       "post": {
         "tags": [
-          "ModelRoutes"
+          "Models"
         ],
         "summary": "A chat completion, streamed as server-sent events when the request asks for it.",
         "operationId": "CreateChatCompletion",
@@ -45,7 +45,7 @@
     "/v1/embeddings": {
       "post": {
         "tags": [
-          "ModelRoutes"
+          "Models"
         ],
         "summary": "Embeddings of one input or a list of inputs.",
         "operationId": "CreateEmbeddings",
@@ -76,7 +76,7 @@
     "/v1/models": {
       "get": {
         "tags": [
-          "ModelRoutes"
+          "Models"
         ],
         "summary": "The models the caller\u0027s tenant may use.",
         "operationId": "ListModels",
@@ -97,8 +97,10 @@
     "/manage/tenants/{tenant}/settings": {
       "get": {
         "tags": [
-          "PrismGatewayManagementEndpoints"
+          "Management"
         ],
+        "summary": "The tenant\u0027s settings and their version, which the ETag header also carries. 404 when the tenant has none.",
+        "operationId": "GetTenantSettings",
         "parameters": [
           {
             "name": "tenant",
@@ -111,14 +113,26 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
           }
         }
       },
       "put": {
         "tags": [
-          "PrismGatewayManagementEndpoints"
+          "Management"
         ],
+        "summary": "Replaces the tenant\u0027s settings. If-Match names the version replaced, \u00220\u0022 for a tenant with none; a stale version is 412.",
+        "operationId": "UpdateTenantSettings",
         "parameters": [
           {
             "name": "tenant",
@@ -129,9 +143,32 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed"
+          },
+          "428": {
+            "description": "Precondition Required"
           }
         }
       }
@@ -139,8 +176,10 @@
     "/manage/tenants/{tenant}/quotas": {
       "get": {
         "tags": [
-          "Prism.Gateway.Server.Tests"
+          "Management"
         ],
+        "summary": "The tenant\u0027s quotas and what it has used of them.",
+        "operationId": "GetTenantQuotas",
         "parameters": [
           {
             "name": "tenant",
@@ -153,14 +192,23 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaSnapshot"
+                }
+              }
+            }
           }
         }
       },
       "put": {
         "tags": [
-          "Prism.Gateway.Server.Tests"
+          "Management"
         ],
+        "summary": "Replaces the tenant\u0027s quotas.",
+        "operationId": "UpdateTenantQuotas",
         "parameters": [
           {
             "name": "tenant",
@@ -171,9 +219,19 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantQuotas"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -181,8 +239,10 @@
     "/manage/tenants/{tenant}/connections/{name}/check": {
       "post": {
         "tags": [
-          "Prism.Gateway.Server.Tests"
+          "Management"
         ],
+        "summary": "Checks a connection as the tenant would use it, with the tenant\u0027s credential.",
+        "operationId": "CheckTenantConnection",
         "parameters": [
           {
             "name": "tenant",
@@ -203,7 +263,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionCheck"
+                }
+              }
+            }
           }
         }
       }
@@ -211,8 +278,10 @@
     "/manage/tenants/{tenant}/usage": {
       "get": {
         "tags": [
-          "Prism.Gateway.Server.Tests"
+          "Management"
         ],
+        "summary": "A page of the tenant\u0027s usage records, newest first; the page\u0027s cursor asks for the next.",
+        "operationId": "QueryTenantUsage",
         "parameters": [
           {
             "name": "tenant",
@@ -221,11 +290,109 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "connection",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "feature",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "run",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "session",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsagePage"
+                }
+              }
+            }
           }
         }
       }
@@ -233,8 +400,10 @@
     "/manage/tenants/{tenant}/usage/sums": {
       "get": {
         "tags": [
-          "Prism.Gateway.Server.Tests"
+          "Management"
         ],
+        "summary": "Sums of the tenant\u0027s usage, grouped by the dimensions groupBy names.",
+        "operationId": "SumTenantUsage",
         "parameters": [
           {
             "name": "tenant",
@@ -243,11 +412,229 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "connection",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "feature",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "run",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "session",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UsageSum"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manage/usage/sums": {
+      "get": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Sums of the usage of every tenant; a cross-tenant read, audited.",
+        "operationId": "SumUsageOfAllTenants",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "connection",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "feature",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "run",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "session",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UsageSum"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -255,8 +642,10 @@
     "/manage/tenants/{tenant}/export": {
       "post": {
         "tags": [
-          "Prism.Gateway.Server.Tests"
+          "Management"
         ],
+        "summary": "A ZIP archive of everything the gateway holds for the tenant.",
+        "operationId": "ExportTenant",
         "parameters": [
           {
             "name": "tenant",
@@ -277,8 +666,10 @@
     "/manage/tenants/{tenant}": {
       "delete": {
         "tags": [
-          "Prism.Gateway.Server.Tests"
+          "Management"
         ],
+        "summary": "Deletes everything the gateway holds for the tenant, and reports what was deleted.",
+        "operationId": "DeleteTenant",
         "parameters": [
           {
             "name": "tenant",
@@ -291,7 +682,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantDeletion"
+                }
+              }
+            }
           }
         }
       }
@@ -299,18 +697,636 @@
   },
   "components": {
     "schemas": {
-      "JsonElement": {}
+      "ConnectionCheck": {
+        "required": [
+          "connection",
+          "reachable",
+          "authenticated",
+          "duration"
+        ],
+        "type": "object",
+        "properties": {
+          "connection": {
+            "type": "string",
+            "description": "The connection."
+          },
+          "reachable": {
+            "type": "boolean",
+            "description": "An answer of any kind came from the endpoint."
+          },
+          "authenticated": {
+            "type": "boolean",
+            "description": "The credential was accepted."
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The stable code of the failure, such as \u0060model.auth_failed\u0060."
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Safe to show: no credential, no address inside a tenant\u0027s network."
+          },
+          "modelsFound": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Where the provider lists its models.",
+            "format": "int32"
+          },
+          "duration": {
+            "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": "string",
+            "description": "How long the check took."
+          }
+        },
+        "description": "The result of checking a connection (GW-PRV-8). A failure of the provider is a result, not an exception."
+      },
+      "JsonElement": {},
+      "ModelCallTags": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The run, in Prism-Agents."
+          },
+          "sessionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The session."
+          },
+          "userId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user for whom the call is made."
+          },
+          "agent": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The agent."
+          },
+          "step": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The step of a run.",
+            "format": "int32"
+          },
+          "resourceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A resource the call concerns."
+          },
+          "extra": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Further identifiers. Not written to spans or metrics."
+          }
+        },
+        "description": "Identifiers that travel with a call to its usage record and span. Values are identifiers, never content."
+      },
+      "ModelKind": {
+        "type": "integer",
+        "description": "The kind of a model."
+      },
+      "ModelLane": {
+        "type": "integer",
+        "description": "The lane of a call, for rate limiting."
+      },
+      "QuotaCounter": {
+        "required": [
+          "kind",
+          "periodStart",
+          "used",
+          "warnedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "The quota.",
+            "$ref": "#/components/schemas/QuotaKind"
+          },
+          "periodStart": {
+            "type": "string",
+            "description": "The start of its period, in UTC.",
+            "format": "date"
+          },
+          "used": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Tokens or cost.",
+            "format": "double"
+          },
+          "warnedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the warning mark was set.",
+            "format": "date-time"
+          }
+        },
+        "description": "One counter."
+      },
+      "QuotaKind": {
+        "type": "integer",
+        "description": "A quota kind."
+      },
+      "QuotaSnapshot": {
+        "required": [
+          "limits",
+          "counters",
+          "readAt"
+        ],
+        "type": "object",
+        "properties": {
+          "limits": {
+            "description": "The operator\u0027s assignment, or TenantQuotas TenantQuotas.None.",
+            "$ref": "#/components/schemas/TenantQuotas"
+          },
+          "counters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotaCounter"
+            },
+            "description": "The four counters."
+          },
+          "readAt": {
+            "type": "string",
+            "description": "When they were read.",
+            "format": "date-time"
+          }
+        },
+        "description": "A tenant\u0027s limits and counters at an instant."
+      },
+      "TenantDeletion": {
+        "required": [
+          "settingsVersions",
+          "usage"
+        ],
+        "type": "object",
+        "properties": {
+          "settingsVersions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Versions of the settings.",
+            "format": "int32"
+          },
+          "usage": {
+            "description": "Records, daily rows and counters.",
+            "$ref": "#/components/schemas/UsageRemoval"
+          }
+        },
+        "description": "What a tenant\u0027s deletion removed."
+      },
+      "TenantQuotas": {
+        "type": "object",
+        "properties": {
+          "tokensPerDay": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Null: no limit from this source.",
+            "format": "int64"
+          },
+          "tokensPerMonth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Null: no limit from this source.",
+            "format": "int64"
+          },
+          "costPerDay": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "In the deployment\u0027s currency.",
+            "format": "double"
+          },
+          "costPerMonth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "In the deployment\u0027s currency.",
+            "format": "double"
+          },
+          "any": {
+            "type": "boolean",
+            "description": "Whether any limit is set."
+          }
+        },
+        "description": "A tenant\u0027s quotas on tokens and cost, in a UTC day and month (design 04, section 9)."
+      },
+      "UsageOutcome": {
+        "type": "integer",
+        "description": "How a call ended."
+      },
+      "UsagePage": {
+        "required": [
+          "records",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageRecord"
+            },
+            "description": "Newest first."
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null on the last page."
+          }
+        },
+        "description": "A page of records."
+      },
+      "UsageRecord": {
+        "required": [
+          "id",
+          "tenant",
+          "kind",
+          "connection",
+          "provider",
+          "model",
+          "outcome",
+          "attempts",
+          "duration",
+          "occurredAt",
+          "feature",
+          "lane"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A version 7 UUID, made by the metering decorator."
+          },
+          "tenant": {
+            "type": "string",
+            "description": "The tenant."
+          },
+          "kind": {
+            "description": "Chat, embedding or rerank.",
+            "$ref": "#/components/schemas/ModelKind"
+          },
+          "connection": {
+            "type": "string",
+            "description": "The connection."
+          },
+          "provider": {
+            "type": "string",
+            "description": "The provider\u0027s id, such as \u0060anthropic\u0060."
+          },
+          "model": {
+            "type": "string",
+            "description": "The model."
+          },
+          "inputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Every input token, the two cache counts included.",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Every output token, reasoning included.",
+            "format": "int64"
+          },
+          "cachedInputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The part of the input read from the provider\u0027s cache.",
+            "format": "int64"
+          },
+          "cacheWriteTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The part of the input written to it.",
+            "format": "int64"
+          },
+          "reasoningTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The part of the output that was reasoning.",
+            "format": "int64"
+          },
+          "units": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "A reranker: the documents scored; otherwise 0.",
+            "format": "int64"
+          },
+          "cost": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "Null when the model has no price.",
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null when decimal? UsageRecord.Cost is null."
+          },
+          "priceVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version of the price table in effect."
+          },
+          "outcome": {
+            "description": "How the call ended.",
+            "$ref": "#/components/schemas/UsageOutcome"
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The stable code of the failure."
+          },
+          "attempts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Attempts sent to the provider.",
+            "format": "int32"
+          },
+          "duration": {
+            "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": "string",
+            "description": "From the start of the call to its end, backoff included."
+          },
+          "occurredAt": {
+            "type": "string",
+            "description": "When the call ended, in UTC.",
+            "format": "date-time"
+          },
+          "feature": {
+            "type": "string",
+            "description": "The feature."
+          },
+          "lane": {
+            "description": "The lane.",
+            "$ref": "#/components/schemas/ModelLane"
+          },
+          "tags": {
+            "description": "The caller\u0027s tags.",
+            "$ref": "#/components/schemas/ModelCallTags"
+          },
+          "traceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The trace, in its 32-character form."
+          },
+          "quotaTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The tokens that count against a quota: input plus output.",
+            "format": "int64"
+          }
+        },
+        "description": "One model call that reached a provider (design 04, section 2). It has no field that could hold content (GW-USE-6)."
+      },
+      "UsageRemoval": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Usage records.",
+            "format": "int64"
+          },
+          "dailyRows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Roll-up rows.",
+            "format": "int64"
+          },
+          "counters": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Quota counters.",
+            "format": "int64"
+          }
+        },
+        "description": "What a purge or a deletion removed."
+      },
+      "UsageSum": {
+        "required": [
+          "group"
+        ],
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The group\u0027s values."
+          },
+          "calls": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Calls.",
+            "format": "int64"
+          },
+          "attempts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Attempts.",
+            "format": "int64"
+          },
+          "inputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Input tokens.",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Output tokens.",
+            "format": "int64"
+          },
+          "cachedInputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Cached input tokens.",
+            "format": "int64"
+          },
+          "cacheWriteTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Cache-write tokens.",
+            "format": "int64"
+          },
+          "reasoningTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Reasoning tokens.",
+            "format": "int64"
+          },
+          "units": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Units.",
+            "format": "int64"
+          },
+          "cost": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "The sum of the costs that are known; null when none is.",
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The currency of decimal? UsageSum.Cost. Currencies are never added together."
+          },
+          "unpricedCalls": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Calls whose cost is unknown, and so not in decimal? UsageSum.Cost.",
+            "format": "int64"
+          },
+          "duration": {
+            "pattern": "^-?(\\d\u002B\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": "string",
+            "description": "The sum of durations."
+          }
+        },
+        "description": "The sum of one group."
+      }
     }
   },
   "tags": [
     {
-      "name": "ModelRoutes"
+      "name": "Models"
     },
     {
-      "name": "PrismGatewayManagementEndpoints"
-    },
-    {
-      "name": "Prism.Gateway.Server.Tests"
+      "name": "Management"
     }
   ]
 }

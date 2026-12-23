@@ -406,3 +406,9 @@ static readonly Prism.Gateway.Diagnostics.TimeoutInventory.ConnectionCheck -> Sy
 static readonly Prism.Gateway.Diagnostics.TimeoutInventory.Probe -> System.TimeSpan
 static readonly Prism.Gateway.Diagnostics.TimeoutInventory.StoreCommand -> System.TimeSpan
 static readonly Prism.Gateway.Diagnostics.TimeoutInventory.SinkDrain -> System.TimeSpan
+Prism.Gateway.Security.PublicEndpointGuard
+Prism.Gateway.Security.PublicEndpointGuard.CheckAddress(string! tenant, System.Uri! endpoint, System.Net.IPAddress! address) -> Prism.Gateway.Hosting.EndpointVerdict
+Prism.Gateway.Security.PublicEndpointGuard.CheckEndpointAsync(string! tenant, System.Uri! endpoint, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Prism.Gateway.Hosting.EndpointVerdict>
+Prism.Gateway.Security.PublicEndpointGuard.PublicEndpointGuard() -> void
+Prism.Gateway.Security.PublicEndpointGuard.PublicEndpointGuard(System.Collections.Generic.IEnumerable<int>! allowedPorts) -> void
+static Prism.Gateway.Security.PublicEndpointGuard.IsPublic(System.Net.IPAddress! address) -> bool

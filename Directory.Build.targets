@@ -14,7 +14,9 @@
     <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsGatewaySource)' == 'true' and '$(IsPackable)' == 'true'">
-    <None Include="$(MSBuildThisFileDirectory)..\LICENSE" Pack="true" PackagePath="" Visible="false" Condition="Exists('$(MSBuildThisFileDirectory)..\LICENSE')" />
+    <!-- The licence sits beside this file in the standalone repository and one folder up in the monorepo. -->
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="" Visible="false" Condition="Exists('$(MSBuildThisFileDirectory)LICENSE')" />
+    <None Include="$(MSBuildThisFileDirectory)..\LICENSE" Pack="true" PackagePath="" Visible="false" Condition="!Exists('$(MSBuildThisFileDirectory)LICENSE') and Exists('$(MSBuildThisFileDirectory)..\LICENSE')" />
     <None Include="$(MSBuildThisFileDirectory)NOTICE" Pack="true" PackagePath="" Visible="false" />
   </ItemGroup>
 </Project>

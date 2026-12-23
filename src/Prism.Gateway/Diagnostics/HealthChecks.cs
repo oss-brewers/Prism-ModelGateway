@@ -16,20 +16,17 @@ internal sealed class StoreHealthCheck(IUsageLedger ledger, ChannelUsageRecorder
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(Timeout);
-        StoreHealth? health = null;
+        StoreHealth? health;
+        var pending = probe is not null ? ProbeAsync(probe, timeout.Token) : QueryAsync(ledger, timeout.Token);
         try
         {
-            if (probe is not null)
-            {
-                health = await probe.CheckAsync(timeout.Token);
-            }
-            else
-            {
-                await ledger.QueryAsync("prism-health-probe", new UsageQuery(new UsageFilter { From = DateTimeOffset.MinValue, To = DateTimeOffset.MaxValue }) { PageSize = 1 }, timeout.Token);
-            }
+            // The check stops waiting at its timeout even when the store does not give up on the token: Npgsql, for one, waits for a server that
+            // stopped answering until its own connect and cancellation timeouts, which made readiness lag the store by up to a minute.
+            health = await pending.WaitAsync(Timeout, time, cancellationToken);
         }
         catch (Exception)
         {
+            _ = pending.ContinueWith(static t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
             return HealthCheckResult.Unhealthy("store.unreachable");
         }
 
@@ -55,6 +52,14 @@ internal sealed class StoreHealthCheck(IUsageLedger ledger, ChannelUsageRecorder
         }
 
         return HealthCheckResult.Healthy("store.ok");
+    }
+
+    private static async Task<StoreHealth?> ProbeAsync(IStoreHealthProbe probe, CancellationToken ct) => await probe.CheckAsync(ct);
+
+    private static async Task<StoreHealth?> QueryAsync(IUsageLedger ledger, CancellationToken ct)
+    {
+        await ledger.QueryAsync("prism-health-probe", new UsageQuery(new UsageFilter { From = DateTimeOffset.MinValue, To = DateTimeOffset.MaxValue }) { PageSize = 1 }, ct);
+        return null;
     }
 }
 

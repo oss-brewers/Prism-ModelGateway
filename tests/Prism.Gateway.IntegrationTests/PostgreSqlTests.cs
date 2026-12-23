@@ -198,7 +198,8 @@ public sealed class RowLevelSecurityTests(PostgresFixture db)
         var source = db.AppSource();
         await using (var session = await TenantSession.ForTenantAsync(source, "tenant-pooled", default))
         {
-            await session.CommitAsync(default);
+            await using var inside = session.Command("SELECT current_setting('prism.tenant_id', true)");
+            (await inside.ExecuteScalarAsync()).Should().Be("tenant-pooled");
         }
 
         await using var connection = await source.DataSource.OpenConnectionAsync();

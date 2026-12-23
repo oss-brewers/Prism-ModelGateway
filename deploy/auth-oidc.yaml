@@ -1,0 +1,7 @@
+# Bearer tokens from an identity provider (OpenID Connect): the gateway reads its signing keys from the authority's discovery document. Use with:
+# docker compose -f compose.yaml -f auth-oidc.yaml ... (deploy.ps1 does this when PRISM_JWT_AUTHORITY is set). The provider must put the claims
+# README.md lists into the tokens: prism_tenant, prism_permission and, for operators, prism_operator.
+services:
+  gateway:
+    environment:
+      Authentication__Schemes__Bearer__Authority: "${PRISM_JWT_AUTHORITY:?set PRISM_JWT_AUTHORITY in .env}"

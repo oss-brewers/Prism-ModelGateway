@@ -1,0 +1,10 @@
+{
+  "stryker-config": {
+    "project": "Prism.Gateway.csproj",
+    "test-runner": "mtp",
+    "configuration": "Debug",
+    "mutation-level": "Standard",
+    "reporters": ["Progress", "Html", "Json", "Markdown"],
+    "thresholds": { "high": 80, "low": 70, "break": 0 }
+  }
+}

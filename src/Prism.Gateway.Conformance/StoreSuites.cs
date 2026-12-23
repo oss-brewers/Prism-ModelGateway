@@ -262,6 +262,23 @@ public abstract class StoreConformance
         var tenant = StoreFixtures.Tenant();
         var announced = new ConcurrentBag<string>();
         using var subscription = stores.Changes?.Subscribe(announced.Add);
+        if (stores.Changes is not null)
+        {
+            // A source may start listening after Subscribe returns, and a change made before it listens is not announced (the settings cache's
+            // expiry covers that). Wait until a probe tenant's change is heard, so that the announcement checked below is not lost to that start.
+            var probe = StoreFixtures.Tenant("probe");
+            for (var i = 0; i < 100 && !announced.Contains(probe); i++)
+            {
+                await stores.Settings.UpdateAsync(probe, TenantModelSettings.Empty, i, "probe", default);
+                for (var j = 0; j < 5 && !announced.Contains(probe); j++)
+                {
+                    await Task.Delay(20);
+                }
+            }
+
+            announced.Should().Contain(probe, "the source announces a change once it listens");
+        }
+
         (await stores.Settings.GetAsync(tenant, null, default)).Should().BeNull();
         (await stores.Settings.UpdateAsync(tenant, new TenantModelSettings { CaptureContent = true }, 0, "a", default)).Version.Should().Be(1);
         (await stores.Settings.UpdateAsync(tenant, new TenantModelSettings { RetentionDays = 40, PermittedModels = ["c/*"] }, 1, "b", default)).Version.Should().Be(2);
@@ -274,7 +291,7 @@ public abstract class StoreConformance
         (await stores.Settings.ListVersionsAsync(tenant, 10, default)).Select(v => v.Version).Should().Equal(2, 1);
         if (stores.Changes is not null)
         {
-            for (var i = 0; i < 100 && !announced.Contains(tenant); i++)
+            for (var i = 0; i < 500 && !announced.Contains(tenant); i++)
             {
                 await Task.Delay(20);
             }
@@ -310,18 +327,8 @@ public abstract class TenancyConformance
     /// <summary>Two tenants with data of the same shape in every store.</summary>
     protected static async Task<(string A, string B, UsageRecord BRecord)> SeedAsync(StoreSet stores)
     {
-        ArgumentNullException.ThrowIfNull(stores);
-        var a = StoreFixtures.Tenant("tenant-a");
-        var b = StoreFixtures.Tenant("tenant-b");
-        foreach (var tenant in new[] { a, b })
-        {
-            await stores.Ledger.AppendAsync(tenant, [StoreFixtures.Record(tenant, StoreFixtures.Now, tags: new ModelCallTags { SessionId = "shared-session", UserId = "shared-user" })], default);
-            await stores.Quotas.SetLimitsAsync(tenant, new TenantQuotas { TokensPerDay = tenant == a ? 111 : 222 }, "seed", default);
-            await stores.Settings.UpdateAsync(tenant, new TenantModelSettings { RetentionDays = tenant == a ? 40 : 50 }, 0, "seed", default);
-        }
-
-        var bRecord = (await stores.Ledger.QueryAsync(b, new UsageQuery(StoreFixtures.All), default)).Records.Single();
-        return (a, b, bRecord);
+        var seed = await TwoTenantSeed.SeedAsync(stores);
+        return (seed.TenantA, seed.TenantB, seed.RecordOfB);
     }
 
     /// <summary>Every read with A's argument returns A's data only, whatever filter or identifier of B is used.</summary>

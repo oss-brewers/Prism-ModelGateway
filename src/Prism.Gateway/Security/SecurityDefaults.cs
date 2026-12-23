@@ -24,7 +24,7 @@ public sealed class ConfigurationSecretProvider : ISecretProvider
         var key = tenant is null
             ? $"Prism:Gateway:Secrets:{reference.Name}"
             : $"Prism:Gateway:Secrets:Tenants:{tenant}:{reference.Name}";
-        var value = _configuration?[key];
+        var value = tenant is null ? _configuration?[key] : TenantValue(tenant, reference.Name);
         if (string.IsNullOrEmpty(value))
         {
             throw new SecretNotFoundException(key);
@@ -32,6 +32,15 @@ public sealed class ConfigurationSecretProvider : ISecretProvider
 
         var version = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)))[..12];
         return ValueTask.FromResult(new SecretValue(value, version));
+    }
+
+    // Configuration keys ignore case, and tenant identifiers do not (design 06, section 2): the tenant's section is matched exactly, so
+    // tenant `ACME` cannot read the secrets configured for tenant `acme` (threat T4).
+    private string? TenantValue(string tenant, string name)
+    {
+        var section = _configuration?.GetSection("Prism:Gateway:Secrets:Tenants").GetChildren()
+            .FirstOrDefault(c => string.Equals(c.Key, tenant, StringComparison.Ordinal));
+        return section?[name];
     }
 }
 

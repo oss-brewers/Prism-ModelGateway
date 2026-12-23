@@ -34,14 +34,18 @@ public sealed class PostgreSqlStoreOptions
     public bool SumsFromRollup { get; set; } = true;
 }
 
-/// <summary>Validates the options at start-up, with the key and the fix (GW-EXT-5). TLS to the database is required unless allowed (design 06, section 8).</summary>
-internal sealed class PostgreSqlStoreOptionsValidator : IValidateOptions<PostgreSqlStoreOptions>
+/// <summary>Validates the options at start-up, with the key and the fix (GW-EXT-5). TLS to the database with verification of the server is required unless
+/// allowed (design 06, section 8), for the connection string and for an <see cref="NpgsqlDataSource"/> the host registers alike.</summary>
+/// <param name="hostSource">The data source the host registered, which the stores then use in place of the connection string.</param>
+internal sealed class PostgreSqlStoreOptionsValidator(NpgsqlDataSource? hostSource = null) : IValidateOptions<PostgreSqlStoreOptions>
 {
     public ValidateOptionsResult Validate(string? name, PostgreSqlStoreOptions options)
     {
         var errors = new List<string>();
         var key = PostgreSqlStoreOptions.SectionName;
-        if (string.IsNullOrWhiteSpace(options.ConnectionString))
+        var connectionString = hostSource?.ConnectionString ?? options.ConnectionString;
+        var what = hostSource is null ? $"`{key}:ConnectionString`" : "The NpgsqlDataSource that the host registered";
+        if (string.IsNullOrWhiteSpace(connectionString))
         {
             errors.Add($"`{key}:ConnectionString` is not set. Set the application role's connection string, or register an NpgsqlDataSource.");
         }
@@ -49,15 +53,15 @@ internal sealed class PostgreSqlStoreOptionsValidator : IValidateOptions<Postgre
         {
             try
             {
-                var builder = new NpgsqlConnectionStringBuilder(options.ConnectionString);
+                var builder = new NpgsqlConnectionStringBuilder(connectionString);
                 if (!options.AllowInsecureTransport && builder.SslMode is not (SslMode.VerifyFull or SslMode.VerifyCA))
                 {
-                    errors.Add($"`{key}:ConnectionString` does not ask for TLS with verification of the server (SSL Mode is {builder.SslMode}). Set 'SSL Mode=VerifyFull', or set `{key}:AllowInsecureTransport` to true.");
+                    errors.Add($"{what} does not ask for TLS with verification of the server (SSL Mode is {builder.SslMode}). Set 'SSL Mode=VerifyFull', or set `{key}:AllowInsecureTransport` to true.");
                 }
             }
             catch (ArgumentException ex)
             {
-                errors.Add($"`{key}:ConnectionString` cannot be read: {ex.Message.Split('.')[0]}. Correct the connection string.");
+                errors.Add($"{what} cannot be read: {ex.Message.Split('.')[0]}. Correct the connection string.");
             }
         }
 
@@ -83,24 +87,30 @@ public sealed class GatewayDataSource(NpgsqlDataSource dataSource, IOptions<Post
     public bool SumsFromRollup { get; } = options?.Value.SumsFromRollup ?? true;
 }
 
-/// <summary>Opens a connection, begins a transaction and sets <c>prism.tenant_id</c> and <c>prism.scope</c> for that transaction only. The only way a
-/// store reaches the database (design 05, section 5; GW-TEN-4).</summary>
+/// <summary>The only way a store reaches the database (design 05, section 5; GW-TEN-4): a pooled connection for one tenant, or for the management or
+/// system scope. Every batch it makes begins with <c>CALL prism_gateway.enter_session</c>, which sets <c>prism.tenant_id</c> and <c>prism.scope</c> for
+/// that batch's transaction only, so the setting and the statements travel in one round trip (design 05, section 9). Outside an explicit transaction a
+/// batch is a transaction of its own, which the server ends at the batch's end; work that must span batches calls <see cref="BeginAsync"/>.</summary>
 public sealed class TenantSession : IAsyncDisposable
 {
+    private const string Enter = "CALL prism_gateway.enter_session($1, $2)";
     private readonly int _timeout;
+    private readonly string _tenant;
+    private readonly string _scope;
 
-    private TenantSession(NpgsqlConnection connection, NpgsqlTransaction transaction, int timeout)
+    private TenantSession(NpgsqlConnection connection, string? tenant, string? scope, int timeout)
     {
         Connection = connection;
-        Transaction = transaction;
+        _tenant = tenant ?? string.Empty;
+        _scope = scope ?? string.Empty;
         _timeout = timeout;
     }
 
     /// <summary>The connection.</summary>
     public NpgsqlConnection Connection { get; }
 
-    /// <summary>The transaction.</summary>
-    public NpgsqlTransaction Transaction { get; }
+    /// <summary>The explicit transaction, once <see cref="BeginAsync"/> began one.</summary>
+    public NpgsqlTransaction? Transaction { get; private set; }
 
     /// <summary>Opens a session for one tenant.</summary>
     /// <param name="source">The data source.</param>
@@ -118,56 +128,66 @@ public sealed class TenantSession : IAsyncDisposable
 
     private static async ValueTask<TenantSession> OpenAsync(GatewayDataSource source, string? tenant, string? scope, CancellationToken ct)
     {
-        NpgsqlConnection? connection = null;
+        ArgumentNullException.ThrowIfNull(source);
         try
         {
-            connection = await source.DataSource.OpenConnectionAsync(ct);
-            var transaction = await connection.BeginTransactionAsync(ct);
-            await using (var command = new NpgsqlCommand("SELECT set_config('prism.tenant_id', $1, true), set_config('prism.scope', $2, true)", connection, transaction))
-            {
-                command.CommandTimeout = source.CommandTimeoutSeconds;
-                command.Parameters.Add(new NpgsqlParameter { Value = tenant ?? string.Empty });
-                command.Parameters.Add(new NpgsqlParameter { Value = scope ?? string.Empty });
-                await command.ExecuteNonQueryAsync(ct);
-            }
-
-            return new TenantSession(connection, transaction, source.CommandTimeoutSeconds);
+            return new TenantSession(await source.DataSource.OpenConnectionAsync(ct), tenant, scope, source.CommandTimeoutSeconds);
         }
         catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
         {
-            if (connection is not null)
-            {
-                await connection.DisposeAsync();
-            }
-
             throw new GatewayUnavailableException("The gateway's database could not be reached. A retry can succeed.", ex);
         }
     }
 
-    /// <summary>A command in the session's transaction.</summary>
+    /// <summary>A batch of one statement, after the session's setting.</summary>
     /// <param name="sql">The SQL, with positional parameters.</param>
     /// <param name="parameters">The values.</param>
-    /// <returns>The command.</returns>
-    public NpgsqlCommand Command(string sql, params object?[] parameters)
+    /// <returns>The batch; its reader starts at the statement's results.</returns>
+    public NpgsqlBatch Command(string sql, params object?[] parameters) => Batch((sql, parameters));
+
+    /// <summary>A batch of statements, after the session's setting, that the server runs as one transaction unless <see cref="BeginAsync"/> began one.</summary>
+    /// <param name="statements">The statements, each with its positional parameters.</param>
+    /// <returns>The batch; its reader starts at the first statement that returns rows.</returns>
+    public NpgsqlBatch Batch(params (string Sql, object?[] Parameters)[] statements)
     {
-        var command = new NpgsqlCommand(sql, Connection, Transaction) { CommandTimeout = _timeout };
-        foreach (var value in parameters ?? [])
+        ArgumentNullException.ThrowIfNull(statements);
+        var batch = new NpgsqlBatch(Connection, Transaction) { Timeout = _timeout };
+        var enter = new NpgsqlBatchCommand(Enter);
+        enter.Parameters.Add(new NpgsqlParameter { Value = _tenant });
+        enter.Parameters.Add(new NpgsqlParameter { Value = _scope });
+        batch.BatchCommands.Add(enter);
+        foreach (var (sql, parameters) in statements)
         {
-            command.Parameters.Add(value as NpgsqlParameter ?? new NpgsqlParameter { Value = value ?? DBNull.Value });
+            var command = new NpgsqlBatchCommand(sql);
+            foreach (var value in parameters ?? [])
+            {
+                command.Parameters.Add(value as NpgsqlParameter ?? new NpgsqlParameter { Value = value ?? DBNull.Value });
+            }
+
+            batch.BatchCommands.Add(command);
         }
 
-        return command;
+        return batch;
     }
 
-    /// <summary>Commits the transaction.</summary>
+    /// <summary>Begins an explicit transaction for work that spans batches; its <c>BEGIN</c> travels with the next batch.</summary>
     /// <param name="ct">Cancels the call.</param>
     /// <returns>A task.</returns>
-    public Task CommitAsync(CancellationToken ct) => Transaction.CommitAsync(ct);
+    public async Task BeginAsync(CancellationToken ct) => Transaction ??= await Connection.BeginTransactionAsync(ct);
+
+    /// <summary>Commits the explicit transaction, if one was begun.</summary>
+    /// <param name="ct">Cancels the call.</param>
+    /// <returns>A task.</returns>
+    public Task CommitAsync(CancellationToken ct) => Transaction?.CommitAsync(ct) ?? Task.CompletedTask;
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        await Transaction.DisposeAsync();
+        if (Transaction is not null)
+        {
+            await Transaction.DisposeAsync();
+        }
+
         await Connection.DisposeAsync();
     }
 }
@@ -178,6 +198,17 @@ internal static class Db
     public static async ValueTask<T> RunAsync<T>(GatewayDataSource source, string tenant, Func<TenantSession, ValueTask<T>> work, CancellationToken ct)
     {
         await using var session = await TenantSession.ForTenantAsync(source, tenant, ct);
+        return await RunAsync(session, work, ct);
+    }
+
+    public static async ValueTask<T> RunScopeAsync<T>(GatewayDataSource source, string scope, Func<TenantSession, ValueTask<T>> work, CancellationToken ct)
+    {
+        await using var session = await TenantSession.ForScopeAsync(source, scope, ct);
+        return await RunAsync(session, work, ct);
+    }
+
+    private static async ValueTask<T> RunAsync<T>(TenantSession session, Func<TenantSession, ValueTask<T>> work, CancellationToken ct)
+    {
         try
         {
             var result = await work(session);
@@ -187,21 +218,6 @@ internal static class Db
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
             throw;
-        }
-        catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
-        {
-            throw new GatewayUnavailableException("The gateway's database refused the operation. A retry can succeed.", ex);
-        }
-    }
-
-    public static async ValueTask<T> RunScopeAsync<T>(GatewayDataSource source, string scope, Func<TenantSession, ValueTask<T>> work, CancellationToken ct)
-    {
-        await using var session = await TenantSession.ForScopeAsync(source, scope, ct);
-        try
-        {
-            var result = await work(session);
-            await session.CommitAsync(ct);
-            return result;
         }
         catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
         {
@@ -547,12 +563,10 @@ public sealed class UsageRollupService(GatewayDataSource source, TimeProvider ti
             {
                 await Db.RunAsync(source, tenant, async session =>
                 {
-                    await using (var delete = session.Command("DELETE FROM prism_gateway.usage_daily WHERE tenant_id = $1 AND day = $2", tenant, day))
-                    {
-                        await delete.ExecuteNonQueryAsync(ct);
-                    }
-
-                    await using var command = session.Command("""
+                    // The delete and the insert in one batch, so in one transaction.
+                    await using var command = session.Batch(
+                        ("DELETE FROM prism_gateway.usage_daily WHERE tenant_id = $1 AND day = $2", [tenant, day]),
+                        ("""
                         INSERT INTO prism_gateway.usage_daily (tenant_id, day, kind, connection, provider, model, feature, outcome, currency, calls, attempts,
                             input_tokens, output_tokens, cached_input_tokens, cache_write_tokens, reasoning_tokens, units, duration_ms, cost, updated_at)
                         SELECT tenant_id, $2, kind, connection, provider, model, feature, outcome, coalesce(currency, ''), count(*), sum(attempts),
@@ -561,7 +575,7 @@ public sealed class UsageRollupService(GatewayDataSource source, TimeProvider ti
                         FROM prism_gateway.usage_records
                         WHERE tenant_id = $1 AND occurred_at >= $4 AND occurred_at < $5
                         GROUP BY tenant_id, kind, connection, provider, model, feature, outcome, coalesce(currency, '')
-                        """, tenant, day, time.GetUtcNow(), Start(day).UtcDateTime, Start(day.AddDays(1)).UtcDateTime);
+                        """, [tenant, day, time.GetUtcNow(), Start(day).UtcDateTime, Start(day.AddDays(1)).UtcDateTime]));
                     await command.ExecuteNonQueryAsync(ct);
                     return 0;
                 }, ct);

@@ -23,7 +23,20 @@ Several products, or several instances of one product, can share one database. Q
 
 ### The reference host
 
-The reference host is `src/Prism.Gateway.Host`, with a `Dockerfile` that runs as a non-root user.
+The reference host is `src/Prism.Gateway.Host`, with a `Dockerfile` that runs as a non-root user. Build the image from the `Prism-Gateway` folder, whose `.dockerignore` keeps the build context to the sources:
+
+```powershell
+./build.ps1 image      # docker build -f src/Prism.Gateway.Host/Dockerfile -t prism-gateway:dev .
+```
+
+The image:
+
+- **Runs as a non-root user.** It is the base image's `app` user (uid 1654), and that user cannot write to `/app`.
+- **Contains no secret.** The connection string's password, the providers' keys and the identity provider's settings come from environment variables or mounted configuration when the container starts.
+- **Listens on port 8080.** `/health/ready` follows the store check, and `/health/live` does not.
+- **Needs no outbound access** beyond the providers you configure and the database. It sends no telemetry of its own and checks for no updates. Bearer tokens can be validated against the identity provider's published keys, which means reaching the identity provider. They can also be validated against a configured key (`Authentication:Schemes:Bearer:SigningKeys`), which needs no network at all.
+
+The PostgreSQL schema is not created by the host. Run `prism-gateway migrate` under the owner role first, as described under [preparing the database](#preparing-and-upgrading-the-database). An endpoint that speaks OpenAI's protocol is a connection with `Provider` set to `openai-compatible` and an `Endpoint`.
 
 | Setting | Meaning |
 |---|---|

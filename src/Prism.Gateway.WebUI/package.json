@@ -1,0 +1,43 @@
+{
+  "name": "prism-gateway-webui",
+  "private": true,
+  "version": "1.0.0-alpha.1",
+  "description": "The operator console of Prism Gateway: tenant settings, quotas, connection checks, usage, export and deletion over the management routes.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "pretest": "node scripts/warm.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typegen": "node scripts/typegen.mjs",
+    "typegen:check": "node scripts/typegen.mjs --check",
+    "licences": "node scripts/licences.mjs",
+    "licences:check": "node scripts/licences.mjs --check"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "jsdom": "31.3.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}
