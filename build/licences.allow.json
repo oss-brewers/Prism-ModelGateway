@@ -1,0 +1,4 @@
+{
+  "comment": "Licences a dependency of Prism Gateway may carry (GW-NFR-LIC-2). build.ps1 licences fails on any other.",
+  "licences": ["Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "ISC", "PostgreSQL"]
+}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Prism.Gateway.Stores.PostgreSql</RootNamespace>
+    <Description>The PostgreSQL stores of Prism Gateway: the ledger, quota counters and tenant settings in the schema prism_gateway, isolated by tenant with row-level security, and their migrations.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Prism.Gateway.Abstractions\Prism.Gateway.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\*.sql" LogicalName="Prism.Gateway.Stores.PostgreSql.Migrations.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- References Microsoft.Extensions.AI and nothing of the gateway, so a failure can only mean the framework changed (design 10, section 6).
+       Set ExtensionsAiVersion to probe another version: dotnet build -p:ExtensionsAiVersion=11.0.0 -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="results\**" CopyToOutputDirectory="PreserveNewest" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ExtensionsAiVersion</_Parameter1>
+      <_Parameter2>$(ExtensionsAiVersion)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

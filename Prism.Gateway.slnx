@@ -1,0 +1,37 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/QuickStart/QuickStart.csproj" />
+    <Project Path="samples/ThirdPartyProvider/ThirdPartyProvider.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Prism.Gateway.Abstractions/Prism.Gateway.Abstractions.csproj" />
+    <Project Path="src/Prism.Gateway.Cli/Prism.Gateway.Cli.csproj" />
+    <Project Path="src/Prism.Gateway.Conformance/Prism.Gateway.Conformance.csproj" />
+    <Project Path="src/Prism.Gateway.Host/Prism.Gateway.Host.csproj" />
+    <Project Path="src/Prism.Gateway.Providers.Anthropic/Prism.Gateway.Providers.Anthropic.csproj" />
+    <Project Path="src/Prism.Gateway.Providers.Ollama/Prism.Gateway.Providers.Ollama.csproj" />
+    <Project Path="src/Prism.Gateway.Providers.OpenAI/Prism.Gateway.Providers.OpenAI.csproj" />
+    <Project Path="src/Prism.Gateway.Server/Prism.Gateway.Server.csproj" />
+    <Project Path="src/Prism.Gateway.Stores.PostgreSql/Prism.Gateway.Stores.PostgreSql.csproj" />
+    <Project Path="src/Prism.Gateway.Testing/Prism.Gateway.Testing.csproj" />
+    <Project Path="src/Prism.Gateway.Tokenizers/Prism.Gateway.Tokenizers.csproj" />
+    <Project Path="src/Prism.Gateway/Prism.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Prism.Gateway.Abstractions.Tests/Prism.Gateway.Abstractions.Tests.csproj" />
+    <Project Path="tests/Prism.Gateway.ArchitectureTests/Prism.Gateway.ArchitectureTests.csproj" />
+    <Project Path="tests/Prism.Gateway.Cli.Tests/Prism.Gateway.Cli.Tests.csproj" />
+    <Project Path="tests/Prism.Gateway.Conformance.Tests/Prism.Gateway.Conformance.Tests.csproj" />
+    <Project Path="tests/Prism.Gateway.IntegrationTests/Prism.Gateway.IntegrationTests.csproj" />
+    <Project Path="tests/Prism.Gateway.Probe/Prism.Gateway.Probe.csproj" />
+    <Project Path="tests/Prism.Gateway.Providers.Anthropic.Tests/Prism.Gateway.Providers.Anthropic.Tests.csproj" />
+    <Project Path="tests/Prism.Gateway.Providers.Ollama.Tests/Prism.Gateway.Providers.Ollama.Tests.csproj" />
+    <Project Path="tests/Prism.Gateway.Providers.OpenAI.Tests/Prism.Gateway.Providers.OpenAI.Tests.csproj" />
+    <Project Path="tests/Prism.Gateway.SampleTests/Prism.Gateway.SampleTests.csproj" />
+    <Project Path="tests/Prism.Gateway.SecurityTests/Prism.Gateway.SecurityTests.csproj" />
+    <Project Path="tests/Prism.Gateway.Server.Tests/Prism.Gateway.Server.Tests.csproj" />
+    <Project Path="tests/Prism.Gateway.Testing.Tests/Prism.Gateway.Testing.Tests.csproj" />
+    <Project Path="tests/Prism.Gateway.Tests/Prism.Gateway.Tests.csproj" />
+    <Project Path="tests/Prism.Gateway.Tokenizers.Tests/Prism.Gateway.Tokenizers.Tests.csproj" />
+  </Folder>
+</Solution>

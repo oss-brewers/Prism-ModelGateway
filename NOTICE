@@ -1,0 +1,7 @@
+Prism Gateway
+Copyright 2026 the Prism AI suite authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE at the
+root of the repository). It includes software developed by third parties; see
+THIRD-PARTY-NOTICES.txt, which `build.ps1 licences` generates from the resolved
+dependency graph.

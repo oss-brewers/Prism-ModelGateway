@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Prism.Gateway.Providers.OpenAI\Prism.Gateway.Providers.OpenAI.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Conformance\Prism.Gateway.Conformance.csproj" />
+  </ItemGroup>
+</Project>

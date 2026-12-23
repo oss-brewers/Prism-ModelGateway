@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\ThirdPartyProvider\ThirdPartyProvider.csproj" />
+    <ProjectReference Include="..\..\samples\QuickStart\QuickStart.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Conformance\Prism.Gateway.Conformance.csproj" />
+    <ProjectReference Include="..\..\src\Prism.Gateway.Testing\Prism.Gateway.Testing.csproj" />
+  </ItemGroup>
+</Project>

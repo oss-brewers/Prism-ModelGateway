@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Prism.Gateway.Server</RootNamespace>
+    <Description>Chat, embeddings and models over HTTP in the form of OpenAI's API, and the management routes of Prism Gateway, for callers that are not .NET code.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Prism.Gateway.Abstractions\Prism.Gateway.Abstractions.csproj" />
+    <ProjectReference Include="..\Prism.Gateway\Prism.Gateway.csproj" />
+  </ItemGroup>
+</Project>
